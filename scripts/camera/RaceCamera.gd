@@ -15,6 +15,8 @@ extends Camera2D
 @export var zoom_rate: float = 1.5
 
 var target: Node2D
+## Si existe, la posición del objetivo se toma de aquí (ya interpolada entre pasos de física).
+var render_source: MotorcycleVisual
 var _look: Vector2 = Vector2.ZERO
 var _zoom_now: float = 0.74
 var _shake: float = 0.0
@@ -33,8 +35,14 @@ func snap_to_target() -> void:
 	if target == null:
 		return
 	_look = Vector2.ZERO
-	global_position = target.global_position + Vector2(0.0, vertical_offset)
+	global_position = _target_position() + Vector2(0.0, vertical_offset)
 	reset_smoothing()
+
+
+func _target_position() -> Vector2:
+	if render_source != null and is_instance_valid(render_source) and render_source.moto != null:
+		return render_source.render_position()
+	return target.global_position
 
 
 func add_trauma(amount: float) -> void:
@@ -52,7 +60,7 @@ func _process(delta: float) -> void:
 		clampf(vel.y * look_ahead_time * 0.4, -140.0, 140.0))
 	_look = _look.lerp(want_look, 1.0 - exp(-look_rate * delta))
 
-	var desired := target.global_position + _look + Vector2(0.0, vertical_offset)
+	var desired := _target_position() + _look + Vector2(0.0, vertical_offset)
 	global_position = global_position.lerp(desired, 1.0 - exp(-follow_rate * delta))
 
 	var z_target := lerpf(zoom_near, zoom_far, clampf(vel.length() / zoom_speed_ref, 0.0, 1.0))

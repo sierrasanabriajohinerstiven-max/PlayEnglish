@@ -495,10 +495,10 @@ static func _pose(cx: Transform2D, lean: float, crouch: float) -> Dictionary:
 		"hip": Vector2(-22.0, -22.0 + c * 0.4),
 		"knee": Vector2(8.0 + c * 0.6, -18.0 + c * 0.5),
 		"ankle": Vector2(-3.0, 26.0),
-		"shoulder": Vector2(-6.0 + l, -64.0 + c),
-		"elbow": Vector2(9.0 + l * 0.5, -58.0 + c * 0.8),
-		"hand": Vector2(13.0, -47.0),
-		"head": Vector2(3.0 + l * 1.3, -82.0 + c * 1.1),
+		"shoulder": Vector2(0.0 + l, -61.0 + c),
+		"elbow": Vector2(13.0 + l * 0.5, -55.0 + c * 0.8),
+		"hand": Vector2(14.0, -46.0),
+		"head": Vector2(10.0 + l * 1.3, -79.0 + c * 1.1),
 	}
 
 
@@ -523,9 +523,10 @@ static func _rider_near(ci: CanvasItem, cx: Transform2D, data: VehicleData, lean
 	for i in 2:
 		ci.draw_line(cx * (ankle + Vector2(-8.0, -12.0 + i * 6.0)), cx * (ankle + Vector2(3.0, -12.0 + i * 6.0)), data.color_primary, 2.4 * k, true)
 	# Torso: camiseta con mangas, protector de pecho y franja.
-	_capsule(ci, cx, hip, shoulder, 21.0, jersey)
-	_capsule(ci, cx, hip + Vector2(6, -2), shoulder + Vector2(6, 4), 5.0, jersey.lightened(0.5))
-	_blob(ci, cx, [shoulder + Vector2(-5, 2), shoulder + Vector2(7, -1), shoulder + Vector2(10, 14), shoulder + Vector2(0, 22), shoulder + Vector2(-8, 14)], jersey.lightened(0.12), 0.25, 0.2, false)
+	_capsule(ci, cx, hip, shoulder, 18.0, jersey.darkened(0.08))                       # cintura más estrecha
+	_capsule(ci, cx, hip.lerp(shoulder, 0.45), shoulder + Vector2(1, 3), 26.0, jersey)  # pecho y hombros más anchos
+	_capsule(ci, cx, hip + Vector2(8, -2), shoulder + Vector2(9, 4), 4.0, jersey.lightened(0.5))
+	_blob(ci, cx, [shoulder + Vector2(-8, 4), shoulder + Vector2(9, 0), shoulder + Vector2(13, 14), shoulder + Vector2(2, 24), shoulder + Vector2(-10, 15)], jersey.lightened(0.14), 0.3, 0.25, false)  # protector de pecho
 	# Brazo y guante con puño.
 	_capsule(ci, cx, shoulder, elbow, 10.0, jersey.lightened(0.12))
 	_capsule(ci, cx, elbow, hand, 9.0, jersey.lightened(0.12))

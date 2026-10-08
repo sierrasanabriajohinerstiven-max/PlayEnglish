@@ -31,6 +31,10 @@ var _stats: bool = false
 var _stats_accum: float = 0.0
 # Cliente online automático (solo desarrollo, para probar con dos instancias reales).
 var _online: String = ""
+var _jitter: bool = false
+var _jit_hist: Array[float] = []
+var _jit_acc: Array[float] = []
+var _jit_next: float = 4.0
 var _code_file: String = ""
 var _bot_step: int = 0
 var _bot_t: float = 0.0
@@ -41,6 +45,9 @@ func _ready() -> void:
 	_args = OS.get_cmdline_user_args()
 	_autodrive = _args.has("--autodrive")
 	_stats = _args.has("--stats")
+	_jitter = _args.has("--jitter")
+	if _args.has("--no-interp"):
+		MotorcycleVisual.interpolate = false
 	for a in _args:
 		if a.begins_with("--screen="):
 			_screen = a.substr(9)
@@ -67,6 +74,8 @@ func _process(delta: float) -> void:
 			print("STATS fps=%d draw_calls=%d objects_in_frame=%d prims=%d mem_MB=%.0f nodes=%d" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), OS.get_static_memory_usage() / 1048576.0, get_tree().get_node_count()])
 	if _online != "":
 		_online_bot(delta)
+	if _jitter:
+		_measure_jitter()
 	var scene := get_tree().current_scene
 	if scene != _last_scene and scene != null:
 		_last_scene = scene
@@ -179,3 +188,24 @@ func _online_bot(delta: float) -> void:
 				print("BOT host inicia carrera")
 				lobby.start_race()
 				_bot_step = 5
+
+
+## Mide cuánto "tiembla" la moto en pantalla: desviación de la aceleración de su posición relativa
+## a la cámara (px/fotograma²). Menos es más suave. Solo desarrollo (--jitter).
+func _measure_jitter() -> void:
+	var scene := get_tree().current_scene
+	if scene == null or scene.get("moto") == null or scene.get("camera") == null or scene.moto.visual == null:
+		return
+	var screen_x: float = (scene.moto.visual.render_position() - scene.camera.get_screen_center_position()).x
+	_jit_hist.append(screen_x)
+	if _jit_hist.size() > 3:
+		_jit_hist.pop_front()
+	if _jit_hist.size() == 3 and _t > 3.0:
+		_jit_acc.append(absf(_jit_hist[2] - 2.0 * _jit_hist[1] + _jit_hist[0]))
+	if _t >= _jit_next and not _jit_acc.is_empty():
+		var sum := 0.0
+		for v in _jit_acc:
+			sum += v
+		print("JITTER mean_accel=%.3f px/frame^2 (interp=%s, fps=%d)" % [sum / _jit_acc.size(), MotorcycleVisual.interpolate, Engine.get_frames_per_second()])
+		_jit_acc.clear()
+		_jit_next += 3.0
