@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/UpgradeData.gd" id="1_83jk8"]
+
+[resource]
+script = ExtResource("1_83jk8")
+id = &"control"
+display_name = "Control"
+description = "Inclinación más rápida en el aire y en el suelo."
+order = 6
+costs = PackedInt32Array(200, 400, 700, 1100, 1600)
+mods = {
+&"air_lean_accel": 0.06,
+&"ground_lean_accel": 0.05
+}

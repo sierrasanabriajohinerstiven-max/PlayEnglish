@@ -1,0 +1,14 @@
+# Godot 4
+.godot/
+*.translation
+export/
+build/
+*.apk
+*.aab
+*.exe
+*.pck
+android/build/
+.mono/
+data_*/
+# Herramientas locales
+tools/godot/

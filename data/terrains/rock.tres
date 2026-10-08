@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_ut25f"]
+
+[resource]
+script = ExtResource("1_ut25f")
+id = &"rock"
+display_name = "Piedra"
+grip = 0.85
+rolling_resistance = 0.15
+roughness = 4.0
+bounce = 0.05
+color_top = Color(0.62, 0.58, 0.58, 1)
+color_fill = Color(0.42, 0.38, 0.4, 1)
+dust_color = Color(0.7, 0.68, 0.68, 0.5)

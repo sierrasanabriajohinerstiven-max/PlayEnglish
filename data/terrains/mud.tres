@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_gtxmo"]
+
+[resource]
+script = ExtResource("1_gtxmo")
+id = &"mud"
+display_name = "Barro"
+grip = 0.55
+rolling_resistance = 0.55
+drive_efficiency = 0.75
+color_top = Color(0.4, 0.27, 0.17, 1)
+color_fill = Color(0.29, 0.19, 0.13, 1)
+dust_color = Color(0.4, 0.28, 0.18, 0.7)

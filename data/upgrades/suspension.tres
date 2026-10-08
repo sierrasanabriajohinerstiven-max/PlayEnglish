@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/UpgradeData.gd" id="1_04t6s"]
+
+[resource]
+script = ExtResource("1_04t6s")
+id = &"suspension"
+display_name = "Suspensión"
+description = "Más recorrido y amortiguación para aterrizar mejor."
+order = 1
+costs = PackedInt32Array(200, 400, 700, 1100, 1600)
+mods = {
+&"susp_compression": 0.06,
+&"susp_rebound": 0.05,
+&"susp_stiffness": 0.05,
+&"susp_travel": 0.04
+}

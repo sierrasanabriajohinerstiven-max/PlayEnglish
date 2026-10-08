@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VehicleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VehicleData.gd" id="1_wouug"]
+
+[resource]
+script = ExtResource("1_wouug")
+id = &"falcon"
+display_name = "Falcon"
+description = "Arranca como un rayo. Cuidado con el caballito."
+price = 1400
+torque = 135000.0
+acceleration = 0.85
+weight = 8.5
+stability = 0.3
+air_control = 15.0
+color_primary = Color(0.98, 0.72, 0.1, 1)
+color_rider = Color(0.15, 0.15, 0.2, 1)

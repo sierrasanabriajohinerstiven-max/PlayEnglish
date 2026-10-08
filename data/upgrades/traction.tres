@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/UpgradeData.gd" id="1_o6dnu"]
+
+[resource]
+script = ExtResource("1_o6dnu")
+id = &"traction"
+display_name = "Agarre"
+description = "Menos pérdida de potencia en barro y arena."
+order = 4
+costs = PackedInt32Array(250, 500, 850, 1300, 1900)
+adds = {
+&"loose_traction": 0.08
+}

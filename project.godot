@@ -1,0 +1,49 @@
+; Engine configuration file.
+; Se edita desde el editor de Godot; las claves no listadas usan su valor por defecto.
+
+config_version=5
+
+[application]
+
+config/name="MotoStith"
+config/description="Motocross 2D basado en fisicas. Offline y multijugador."
+run/main_scene="res://scenes/main/Boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+config/quit_on_go_back=false
+
+[autoload]
+
+GameManager="*res://scripts/core/GameManager.gd"
+SceneManager="*res://scripts/core/SceneManager.gd"
+SaveManager="*res://scripts/save/SaveManager.gd"
+AudioManager="*res://scripts/core/AudioManager.gd"
+NetworkManager="*res://scripts/multiplayer/NetworkManager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[layer_names]
+
+2d_physics/layer_1="terrain"
+2d_physics/layer_2="vehicles"
+2d_physics/layer_3="triggers"
+
+[physics]
+
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=8
+2d/default_linear_damp=0.0
+2d/default_angular_damp=0.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.529, 0.741, 0.886, 1)

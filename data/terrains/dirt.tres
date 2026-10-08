@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_3o568"]
+
+[resource]
+script = ExtResource("1_3o568")
+grip = 0.92
+color_top = Color(0.8, 0.37, 0.22, 1)
+color_fill = Color(0.56, 0.23, 0.15, 1)
+dust_color = Color(0.86, 0.56, 0.4, 0.6)

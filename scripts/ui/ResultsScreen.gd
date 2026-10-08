@@ -1,0 +1,146 @@
+class_name ResultsScreen
+extends CanvasLayer
+## Pantalla de "CARRERA TERMINADA": puestos, tiempo, récord, desglose de
+## monedas y botones. Es solo presentación: recibe los datos ya calculados
+## (offline: por el cliente local; online: por el servidor).
+
+signal replay_requested
+signal back_requested   ## Menú principal (offline) o lobby (online).
+
+var _root: Control
+var _panel: Control
+var _content: VBoxContainer
+var _replay_btn: Button
+var _back_btn: Button
+var online: bool = false
+
+
+func _ready() -> void:
+	layer = 70
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root = Control.new()
+	UITheme.full_rect(_root)
+	_root.visible = false
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	UITheme.full_rect(dim)
+	_root.add_child(dim)
+	var center := CenterContainer.new()
+	UITheme.full_rect(center)
+	_root.add_child(center)
+	var panel := UITheme.panel(UITheme.PANEL, 30)
+	panel.custom_minimum_size = Vector2(780, 0)
+	center.add_child(panel)
+	_panel = panel
+	_content = VBoxContainer.new()
+	_content.add_theme_constant_override("separation", 6)
+	panel.add_child(_content)
+
+
+func _pop_in(c: Control) -> void:
+	c.pivot_offset = c.size * 0.5
+	c.modulate.a = 0.0
+	c.scale = Vector2(0.92, 0.92)
+	var tw := c.create_tween().set_parallel(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(c, "modulate:a", 1.0, 0.2)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func is_open() -> bool:
+	return _root.visible
+
+
+func hide_screen() -> void:
+	_root.visible = false
+
+
+## standings: Array de { name, position, time, finished, is_local }.
+## breakdown: resultado de RewardCalculator.compute().
+func show_result(result: RaceResult, breakdown: Dictionary, standings: Array, track_name: String) -> void:
+	for c in _content.get_children():
+		c.queue_free()
+	_content.add_child(UITheme.title("CARRERA TERMINADA", 44, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	_content.add_child(UITheme.label(track_name, 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+
+	for e: Dictionary in standings:
+		_content.add_child(_standing_row(e))
+	_content.add_child(UITheme.label("Tiempo", 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	_content.add_child(UITheme.title(RaceResult.format_time(result.time), 60, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
+	if result.new_record:
+		_content.add_child(UITheme.label("¡NUEVO RÉCORD PERSONAL!", 28, UITheme.GOOD, HORIZONTAL_ALIGNMENT_CENTER))
+	elif result.previous_record > 0.0:
+		_content.add_child(UITheme.label("Récord: " + RaceResult.format_time(result.previous_record), 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	_content.add_child(UITheme.spacer(2))
+	var lines := [
+		["Meta", breakdown.get("finish", 0)],
+		["Bonificación de tiempo", breakdown.get("time_bonus", 0)],
+		["Puesto", breakdown.get("position_bonus", 0)],
+		["Monedas recogidas", breakdown.get("pickups", 0)],
+	]
+	for l: Array in lines:
+		if int(l[1]) > 0:
+			_content.add_child(_money_row(l[0], int(l[1])))
+	_content.add_child(UITheme.label("+%d" % int(breakdown.get("total", 0)), 48, UITheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 18)
+	_replay_btn = UITheme.button("VOLVER A JUGAR", func() -> void: replay_requested.emit(), true, 28)
+	_replay_btn.custom_minimum_size.y = 64
+	_replay_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_back_btn = UITheme.button("VOLVER AL LOBBY" if online else "MENÚ", func() -> void: back_requested.emit(), false, 28)
+	_back_btn.custom_minimum_size.y = 64
+	_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buttons.add_child(_replay_btn)
+	buttons.add_child(_back_btn)
+	_content.add_child(buttons)
+
+	_root.visible = true
+	_pop_in(_panel)
+	_replay_btn.grab_focus()
+
+
+func _standing_row(e: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var pos: int = e.get("position", 1)
+	var badge := PositionBadge.new()
+	badge.position_number = pos
+	badge.custom_minimum_size = Vector2(40, 40)
+	row.add_child(badge)
+	var name_col := UITheme.ACCENT if e.get("is_local", false) else UITheme.TEXT
+	var name_label := UITheme.label(str(e.get("name", "Jugador")), 26, name_col)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var t := "ABANDONÓ" if not e.get("finished", true) else RaceResult.format_time(float(e.get("time", 0.0)))
+	row.add_child(UITheme.label(t, 24, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT))
+	return row
+
+
+func _money_row(label_text: String, amount: int) -> Control:
+	var row := HBoxContainer.new()
+	var l := UITheme.label(label_text, 22, UITheme.TEXT)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	row.add_child(UITheme.label("+%d" % amount, 22, UITheme.GOLD, HORIZONTAL_ALIGNMENT_RIGHT))
+	return row
+
+
+## Círculo de medalla con el número de puesto (oro, plata, bronce).
+class PositionBadge extends Control:
+	var position_number: int = 1
+
+	func _draw() -> void:
+		var col := UITheme.TEXT_DIM
+		match position_number:
+			1: col = UITheme.GOLD
+			2: col = UITheme.SILVER
+			3: col = UITheme.BRONZE
+		var c := size * 0.5
+		draw_circle(c, minf(size.x, size.y) * 0.5, col)
+		draw_circle(c, minf(size.x, size.y) * 0.5 - 5.0, col.darkened(0.25))
+		var font := ThemeDB.fallback_font
+		var text := str(position_number)
+		var fs := 28
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
+		draw_string(font, Vector2(c.x - w * 0.5, c.y + fs * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)

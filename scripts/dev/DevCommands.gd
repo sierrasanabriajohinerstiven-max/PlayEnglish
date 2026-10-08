@@ -1,0 +1,181 @@
+class_name DevCommands
+extends Node
+## Utilidades de desarrollo, solo en builds de depuración. Boot lo crea una vez
+## y persiste entre escenas. Se activan con argumentos de usuario:
+##   godot --path . -- --race --skip-countdown --autodrive --shot=out.png --shot-at=3 --quit-at=5
+##   --race             arranca directo en una carrera (salta el menú)
+##   --screen=NOMBRE    abre una pantalla del menú (play, vehicles, upgrades, tracks, settings)
+##   --skip-countdown   empieza la carrera sin cuenta atrás
+##   --autodrive        mantiene el acelerador pulsado (prueba de humo)
+##   --shot=RUTA        guarda una captura PNG tras --shot-at segundos
+##   --shot-at=S        segundo de la captura (por defecto 3)
+##   --quit-at=S        cierra el juego pasados S segundos (espera a la captura si hay)
+##   --pause-at=S       abre el menú de pausa de la carrera en el segundo S
+##   --near-finish      salta a 500 px de la meta con todos los checkpoints (ver resultados)
+##   --stats            imprime FPS, llamadas de dibujo y memoria cada segundo
+##   --online=host|join cliente de prueba automático (con --code-file, --as-name, --as-vehicle, --as-look=P,S)
+##   --touch            muestra controles táctiles y usa el ratón como dedo
+
+var _t: float = 0.0
+var _args: PackedStringArray
+var _autodrive: bool = false
+var _screen: String = ""
+var _shot_path: String = ""
+var _shot_at: float = 3.0
+var _quit_at: float = -1.0
+var _pause_at: float = -1.0
+var _shot_requested: bool = false
+var _shot_saved: bool = false
+var _last_scene: Node = null
+var _stats: bool = false
+var _stats_accum: float = 0.0
+# Cliente online automático (solo desarrollo, para probar con dos instancias reales).
+var _online: String = ""
+var _code_file: String = ""
+var _bot_step: int = 0
+var _bot_t: float = 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # sigue contando con el juego en pausa
+	_args = OS.get_cmdline_user_args()
+	_autodrive = _args.has("--autodrive")
+	_stats = _args.has("--stats")
+	for a in _args:
+		if a.begins_with("--screen="):
+			_screen = a.substr(9)
+		elif a.begins_with("--shot="):
+			_shot_path = a.substr(7)
+		elif a.begins_with("--shot-at="):
+			_shot_at = float(a.substr(10))
+		elif a.begins_with("--quit-at="):
+			_quit_at = float(a.substr(10))
+		elif a.begins_with("--online="):
+			_online = a.substr(9)
+		elif a.begins_with("--code-file="):
+			_code_file = a.substr(12)
+		elif a.begins_with("--pause-at="):
+			_pause_at = float(a.substr(11))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _stats:
+		_stats_accum += delta
+		if _stats_accum >= 1.0:
+			_stats_accum = 0.0
+			print("STATS fps=%d draw_calls=%d objects_in_frame=%d prims=%d mem_MB=%.0f nodes=%d" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), OS.get_static_memory_usage() / 1048576.0, get_tree().get_node_count()])
+	if _online != "":
+		_online_bot(delta)
+	var scene := get_tree().current_scene
+	if scene != _last_scene and scene != null:
+		_last_scene = scene
+		_on_scene(scene)
+	if _autodrive:
+		Input.action_press(InputConfig.ACCELERATE)
+	if _pause_at > 0.0 and _t >= _pause_at and _last_scene != null and _last_scene.get("pause_menu") != null:
+		_pause_at = -1.0
+		_last_scene.pause_menu.open()
+	if _shot_path != "" and not _shot_requested and _t >= _shot_at:
+		_shot_requested = true
+		_save_shot()
+	if _quit_at > 0.0 and _t >= _quit_at and (_shot_path == "" or _shot_saved):
+		get_tree().quit()
+
+
+func _on_scene(scene: Node) -> void:
+	# Diagnóstico de rendimiento: --hide=hud,bike,track,coins,effects,backdrop
+	for a in _args:
+		if a.begins_with("--hide=") and scene.get("hud") != null:
+			for part in a.substr(7).split(","):
+				match part:
+					"hud": scene.hud.visible = false
+					"bike": scene.moto.visual.visible = false
+					"track": scene.track.visible = false
+					"effects": scene.get_node("Effects").visible = false
+					"scenery": scene.track.get_node("Scenery").visible = false
+					"backdrop":
+						for c in scene.get_children():
+							if c is Backdrop:
+								c.visible = false
+	if _args.has("--skip-countdown") and scene.get("skip_countdown") != null:
+		scene.skip_countdown = true
+		scene.restart()
+	if _args.has("--near-finish") and scene.get("race") != null:
+		# Solo desarrollo: salta al final de la pista para ver pantalla de meta/resultados.
+		scene.race.last_checkpoint = scene.race.checkpoint_total - 1
+		scene.moto.teleport(scene.track.ground_transform_at(scene.track.finish_x() - 500.0, scene.moto.ride_height()))
+		scene.moto.set_drive_enabled(true)
+		_autodrive = true
+	if _screen != "" and scene.has_method("_show"):
+		scene._show(StringName(_screen))
+		_screen = ""
+		if _args.has("--customize") and scene.get("_screens") != null:
+			scene._screens[&"vehicles"]._on_customize()  # solo desarrollo: abre el panel de personalización
+
+
+func _save_shot() -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var err := img.save_png(_shot_path)
+	Log.info("Captura %s -> error %d" % [_shot_path, err], "DevCommands")
+	_shot_saved = true
+
+
+## Cliente de prueba: conecta con el servidor local, crea o se une a la sala (el código se
+## intercambia por archivo), se marca listo y el anfitrión inicia la carrera.
+func _online_bot(delta: float) -> void:
+	_bot_t += delta
+	var lobby := NetworkManager.lobby
+	match _bot_step:
+		0:
+			if _bot_t < 1.0 or get_tree().current_scene == null:
+				return
+			var p := SaveManager.data
+			var vid := "rookie"
+			var name_ := "Bot"
+			var look := [0, 0]
+			for a in _args:
+				if a.begins_with("--as-vehicle="):
+					vid = a.substr(13)
+				elif a.begins_with("--as-name="):
+					name_ = a.substr(10)
+				elif a.begins_with("--as-look="):
+					look = [int(a.substr(10).get_slice(",", 0)), int(a.substr(10).get_slice(",", 1))]
+			# Solo en memoria (no se guarda): perfil temporal de este cliente.
+			p.selected_vehicle = vid
+			if not p.unlocked_vehicles.has(vid):
+				p.unlocked_vehicles.append(vid)
+			Customization.set_choice(p, StringName(vid), look[0], look[1])
+			p.player_name = name_
+			var err := NetworkManager.connect_to_server("127.0.0.1", NetProtocol.DEFAULT_PORT, name_, "dev-" + name_)
+			print("BOT %s conectando (%d)" % [name_, err])
+			_bot_step = 1
+		1:
+			if not NetworkManager.is_welcomed:
+				return
+			if _online == "host":
+				lobby.create_room(SaveManager.data.selected_vehicle, SaveManager.data.selected_track)
+				_bot_step = 2
+			elif FileAccess.file_exists(_code_file):
+				var code := FileAccess.get_file_as_string(_code_file).strip_edges()
+				if code != "":
+					lobby.join_room(code, SaveManager.data.selected_vehicle)
+					_bot_step = 3
+		2:
+			if lobby.in_room:
+				var f := FileAccess.open(_code_file, FileAccess.WRITE)
+				f.store_string(lobby.code())
+				f.close()
+				print("BOT host sala %s" % lobby.code())
+				_bot_step = 4
+		3:
+			if lobby.in_room:
+				lobby.set_ready(true)
+				print("BOT invitado listo en %s" % lobby.code())
+				_bot_step = 5
+		4:  # anfitrión: espera al invitado listo y arranca
+			if lobby.in_room and lobby.can_start():
+				print("BOT host inicia carrera")
+				lobby.start_race()
+				_bot_step = 5
