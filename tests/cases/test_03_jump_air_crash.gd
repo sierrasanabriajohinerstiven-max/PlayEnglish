@@ -76,14 +76,18 @@ func run() -> void:
 	rig.queue_free()
 	await get_tree().physics_frame
 
-	# --- Mala caída: girar hacia atrás todo el salto y aterrizar de espaldas.
+	# --- Mala caída: aterrizar de espaldas.
 	rig = _jump_rig()
 	moto = rig.moto
 	airborne = await _launch(rig)
 	var reason: StringName = &""
 	moto.crashed.connect(func(r: StringName) -> void: reason = r)
 	moto.intent.throttle = 0.0
-	moto.intent.lean = -1.0
+	moto.intent.lean = 0.0
+	# Con el control aéreo actual girar atrás todo el salto da una vuelta completa y aterriza bien;
+	# para probar la caída se deja la moto boca abajo en pleno vuelo y se la suelta.
+	await wait_sim(0.2)
+	moto.teleport(Transform2D(2.8, moto.chassis.global_position + Vector2(0.0, -60.0)))
 	var t2 := 0.0
 	while t2 < 8.0 and moto.state != Motorcycle.State.CRASHED:
 		await steps(2)

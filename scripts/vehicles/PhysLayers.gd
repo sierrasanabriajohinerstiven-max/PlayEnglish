@@ -7,3 +7,4 @@ extends RefCounted
 const TERRAIN := 1
 const VEHICLES := 2
 const TRIGGERS := 4
+const RAGDOLL := 8   ## Piloto con física: solo choca con el terreno.

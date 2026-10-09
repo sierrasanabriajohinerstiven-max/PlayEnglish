@@ -20,6 +20,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_tests.ps1 [-Only 1
 
 Headless con tiempo acelerado: física, pistas, guardado, progresión, menús, servidor, salas y carrera online con bots.
 
+## Realismo (caídas, daños y agua)
+
+- **Piloto con física** (`RiderRagdoll`): al caerse sale despedido y rueda por el suelo; la moto sigue por su cuenta.
+- **Daño por piezas** (`BikeCondition`, `BikeDebris`): los golpes sueltan guardabarros, placas, escape y carenado; la moto sigue funcionando.
+- **Barro y sangre**: la moto y el piloto se ensucian; la sangre se puede desactivar en Ajustes ("Efectos de sangre").
+- **Agua** (`WaterPool`, `VehiclePhysics`): olas simuladas, estela, arrastre cuadrático, golpe de entrada y aquaplaning.
+- **Meta**: tras cruzarla la cámara se queda quieta y la moto sigue rodando y frena sola (sin muro cercano).
+- Todo es estético o local: el servidor no cambia (las reglas y la validación son las mismas).
+
+Herramientas de desarrollo (solo builds de depuración, tras `--`): `--crash-at=S`, `--cond=daño,barro,sangre`, `--at-x=PX`,
+`--jitter`, `--no-interp`. `--near-finish` y `--online=…` guardan en un perfil aparte y no tocan el real.
+
 ## Estructura
 
 `scripts/{core,vehicles,tracks,race,save,progression,multiplayer,ui}` · `data/` (recursos .tres editables;

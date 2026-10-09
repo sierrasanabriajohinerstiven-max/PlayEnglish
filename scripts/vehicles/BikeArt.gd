@@ -26,26 +26,34 @@ const LIMB := 0.82           ## Grosor relativo de tubos y extremidades.
 ##   crouch: 0..1 (suspensión comprimida: el piloto se agacha)
 static func draw(ci: CanvasItem, data: VehicleData, cx: Transform2D, rear_pos: Vector2, rear_rot: float,
 		front_pos: Vector2, front_rot: float, radius: float, lean: float = 0.0, shadow_y: float = INF,
-		shadow_angle: float = 0.0, crouch: float = 0.0) -> void:
+		shadow_angle: float = 0.0, crouch: float = 0.0, with_rider: bool = true, cond: Dictionary = {}) -> void:
 	var st := _style(data)
+	var lost: Dictionary = cond.get("lost", {})
+	st["lost"] = lost
 	if is_finite(shadow_y):
 		_shadow(ci, cx, rear_pos, front_pos, radius, shadow_y, shadow_angle)
-	_rider_far(ci, cx, data, lean, crouch)
+	if with_rider:
+		_rider_far(ci, cx, data, lean, crouch)
 	_chain_swingarm_shock(ci, cx, data, rear_pos, rear_rot, st)
 	_wheel(ci, rear_pos, rear_rot, radius, data, false)
-	_exhaust(ci, cx, st)
+	if not lost.has(&"exhaust"):
+		_exhaust(ci, cx, st)
 	_frame(ci, cx, data, st)
 	_engine(ci, cx, st)
 	_bodywork(ci, cx, data, st)
 	_wheel(ci, front_pos, front_rot, radius, data, true)
 	_fork(ci, cx, data, front_pos, st)
-	_front_fender(ci, cx, data, front_pos, st)
+	if not lost.has(&"front_fender"):
+		_front_fender(ci, cx, data, front_pos, st)
 	_front_plate_and_bars(ci, cx, data, st)
-	_rider_near(ci, cx, data, lean, crouch)
+	_wear(ci, cx, float(cond.get("damage", 0.0)))
+	_mud(ci, cx, rear_pos, rear_rot, front_pos, front_rot, radius, float(cond.get("dirt", 0.0)))
+	if with_rider:
+		_rider_near(ci, cx, data, lean, crouch, cond)
 
 
 ## Pose de reposo (menús): chasis en `origin` sin rotación.
-static func draw_static(ci: CanvasItem, data: VehicleData, origin: Vector2, scale_factor: float = 1.0, wheel_rot: float = 0.3, show_shadow: bool = true) -> void:
+static func draw_static(ci: CanvasItem, data: VehicleData, origin: Vector2, scale_factor: float = 1.0, wheel_rot: float = 0.3, show_shadow: bool = true, cond: Dictionary = {}) -> void:
 	var stats := VehicleStats.from_data(data)
 	var half := stats.wheelbase * 0.5
 	var drop := stats.wheel_radius + 14.0 - stats.susp_travel * 0.4 * 0.95
@@ -53,7 +61,7 @@ static func draw_static(ci: CanvasItem, data: VehicleData, origin: Vector2, scal
 	var rear := cx * Vector2(-half, drop)
 	var front := cx * Vector2(half, drop)
 	var ground := origin.y + (drop + stats.wheel_radius) * scale_factor
-	draw(ci, data, cx, rear, wheel_rot, front, wheel_rot - 0.2, stats.wheel_radius * scale_factor, 0.0, ground if show_shadow else INF)
+	draw(ci, data, cx, rear, wheel_rot, front, wheel_rot - 0.2, stats.wheel_radius * scale_factor, 0.0, ground if show_shadow else INF, 0.0, 0.0, true, cond)
 
 
 ## Rasgos que distinguen cada moto (silueta, no solo color).
@@ -378,7 +386,8 @@ static func _bodywork(ci: CanvasItem, cx: Transform2D, data: VehicleData, st: Di
 	var sh: float = st.shroud
 	var tk: float = st.tank
 	# Guardabarros trasero levantado + aleta.
-	_blob(ci, cx, _scaled([Vector2(-34, -12), Vector2(-50, -18), Vector2(-68, -25), Vector2(-84, -28), Vector2(-86, -22), Vector2(-72, -15), Vector2(-52, -8)], Vector2(-34, -12), rf, rf), main)
+	if not st.lost.has(&"rear_fender"):
+		_blob(ci, cx, _scaled([Vector2(-34, -12), Vector2(-50, -18), Vector2(-68, -25), Vector2(-84, -28), Vector2(-86, -22), Vector2(-72, -15), Vector2(-52, -8)], Vector2(-34, -12), rf, rf), main)
 	# Asiento largo y plano con textura.
 	var sd: float = st.seat
 	_blob(ci, cx, _scaled([Vector2(-62, -19), Vector2(-32, -24), Vector2(-6, -24), Vector2(2, -18), Vector2(-8, -12), Vector2(-34, -12), Vector2(-58, -12)], Vector2(-30, -16), 1.0, sd), Color(0.14, 0.14, 0.18), 0.45, 0.2)
@@ -386,7 +395,8 @@ static func _bodywork(ci: CanvasItem, cx: Transform2D, data: VehicleData, st: Di
 		ci.draw_line(cx * Vector2(-54.0 + i * 9.0, -20.0 + i * -0.5), cx * Vector2(-52.0 + i * 9.0, -13.0), Color(1, 1, 1, 0.07), 1.2 * k)
 	# Depósito + aletas del radiador.
 	_blob(ci, cx, _scaled([Vector2(-4, -22), Vector2(8, -32), Vector2(24, -35), Vector2(38, -28), Vector2(40, -14), Vector2(30, -2), Vector2(14, 2), Vector2(0, -6)], Vector2(18, -14), tk, tk), main, 0.36, 0.3)
-	_blob(ci, cx, _scaled([Vector2(22, -14), Vector2(38, -18), Vector2(46, -8), Vector2(40, 6), Vector2(26, 6)], Vector2(34, -6), sh, sh), main.lightened(0.08), 0.3, 0.3)
+	if not st.lost.has(&"shroud"):
+		_blob(ci, cx, _scaled([Vector2(22, -14), Vector2(38, -18), Vector2(46, -8), Vector2(40, 6), Vector2(26, 6)], Vector2(34, -6), sh, sh), main.lightened(0.08), 0.3, 0.3)
 	# Gráficos: franja blanca + acento de color (y llamas en la Storm).
 	var stripe := PackedVector2Array()
 	for p in _spline([Vector2(-2, -18), Vector2(10, -28), Vector2(26, -31), Vector2(34, -26), Vector2(18, -22), Vector2(4, -10)], 5):
@@ -401,10 +411,11 @@ static func _bodywork(ci: CanvasItem, cx: Transform2D, data: VehicleData, st: Di
 			var fx := -22.0 + i * 9.0
 			ci.draw_colored_polygon(PackedVector2Array([cx * Vector2(fx, -14.0), cx * Vector2(fx + 7.0, -17.0), cx * Vector2(fx + 3.0, -10.0), cx * Vector2(fx + 11.0, -12.0), cx * Vector2(fx + 1.0, -4.0)]), Color(1.0, 0.85, 0.2, 0.95))
 	# Placa lateral con dorsal.
-	_blob(ci, cx, [Vector2(-52, -16), Vector2(-38, -19), Vector2(-26, -16), Vector2(-26, -4), Vector2(-39, -2), Vector2(-52, -5)], Color(0.97, 0.97, 0.99), 0.05, 0.1, false)
-	ci.draw_set_transform_matrix(cx)
-	ci.draw_string(UITheme.heading_font(), Vector2(-51.0, -4.0), str(race_number(data)), HORIZONTAL_ALIGNMENT_CENTER, 24.0, 15, BLACK)
-	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if not st.lost.has(&"side_plate"):
+		_blob(ci, cx, [Vector2(-52, -16), Vector2(-38, -19), Vector2(-26, -16), Vector2(-26, -4), Vector2(-39, -2), Vector2(-52, -5)], Color(0.97, 0.97, 0.99), 0.05, 0.1, false)
+		ci.draw_set_transform_matrix(cx)
+		ci.draw_string(UITheme.heading_font(), Vector2(-51.0, -4.0), str(race_number(data)), HORIZONTAL_ALIGNMENT_CENTER, 24.0, 15, BLACK)
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 # --- Tren delantero ------------------------------------------------------------------------------------------------
@@ -456,13 +467,14 @@ static func _front_plate_and_bars(ci: CanvasItem, cx: Transform2D, data: Vehicle
 	var k := _k(cx)
 	var main := data.color_primary
 	# Placa frontal con dorsal.
-	_blob(ci, cx, [Vector2(36, -50), Vector2(48, -53), Vector2(58, -47), Vector2(58, -32), Vector2(48, -28), Vector2(38, -32)], Color(0.97, 0.97, 0.99), 0.05, 0.1, false)
-	ci.draw_set_transform_matrix(cx)
-	ci.draw_string(UITheme.heading_font(), Vector2(38.0, -33.0), str(race_number(data)), HORIZONTAL_ALIGNMENT_CENTER, 20.0, 14, BLACK)
-	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-	if st.headlight:
-		_dot(ci, cx, Vector2(52.0, -22.0), 7.0, Color(1.0, 0.95, 0.7))
-		_dot(ci, cx, Vector2(52.0, -22.0), 3.5, Color(1, 1, 1), false)
+	if not st.lost.has(&"front_plate"):
+		_blob(ci, cx, [Vector2(36, -50), Vector2(48, -53), Vector2(58, -47), Vector2(58, -32), Vector2(48, -28), Vector2(38, -32)], Color(0.97, 0.97, 0.99), 0.05, 0.1, false)
+		ci.draw_set_transform_matrix(cx)
+		ci.draw_string(UITheme.heading_font(), Vector2(38.0, -33.0), str(race_number(data)), HORIZONTAL_ALIGNMENT_CENTER, 20.0, 14, BLACK)
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+		if st.headlight:
+			_dot(ci, cx, Vector2(52.0, -22.0), 7.0, Color(1.0, 0.95, 0.7))
+			_dot(ci, cx, Vector2(52.0, -22.0), 3.5, Color(1, 1, 1), false)
 	# Manillar: potencia, barra, puño y palanca.
 	_capsule(ci, cx, Vector2(34.0, -24.0), Vector2(30.0, -40.0), 6.0, BLACK)
 	_capsule(ci, cx, Vector2(30.0, -40.0), Vector2(16.0, -45.0), 5.0, BLACK)
@@ -475,15 +487,12 @@ static func _front_plate_and_bars(ci: CanvasItem, cx: Transform2D, data: Vehicle
 
 # --- Piloto -------------------------------------------------------------------------------------------------------------------
 
-## Piernas y brazo del lado lejano (más oscuros).
+## Piernas y brazo del lado lejano (más oscuros y algo desplazados para dar volumen).
 static func _rider_far(ci: CanvasItem, cx: Transform2D, data: VehicleData, lean: float, crouch: float) -> void:
 	var pose := _pose(cx, lean, crouch)
-	var pants := data.color_secondary.darkened(0.35)
-	_capsule(ci, cx, pose.hip + Vector2(-2, 1), pose.knee + Vector2(2, 2), 12.0, pants)
-	_capsule(ci, cx, pose.knee + Vector2(2, 2), pose.ankle + Vector2(3, 0), 10.5, pants)
-	_blob(ci, cx, [pose.ankle + Vector2(-9, -8), pose.ankle + Vector2(2, -9), pose.ankle + Vector2(16, -1), pose.ankle + Vector2(14, 6), pose.ankle + Vector2(-9, 6)], Color(0.1, 0.1, 0.14), 0.3, 0.2, false)
-	_capsule(ci, cx, pose.shoulder + Vector2(2, 1), pose.elbow + Vector2(2, 1), 9.0, data.color_rider.darkened(0.3))
-	_capsule(ci, cx, pose.elbow + Vector2(2, 1), pose.hand + Vector2(2, 0), 8.0, data.color_rider.darkened(0.3))
+	var off := Vector2(-3.0, 1.5)
+	_leg(ci, cx, pose.hip + off, pose.knee + off, pose.ankle + off + Vector2(3, 0), data.color_secondary.darkened(0.38), data.color_primary, true)
+	_arm(ci, cx, pose.shoulder + Vector2(3, 1), pose.elbow + Vector2(3, 1), pose.hand + Vector2(2, 0), data.color_rider.darkened(0.32), data.color_primary, true)
 
 
 static func _pose(cx: Transform2D, lean: float, crouch: float) -> Dictionary:
@@ -493,8 +502,8 @@ static func _pose(cx: Transform2D, lean: float, crouch: float) -> Dictionary:
 	var c := crouch * 7.0
 	return {
 		"hip": Vector2(-22.0, -22.0 + c * 0.4),
-		"knee": Vector2(8.0 + c * 0.6, -18.0 + c * 0.5),
-		"ankle": Vector2(-3.0, 26.0),
+		"knee": Vector2(10.0 + c * 0.6, -17.0 + c * 0.5),
+		"ankle": Vector2(-5.0, 15.0),
 		"shoulder": Vector2(0.0 + l, -61.0 + c),
 		"elbow": Vector2(13.0 + l * 0.5, -55.0 + c * 0.8),
 		"hand": Vector2(14.0, -46.0),
@@ -502,37 +511,109 @@ static func _pose(cx: Transform2D, lean: float, crouch: float) -> Dictionary:
 	}
 
 
-static func _rider_near(ci: CanvasItem, cx: Transform2D, data: VehicleData, lean: float, crouch: float) -> void:
-	var k := _k(cx)
+static func _rider_near(ci: CanvasItem, cx: Transform2D, data: VehicleData, lean: float, crouch: float, cond: Dictionary = {}) -> void:
 	var pose := _pose(cx, lean, crouch)
-	var jersey := data.color_rider
-	var pants := data.color_secondary
-	var hip: Vector2 = pose.hip
-	var knee: Vector2 = pose.knee
-	var ankle: Vector2 = pose.ankle
-	var shoulder: Vector2 = pose.shoulder
-	var elbow: Vector2 = pose.elbow
-	var hand: Vector2 = pose.hand
-	var head: Vector2 = pose.head
-	# Pierna: pantalón con franja, rodillera y bota alta con hebillas.
-	_capsule(ci, cx, hip, knee, 13.0, pants)
-	_capsule(ci, cx, knee, ankle, 11.0, pants)
-	_capsule(ci, cx, hip + Vector2(0, -4), knee + Vector2(0, -4), 3.0, pants.lightened(0.5))
-	_blob(ci, cx, [knee + Vector2(-6, -7), knee + Vector2(6, -8), knee + Vector2(9, 3), knee + Vector2(-2, 8), knee + Vector2(-8, 2)], Color(0.92, 0.92, 0.95), 0.1, 0.2, false)
-	_blob(ci, cx, [ankle + Vector2(-9, -16), ankle + Vector2(3, -17), ankle + Vector2(6, -4), ankle + Vector2(18, 0), ankle + Vector2(16, 7), ankle + Vector2(-9, 7)], Color(0.13, 0.13, 0.17), 0.45, 0.25, false)
-	for i in 2:
-		ci.draw_line(cx * (ankle + Vector2(-8.0, -12.0 + i * 6.0)), cx * (ankle + Vector2(3.0, -12.0 + i * 6.0)), data.color_primary, 2.4 * k, true)
-	# Torso: camiseta con mangas, protector de pecho y franja.
-	_capsule(ci, cx, hip, shoulder, 18.0, jersey.darkened(0.08))                       # cintura más estrecha
-	_capsule(ci, cx, hip.lerp(shoulder, 0.45), shoulder + Vector2(1, 3), 26.0, jersey)  # pecho y hombros más anchos
-	_capsule(ci, cx, hip + Vector2(8, -2), shoulder + Vector2(9, 4), 4.0, jersey.lightened(0.5))
-	_blob(ci, cx, [shoulder + Vector2(-8, 4), shoulder + Vector2(9, 0), shoulder + Vector2(13, 14), shoulder + Vector2(2, 24), shoulder + Vector2(-10, 15)], jersey.lightened(0.14), 0.3, 0.25, false)  # protector de pecho
-	# Brazo y guante con puño.
-	_capsule(ci, cx, shoulder, elbow, 10.0, jersey.lightened(0.12))
-	_capsule(ci, cx, elbow, hand, 9.0, jersey.lightened(0.12))
-	_capsule(ci, cx, hand + Vector2(-4, -3), hand + Vector2(1, 1), 8.0, Color(0.14, 0.14, 0.18))
-	_dot(ci, cx, hand, 6.0, Color(0.18, 0.18, 0.23))
-	# Cuello y casco: carcasa, mentonera, visera larga, gafas con correa.
+	_leg(ci, cx, pose.hip, pose.knee, pose.ankle, data.color_secondary, data.color_primary, false)
+	_torso(ci, cx, pose.hip, pose.shoulder, data.color_rider, data.color_primary)
+	_arm(ci, cx, pose.shoulder, pose.elbow, pose.hand, data.color_rider.lightened(0.1), data.color_primary, false)
+	_helmet(ci, cx, pose.head, data)
+	_rider_stains(ci, cx, pose, cond)
+
+
+# --- Partes del cuerpo (compartidas por el piloto sobre la moto y el piloto con física) ----------------------
+
+## Puntos de un miembro cónico con "músculo": de `a` (grosor r0) a `b` (grosor r1). Se suaviza con una spline cerrada.
+static func _limb_pts(a: Vector2, b: Vector2, r0: float, r1: float, bulge: float = 1.5, bulge_t: float = 0.4) -> Array:
+	var d := b - a
+	var dir := d.normalized() if d.length_squared() > 0.0001 else Vector2.DOWN
+	var n := dir.orthogonal()
+	var mid := a.lerp(b, bulge_t)
+	var rm := lerpf(r0, r1, bulge_t) + bulge
+	return [a - dir * r0 * 0.85, a + n * r0, mid + n * rm, b + n * r1, b + dir * r1 * 0.85, b - n * r1, mid - n * rm, a - n * r0]
+
+
+## Pierna completa: muslo con franja lateral, rodillera, caña y bota alta con hebillas y pie con suela.
+## `far` = pierna del lado lejano (sin detalles, más oscura).
+static func _leg(ci: CanvasItem, cx: Transform2D, hip: Vector2, knee: Vector2, ankle: Vector2, pants: Color, accent: Color, far: bool) -> void:
+	var k := _k(cx)
+	var boot := Color(0.12, 0.12, 0.16) if not far else Color(0.08, 0.08, 0.11)
+	var sdir := (ankle - knee).normalized()
+	var fwd := sdir.orthogonal()            # hacia delante del pie (la moto mira a la derecha)
+	_blob(ci, cx, _limb_pts(hip, knee, 9.0, 6.8, 2.2, 0.35), pants, 0.22, 0.28, false)
+	if not far:
+		ci.draw_line(cx * (hip.lerp(knee, 0.08) + fwd * -1.0 + Vector2(0, -3.5)), cx * (knee + Vector2(-2.0, -3.5)), pants.lightened(0.45), 2.0 * k, true)
+	# Caña y bota alta (negra) con hebillas del color del equipo.
+	var boot_top := knee.lerp(ankle, 0.38)
+	_blob(ci, cx, _limb_pts(knee, boot_top, 6.8, 6.4, 0.6, 0.5), pants, 0.15, 0.25, false)
+	_blob(ci, cx, _limb_pts(boot_top, ankle, 6.8, 6.6, 0.8, 0.5), boot, 0.4, 0.3, false)
+	var foot: Array = [
+		ankle - sdir * 11.0 - fwd * 6.5, ankle - sdir * 11.0 + fwd * 6.0, ankle + fwd * 8.5 + sdir * 1.0,
+		ankle + fwd * 19.0 + sdir * 5.0, ankle + fwd * 20.0 + sdir * 10.0, ankle + fwd * 6.0 + sdir * 11.5, ankle - fwd * 6.5 + sdir * 11.0,
+	]
+	_blob(ci, cx, foot, boot, 0.4, 0.3, false)
+	ci.draw_line(cx * (ankle - fwd * 6.0 + sdir * 10.5), cx * (ankle + fwd * 19.5 + sdir * 9.5), Color(0.03, 0.03, 0.05), 3.0 * k, true)   # suela
+	if not far:
+		for i in 2:
+			var c := boot_top.lerp(ankle, 0.25 + 0.4 * float(i))
+			ci.draw_line(cx * (c - fwd * 5.5), cx * (c + fwd * 5.5), accent, 2.4 * k, true)
+		# Rodillera blanca con tira del color del equipo.
+		var kn := knee + Vector2(0.0, -1.0)
+		_blob(ci, cx, [kn - fwd * 6.5 - sdir * 7.0, kn + fwd * 7.0 - sdir * 6.0, kn + fwd * 8.5 + sdir * 3.0, kn - fwd * 2.0 + sdir * 8.5, kn - fwd * 8.0 + sdir * 2.0], Color(0.93, 0.93, 0.96), 0.08, 0.2, false)
+		ci.draw_line(cx * (kn - fwd * 5.5 - sdir * 1.0), cx * (kn + fwd * 6.5 - sdir * 0.5), accent, 2.2 * k, true)
+
+
+## Torso con forma: cintura estrecha, pecho y espalda anchos, hombros, protector y franja.
+static func _torso(ci: CanvasItem, cx: Transform2D, hip: Vector2, shoulder: Vector2, jersey: Color, accent: Color) -> void:
+	var k := _k(cx)
+	var axis := shoulder - hip
+	var dir := axis.normalized() if axis.length_squared() > 0.0001 else Vector2.UP
+	var back := dir.orthogonal()            # hacia la espalda (la moto mira a la derecha)
+	# (posición a lo largo del eje, anchura hacia la espalda, anchura hacia el pecho)
+	var prof: Array = [[0.0, 10.5, 9.0], [0.26, 9.0, 8.0], [0.55, 11.5, 10.5], [0.8, 13.5, 11.5], [0.97, 12.0, 9.5]]
+	var pts: Array = [hip - dir * 6.0]
+	for e: Array in prof:
+		pts.append(hip + axis * float(e[0]) + back * float(e[1]))
+	pts.append(shoulder + dir * 6.5 + back * 3.0)
+	pts.append(shoulder + dir * 6.5 - back * 3.0)
+	for i in range(prof.size() - 1, -1, -1):
+		var e: Array = prof[i]
+		pts.append(hip + axis * float(e[0]) - back * float(e[2]))
+	_blob(ci, cx, pts, jersey, 0.26, 0.3, false)
+	# Franja del color del equipo por la espalda y protector de pecho en la parte alta.
+	var stripe_a := hip + axis * 0.18 + back * 6.5
+	var stripe_b := hip + axis * 0.85 + back * 10.5
+	ci.draw_line(cx * stripe_a, cx * stripe_b, accent, 3.0 * k, true)
+	_blob(ci, cx, [hip + axis * 0.52 - back * 9.5, hip + axis * 0.78 - back * 10.5, hip + axis * 0.95 - back * 7.5, hip + axis * 0.92 + back * 3.0, hip + axis * 0.64 + back * 4.0], jersey.lightened(0.16), 0.28, 0.2, false)
+	ci.draw_line(cx * (hip + axis * 0.6 - back * 5.0), cx * (hip + axis * 0.9 - back * 4.0), Color(1, 1, 1, 0.25), 1.6 * k, true)
+
+
+## Brazo: manga con hombro, codera, antebrazo y guante con dedos y puño del color del equipo.
+static func _arm(ci: CanvasItem, cx: Transform2D, shoulder: Vector2, elbow: Vector2, hand: Vector2, sleeve: Color, accent: Color, far: bool) -> void:
+	var k := _k(cx)
+	var fdir := (hand - elbow).normalized()
+	var fn := fdir.orthogonal()
+	var glove := Color(0.13, 0.13, 0.17) if not far else Color(0.09, 0.09, 0.12)
+	_blob(ci, cx, _limb_pts(shoulder, elbow, 6.6, 5.4, 1.6, 0.35), sleeve, 0.2, 0.28, false)
+	_blob(ci, cx, _limb_pts(elbow, hand - fdir * 3.0, 5.4, 4.0, 1.1, 0.3), sleeve.lightened(0.04), 0.2, 0.28, false)
+	if not far:
+		ci.draw_circle(cx * elbow, 4.6 * k, OUT)
+		ci.draw_circle(cx * elbow, 3.2 * k, sleeve.darkened(0.25))   # codera
+		ci.draw_line(cx * (hand - fdir * 5.0 - fn * 4.6), cx * (hand - fdir * 5.0 + fn * 4.6), accent, 2.6 * k, true)   # puño
+	# Guante: palma redondeada con dedos curvados sobre el manillar.
+	var g: Array = [
+		hand - fdir * 5.0 + fn * 4.2, hand + fdir * 1.0 + fn * 5.2, hand + fdir * 7.0 + fn * 4.0, hand + fdir * 9.0 + fn * 0.5,
+		hand + fdir * 6.5 - fn * 3.5, hand + fdir * 1.0 - fn * 5.0, hand - fdir * 5.0 - fn * 4.0,
+	]
+	_blob(ci, cx, g, glove, 0.35, 0.3, false)
+	if not far:
+		for i in 3:
+			ci.draw_line(cx * (hand + fdir * 3.5 + fn * (-2.5 + 2.4 * float(i))), cx * (hand + fdir * 8.0 + fn * (-2.2 + 2.2 * float(i))), Color(1, 1, 1, 0.16), 1.2 * k, true)
+
+
+## Cuello y casco: carcasa, mentonera, visera larga, gafas con correa. `head` es el centro del
+## casco en coordenadas de `cx` (el piloto con física lo dibuja con el transform de su cabeza).
+static func _helmet(ci: CanvasItem, cx: Transform2D, head: Vector2, data: VehicleData) -> void:
+	var k := _k(cx)
 	_dot(ci, cx, head + Vector2(-3, 12), 5.0, SKIN, false)
 	var hc := cx * head
 	ci.draw_circle(hc, 14.0 * k, OUT)
@@ -544,3 +625,114 @@ static func _rider_near(ci: CanvasItem, cx: Transform2D, data: VehicleData, lean
 	_blob(ci, cx, [head + Vector2(4, -6), head + Vector2(16, -6), head + Vector2(18, 5), head + Vector2(6, 6)], Color(0.1, 0.13, 0.22), 0.5, 0.1, false)
 	ci.draw_line(cx * (head + Vector2(7, -2)), cx * (head + Vector2(16, -2)), Color(0.4, 0.88, 1.0, 0.9), 2.2 * k, true)
 	ci.draw_arc(hc, 13.5 * k, deg_to_rad(10.0), deg_to_rad(95.0), 8, Color(0.1, 0.1, 0.15), 3.4 * k, true)
+
+
+# --- Daño, barro, sangre y piezas sueltas -----------------------------------------------------------------------------
+
+## Arañazos en la carrocería (chasis local): aparecen de uno en uno según el daño.
+const SCRATCHES: Array = [
+	[Vector2(6, -26), Vector2(20, -22)], [Vector2(-40, -14), Vector2(-24, -10)], [Vector2(24, -4), Vector2(36, 2)],
+	[Vector2(-8, -20), Vector2(4, -12)], [Vector2(30, -20), Vector2(38, -12)], [Vector2(-60, -20), Vector2(-46, -16)],
+	[Vector2(10, 4), Vector2(26, 8)], [Vector2(-22, -22), Vector2(-12, -18)], [Vector2(36, -30), Vector2(46, -26)],
+	[Vector2(-30, 8), Vector2(-14, 12)], [Vector2(16, -30), Vector2(26, -33)], [Vector2(-74, -24), Vector2(-62, -22)],
+]
+
+
+static func _wear(ci: CanvasItem, cx: Transform2D, damage: float) -> void:
+	if damage < 0.04:
+		return
+	var k := _k(cx)
+	var n := mini(SCRATCHES.size(), int(ceil(damage * SCRATCHES.size())))
+	for i in n:
+		var s: Array = SCRATCHES[i]
+		ci.draw_line(cx * (s[0] as Vector2), cx * (s[1] as Vector2), Color(0.05, 0.05, 0.08, 0.6), 2.0 * k, true)
+		ci.draw_line(cx * ((s[0] as Vector2) + Vector2(0.0, -1.7)), cx * ((s[1] as Vector2) + Vector2(0.0, -1.7)), Color(1, 1, 1, 0.3), 1.0 * k, true)
+	if damage > 0.5:   # grieta en el depósito
+		var crack := PackedVector2Array()
+		for p: Vector2 in [Vector2(14, -34), Vector2(18, -28), Vector2(14, -23), Vector2(20, -17), Vector2(17, -10)]:
+			crack.append(cx * p)
+		ci.draw_polyline(crack, Color(0.04, 0.04, 0.06, 0.75), 1.8 * k, true)
+
+
+## Mancha de textura (barro o sangre) con tamaño en unidades del chasis.
+static func _splat(ci: CanvasItem, cx: Transform2D, kind: StringName, variant: int, local_pos: Vector2, size: float, alpha: float) -> void:
+	var k := _k(cx)
+	var p := cx * local_pos
+	ci.draw_texture_rect(FXTextures.splat(kind, variant), Rect2(p - Vector2(size, size) * 0.5 * k, Vector2(size, size) * k), false, Color(1, 1, 1, alpha))
+
+
+## Zonas donde el barro se acumula de verdad (chasis local): bajo el motor, brazo oscilante, horquilla,
+## bajos del guardabarros trasero y "cola" de barro que sube por el asiento.
+const MUD_SPOTS: Array = [
+	Vector2(-4, 22), Vector2(10, 26), Vector2(-20, 20), Vector2(22, 14), Vector2(-34, 24), Vector2(-48, 18),
+	Vector2(36, 8), Vector2(40, 18), Vector2(32, 26), Vector2(-60, 20), Vector2(-72, 8), Vector2(-78, -2),
+	Vector2(-66, -10), Vector2(-52, -14), Vector2(-40, -18), Vector2(-26, -10), Vector2(0, 8), Vector2(18, 6),
+	Vector2(-14, 14), Vector2(28, -6), Vector2(-80, -14), Vector2(44, 2), Vector2(-8, 30), Vector2(-56, 28),
+]
+
+
+## Barro: va pegado a las piezas. En las ruedas las manchas giran con ellas (sobre el dibujo del neumático);
+## en el bastidor se reparten por las zonas bajas y traseras donde salpica de verdad.
+static func _mud(ci: CanvasItem, cx: Transform2D, rear: Vector2, rear_rot: float, front: Vector2, front_rot: float, radius: float, dirt: float) -> void:
+	if dirt < 0.02:
+		return
+	var k := _k(cx)
+	var col := Color(1, 1, 1, 0.78 + 0.2 * dirt)
+	# Ruedas: manchas alargadas sobre la banda del neumático, que giran con la rueda.
+	var n_wheel := int(ceil(dirt * 16.0))
+	for w in 2:
+		var center := rear if w == 0 else front
+		var rot := rear_rot if w == 0 else front_rot
+		for i in n_wheel:
+			var ang := float(i) * 2.399 + float(w) * 1.7 + rot   # reparto "ángulo áureo" que gira con la rueda
+			var r := radius * (0.8 + 0.17 * fposmod(float(i) * 0.618, 1.0))
+			var pos := center + Vector2.from_angle(ang) * r
+			var s := (7.0 + float((i * 5) % 7)) * k
+			ci.draw_set_transform(pos, ang + PI * 0.5, Vector2(1.5, 0.75))
+			ci.draw_texture_rect(FXTextures.splat(&"mud", i + w), Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), false, col)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	# Bastidor, motor, brazo oscilante y guardabarros.
+	var n_body := mini(MUD_SPOTS.size(), int(ceil(dirt * MUD_SPOTS.size())))
+	for i in n_body:
+		var p := cx * ((MUD_SPOTS[i] as Vector2) + Vector2(sin(i * 3.1), cos(i * 1.9)) * 3.0)
+		var s := (9.0 + float((i * 3) % 6) * 2.0) * k
+		ci.draw_texture_rect(FXTextures.splat(&"mud", i), Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s)), false, col)
+
+
+## Barro en las piernas y sangre en el cuerpo del piloto.
+static func _rider_stains(ci: CanvasItem, cx: Transform2D, pose: Dictionary, cond: Dictionary) -> void:
+	var dirt := float(cond.get("dirt", 0.0))
+	var blood := float(cond.get("blood", 0.0))
+	if dirt > 0.02:
+		var n := int(ceil(dirt * 9.0))
+		for i in n:
+			var a: Vector2 = (pose.ankle as Vector2).lerp(pose.knee, fposmod(float(i) * 0.37, 1.0)) + Vector2(sin(i * 2.3) * 5.0, cos(i * 1.7) * 3.0)
+			_splat(ci, cx, &"mud", i, a, 10.0 + float(i % 3) * 3.0, 0.85)
+	if blood > 0.02:
+		var anchors: Array = [
+			(pose.shoulder as Vector2) + Vector2(2, 12), (pose.hip as Vector2).lerp(pose.shoulder, 0.5), pose.elbow, pose.knee,
+			(pose.head as Vector2) + Vector2(8, 4), pose.hand, (pose.shoulder as Vector2) + Vector2(-6, 6),
+		]
+		var n := int(ceil(blood * 7.0))
+		for i in n:
+			var a: Vector2 = (anchors[i % anchors.size()] as Vector2) + Vector2(sin(i * 1.9) * 4.0, cos(i * 2.7) * 4.0)
+			_splat(ci, cx, &"blood", i, a, 13.0 + float(i % 3) * 4.0, 0.92)
+
+
+## Pieza suelta (centrada en el origen del nodo que la dibuja).
+static func draw_debris(ci: CanvasItem, kind: StringName, data: VehicleData) -> void:
+	var id := Transform2D.IDENTITY
+	var main := data.color_primary
+	match kind:
+		&"front_fender":
+			_blob(ci, id, [Vector2(-24, -6), Vector2(-4, -14), Vector2(18, -12), Vector2(34, 3), Vector2(28, 8), Vector2(10, -3), Vector2(-14, 2)], main, 0.35, 0.3)
+		&"rear_fender":
+			_blob(ci, id, [Vector2(-22, 2), Vector2(-8, -2), Vector2(8, -8), Vector2(24, -11), Vector2(26, -5), Vector2(12, 0), Vector2(-6, 8)], main)
+		&"front_plate", &"side_plate":
+			_blob(ci, id, [Vector2(-12, -8), Vector2(0, -10), Vector2(12, -7), Vector2(12, 7), Vector2(0, 10), Vector2(-12, 6)], Color(0.97, 0.97, 0.99), 0.05, 0.1, false)
+			ci.draw_string(UITheme.heading_font(), Vector2(-9.0, 5.0), str(race_number(data)), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 13, BLACK)
+		&"exhaust":
+			_capsule(ci, id, Vector2(-16, 0), Vector2(16, -3), 16.0, Color(0.74, 0.77, 0.84))
+			_dot(ci, id, Vector2(17, -3), 4.0, BLACK)
+		_:
+			_blob(ci, id, [Vector2(-10, -6), Vector2(6, -10), Vector2(14, 0), Vector2(8, 10), Vector2(-6, 9)], main.lightened(0.08))

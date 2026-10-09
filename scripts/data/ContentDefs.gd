@@ -159,9 +159,9 @@ static func valle_rojo() -> TrackData:
 	t.unlock_cost = 0
 	t.unlocked_by_default = true
 	t.reward_coins = 150
-	t.par_time = 100.0
+	t.par_time = 105.0
 	t.start_length = 500.0
-	t.end_length = 700.0
+	t.end_length = 4200.0   # tramo largo tras la meta: la moto sigue rodando y frena sola, sin muro cercano
 	t.checkpoint_spacing = 5000.0
 
 	var b := TrackBuilder.new(t.start_length)
@@ -176,7 +176,7 @@ static func valle_rojo() -> TrackData:
 	b.add(K.SLOPE, 1000.0, -180.0)
 	b.add(K.BUMPS, 1000.0, 16.0, 6)
 	b.add(K.FLAT, 300.0)
-	b.add(K.PUDDLE, 560.0, 55.0)   # primer charco
+	b.add(K.PUDDLE, 760.0, 70.0)   # primer charco
 	b.add(K.FLAT, 400.0)
 	# B. Primer salto.
 	b.add(K.RAMP, 400.0, 100.0)
@@ -194,7 +194,7 @@ static func valle_rojo() -> TrackData:
 	b.zone(&"mud")
 	b.add(K.FLAT, 500.0)
 	b.add(K.SLOPE, 1000.0, 100.0)
-	b.add(K.PUDDLE, 640.0, 60.0)   # charco en el barro
+	b.add(K.PUDDLE, 800.0, 60.0)   # charco en el barro
 	b.add(K.FLAT, 300.0)
 	b.add(K.ROLLERS, 1200.0, 14.0, 4)
 	b.add(K.SLOPE, 800.0, -100.0)
@@ -219,7 +219,7 @@ static func valle_rojo() -> TrackData:
 	b.add(K.FLAT, 500.0)
 	b.add(K.DROP, 1200.0, -420.0)
 	b.add(K.ROLLERS, 1200.0, 18.0, 4)
-	b.add(K.ROLLERS, 1900.0, 20.0, 8)   # "whoops": ritmo rápido de baches seguidos
+	b.add(K.ROLLERS, 1800.0, 15.0, 5)   # "whoops": baches seguidos pero suaves (pendiente < 17°)
 	b.add(K.ROLLERS, 2400.0, 22.0, 5)
 	b.add(K.SLOPE, 1200.0, 150.0)
 	# H. Dunas de arena: poco agarre, mucha resistencia.
@@ -231,14 +231,12 @@ static func valle_rojo() -> TrackData:
 	b.add(K.SLOPE, 1000.0, -200.0)
 	b.zone(&"dirt")
 	# I. Salto final y recta de meta.
-	b.add(K.FLAT, 400.0)
-	b.add(K.HILL, 700.0, 90.0)
-	b.add(K.FLAT, 400.0)
+	b.add(K.FLAT, 600.0)
 	b.add(K.RAMP, 480.0, 150.0)
 	b.add(K.DROP, 900.0, -320.0)
 	b.add(K.BUMPS, 900.0, 18.0, 5)
 	b.add(K.FLAT, 300.0)
-	b.add(K.PUDDLE, 600.0, 55.0)   # último charco antes de la meta
+	b.add(K.PUDDLE, 760.0, 70.0)   # último charco antes de la meta
 	b.add(K.FLAT, 300.0)
 	b.add(K.SLOPE, 900.0, 100.0)
 	b.add(K.FLAT, 900.0)

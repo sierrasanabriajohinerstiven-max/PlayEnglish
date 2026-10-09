@@ -10,6 +10,12 @@ var terrains: Dictionary = {}
 var _dust: Array[CPUParticles2D] = []
 var _burst: CPUParticles2D
 var _smoke: CPUParticles2D
+var _sparks: CPUParticles2D
+var _scrape: CPUParticles2D
+var _blood: CPUParticles2D
+var stains: StainLayer
+var _bubbles: CPUParticles2D
+var _plume: CPUParticles2D
 var _clods: CPUParticles2D
 var _low_quality: bool = false
 static var _puff: GradientTexture2D = null
@@ -68,6 +74,69 @@ func setup(p_moto: Motorcycle, p_terrains: Dictionary) -> void:
 	_clods.scale_amount_min = 0.25
 	_clods.scale_amount_max = 0.55
 	_clods.emitting = false
+	# Chispas de metal al golpear (puntuales) y al arrastrarse por el suelo (continuas).
+	_sparks = _make_particles(14, 0.4)
+	_sparks.one_shot = true
+	_sparks.explosiveness = 0.95
+	_sparks.direction = Vector2(0.0, -1.0)
+	_sparks.spread = 80.0
+	_sparks.initial_velocity_min = 140.0
+	_sparks.initial_velocity_max = 420.0
+	_sparks.gravity = Vector2(0.0, 900.0)
+	_sparks.scale_amount_min = 0.1
+	_sparks.scale_amount_max = 0.28
+	_sparks.color = Color(1.0, 0.82, 0.35)
+	_sparks.emitting = false
+	_scrape = _make_particles(6 if _low_quality else 12, 0.3)
+	_scrape.direction = Vector2(0.0, -1.0)
+	_scrape.spread = 60.0
+	_scrape.initial_velocity_min = 90.0
+	_scrape.initial_velocity_max = 300.0
+	_scrape.gravity = Vector2(0.0, 900.0)
+	_scrape.scale_amount_min = 0.08
+	_scrape.scale_amount_max = 0.22
+	_scrape.color = Color(1.0, 0.78, 0.3)
+	_scrape.emitting = false
+	# Sangre: gotas que salen despedidas al golpear el piloto contra el suelo.
+	_blood = _make_particles(18, 0.75)
+	_blood.one_shot = true
+	_blood.explosiveness = 0.95
+	_blood.direction = Vector2(0.0, -1.0)
+	_blood.spread = 150.0
+	_blood.initial_velocity_min = 140.0
+	_blood.initial_velocity_max = 380.0
+	_blood.gravity = Vector2(0.0, 1100.0)
+	_blood.scale_amount_min = 0.2
+	_blood.scale_amount_max = 0.5
+	_blood.color = Color(0.66, 0.03, 0.06, 0.95)
+	_blood.emitting = false
+	# Burbujas que suben de las ruedas sumergidas.
+	_bubbles = _make_particles(8 if _low_quality else 16, 0.9)
+	_bubbles.direction = Vector2(0.0, -1.0)
+	_bubbles.spread = 25.0
+	_bubbles.initial_velocity_min = 30.0
+	_bubbles.initial_velocity_max = 90.0
+	_bubbles.gravity = Vector2(0.0, -140.0)
+	_bubbles.scale_amount_min = 0.12
+	_bubbles.scale_amount_max = 0.3
+	_bubbles.color = Color(1, 1, 1, 0.55)
+	_bubbles.emitting = false
+	# Nube de barro que las ruedas levantan del fondo del charco (queda bajo la capa de agua).
+	_plume = _make_particles(8 if _low_quality else 18, 1.3)
+	_plume.direction = Vector2(-1.0, -0.5)
+	_plume.spread = 70.0
+	_plume.initial_velocity_min = 20.0
+	_plume.initial_velocity_max = 90.0
+	_plume.gravity = Vector2(0.0, -12.0)
+	_plume.scale_amount_min = 1.0
+	_plume.scale_amount_max = 2.4
+	_plume.color = Color(0.5, 0.36, 0.24, 0.5)
+	_plume.emitting = false
+	stains = StainLayer.new()
+	stains.name = "Stains"
+	add_child(stains)
+	moto.impact_hit.connect(_on_moto_impact)
+	moto.rider_dismounted.connect(func(r: RiderRagdoll) -> void: r.impact.connect(_on_rider_impact))
 	moto.touched_down.connect(_on_touched_down)
 	moto.crashed.connect(_on_crashed)
 	moto.physics.entered_water.connect(_on_entered_water)
@@ -99,8 +168,9 @@ func _terrain_color(wheel: Wheel) -> Color:
 	return t.dust_color if t != null else Color(0.8, 0.6, 0.45, 0.6)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_exhaust()
+	_update_water(delta)
 	if moto == null or moto.chassis == null:
 		return
 	var wheels: Array[Wheel] = [moto.rear_wheel, moto.front_wheel]
@@ -140,8 +210,12 @@ func _on_touched_down(impact: float) -> void:
 
 func _on_entered_water(speed: float) -> void:
 	var pos := moto.rear_wheel.global_position if moto.rear_wheel.in_water else moto.front_wheel.global_position
-	_burst.gravity = Vector2(0.0, 500.0)
-	_emit_burst(pos, Color(0.85, 0.95, 1.0, 0.9), clampf(speed / 600.0, 0.5, 1.8))
+	var pool := _pool_at(pos.x)
+	if pool != null:
+		pool.disturb(pos.x, -clampf(speed * 0.03, 2.0, 22.0))
+		pool.add_ripple(pos.x, clampf(speed / 500.0, 0.5, 1.8))
+	_burst.gravity = Vector2(0.0, 560.0)
+	_emit_burst(pos, Color(0.88, 0.96, 1.0, 0.92), clampf(speed / 420.0, 0.7, 2.3))
 
 
 func _on_crashed(_reason: StringName) -> void:
@@ -159,6 +233,11 @@ func _emit_burst(pos: Vector2, color: Color, strength: float) -> void:
 
 ## Humo del escape (siempre algo) y terrones de la rueda trasera cuando patina sobre suelo.
 func _update_exhaust() -> void:
+	# Chispas continuas cuando la carrocería roza el suelo a velocidad.
+	var scraping := moto.chassis.body_contact and moto.speed() > 260.0
+	_scrape.emitting = scraping
+	if scraping:
+		_scrape.global_position = moto.chassis.global_position - moto.chassis.contact_normal * 18.0
 	if moto.state != Motorcycle.State.ACTIVE:
 		_smoke.emitting = false
 		_clods.emitting = false
@@ -172,3 +251,67 @@ func _update_exhaust() -> void:
 	_clods.emitting = rear.grounded and not rear.in_water and (slip > 160.0 or (moto.intent.throttle > 0.6 and moto.speed() < 450.0))
 	_clods.global_position = rear.global_position - rear.ground_normal * (rear.radius - 2.0)
 	_clods.color = _terrain_color(rear).darkened(0.25)
+
+
+func _blood_enabled() -> bool:
+	return bool(SaveManager.data.settings.get("blood", true))
+
+
+func _on_moto_impact(strength: float, pos: Vector2) -> void:
+	if strength < 420.0:
+		return
+	_sparks.global_position = pos
+	_sparks.initial_velocity_max = clampf(strength * 0.6, 200.0, 520.0)
+	_sparks.restart()
+
+
+## El piloto golpea el suelo: polvo, y si la opción está activa, sangre en el aire, en el suelo y en el cuerpo.
+func _on_rider_impact(pos: Vector2, strength: float) -> void:
+	_emit_burst(pos, Color(0.75, 0.65, 0.55, 0.8), clampf(strength / 900.0, 0.3, 1.2))
+	if strength < 380.0 or not _blood_enabled():
+		return
+	_blood.global_position = pos
+	_blood.initial_velocity_max = clampf(strength * 0.7, 180.0, 520.0)
+	_blood.restart()
+	moto.condition.add_blood(clampf(strength / 2200.0, 0.05, 0.4))
+	var q := PhysicsRayQueryParameters2D.create(pos + Vector2(0.0, -40.0), pos + Vector2(0.0, 90.0), PhysLayers.TERRAIN)
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		stains.add_stain(hit.position, hit.normal, &"blood", clampf(strength * 0.12, 26.0, 74.0))
+
+
+func clear_stains() -> void:
+	if stains != null:
+		stains.clear()
+
+
+func _pool_at(x: float) -> WaterPool:
+	for n in get_tree().get_nodes_in_group(&"water_pool"):
+		var p := n as WaterPool
+		if p != null and p.contains_x(x):
+			return p
+	return null
+
+
+## Cada rueda mojada levanta olas, deja estela y suelta burbujas mientras avanza por el agua.
+func _update_water(delta: float) -> void:
+	var speed := moto.speed()
+	var any := false
+	var deepest: Wheel = null
+	for w: Wheel in [moto.rear_wheel, moto.front_wheel]:
+		if not w.in_water or speed < 40.0:
+			continue
+		any = true
+		if deepest == null or w.submerge > deepest.submerge:
+			deepest = w
+		var pool := _pool_at(w.global_position.x)
+		if pool != null:
+			var dir := signf(moto.chassis.linear_velocity.x)
+			# Hunde bajo la rueda y levanta una ola delante (proa), que luego se propaga.
+			pool.disturb(w.global_position.x, -clampf(speed * 0.0042 * w.submerge, 0.0, 3.6) * delta * 60.0)
+			pool.disturb(w.global_position.x + dir * (w.radius + 8.0), clampf(speed * 0.0026 * w.submerge, 0.0, 2.2) * delta * 60.0)
+	_bubbles.emitting = any
+	_plume.emitting = any and speed > 90.0
+	if deepest != null:
+		_bubbles.global_position = deepest.global_position + Vector2(0.0, deepest.radius * 0.2)
+		_plume.global_position = deepest.global_position + Vector2(0.0, deepest.radius * 0.55)

@@ -117,11 +117,16 @@ class SceneryCell extends Node2D:
 		BikeArt._blob(self, cx, [Vector2(-16, 0), Vector2(-10, -22), Vector2(6, -30), Vector2(20, -18), Vector2(18, 0)], col, 0.35, 0.2, true)
 
 	func _rock(cx: Transform2D, v: float, size: float) -> void:
+		# Rocas de textura redondeada con luz y fisuras (sin polígonos angulosos).
 		var col := Color(0.58, 0.54, 0.52).lerp(Color(0.72, 0.6, 0.5), v)
-		var s := size
-		BikeArt._blob(self, cx, [Vector2(-26 * s, 0), Vector2(-20 * s, -16 * s), Vector2(-2 * s, -26 * s), Vector2(18 * s, -18 * s), Vector2(28 * s, 0)], col, 0.3, 0.35, true)
-		if size > 1.4:
-			BikeArt._blob(self, cx, [Vector2(20, 0), Vector2(24, -14), Vector2(40, -20), Vector2(52, -8), Vector2(54, 0)], col.darkened(0.12), 0.25, 0.3, true)
+		col = Color(snappedf(col.r, 0.06), snappedf(col.g, 0.06), snappedf(col.b, 0.06))
+		var k := cx.get_scale().x
+		var w := 62.0 * size * k
+		var h := w * 0.78
+		draw_texture_rect(FXTextures.rock(int(v * 5.99), col), Rect2(cx.origin.x - w * 0.5, cx.origin.y - h * 0.88, w, h), false)
+		if size > 1.4:   # peñasco: una segunda roca más pequeña a su lado
+			var w2 := w * 0.55
+			draw_texture_rect(FXTextures.rock((int(v * 5.99) + 3) % 6, col.darkened(0.08)), Rect2(cx.origin.x + w * 0.38, cx.origin.y - w2 * 0.78 * 0.88, w2, w2 * 0.78), false)
 
 	func _tires(cx: Transform2D) -> void:
 		for i in 3:

@@ -18,6 +18,7 @@ var target: Node2D
 ## Si existe, la posición del objetivo se toma de aquí (ya interpolada entre pasos de física).
 var render_source: MotorcycleVisual
 var _look: Vector2 = Vector2.ZERO
+var _frozen: bool = false
 var _zoom_now: float = 0.74
 var _shake: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -31,9 +32,16 @@ func _ready() -> void:
 
 
 ## Coloca la cámara sobre el objetivo de golpe (al empezar o reaparecer).
+## Congela la vista (al cruzar la meta): la cámara se queda quieta y la moto sigue su camino.
+func freeze_view() -> void:
+	_frozen = true
+	offset = Vector2.ZERO
+
+
 func snap_to_target() -> void:
 	if target == null:
 		return
+	_frozen = false
 	_look = Vector2.ZERO
 	global_position = _target_position() + Vector2(0.0, vertical_offset)
 	reset_smoothing()
@@ -50,7 +58,7 @@ func add_trauma(amount: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if target == null:
+	if target == null or _frozen:
 		return
 	var vel := Vector2.ZERO
 	if target is RigidBody2D:
