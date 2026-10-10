@@ -12,7 +12,7 @@ var _action: Button
 
 
 func _ready() -> void:
-	setup_screen("PISTAS")
+	setup_screen("TRACKS")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -63,9 +63,9 @@ func refresh() -> void:
 	clear(_list)
 	for t in GameData.track_list():
 		var state := ProgressionManager.track_state(p, t)
-		var status := "SELECCIONADA" if String(t.id) == p.selected_track else (
-			"DISPONIBLE" if state == ProgressionManager.TrackState.UNLOCKED else (
-			"%d MONEDAS" % t.unlock_cost if state == ProgressionManager.TrackState.BUYABLE else "BLOQUEADA"))
+		var status := "SELECTED" if String(t.id) == p.selected_track else (
+			"AVAILABLE" if state == ProgressionManager.TrackState.UNLOCKED else (
+			"%d COINS" % t.unlock_cost if state == ProgressionManager.TrackState.BUYABLE else "LOCKED"))
 		var b := UITheme.button("%s\n%s" % [t.display_name, status], func() -> void:
 			_viewed = t.id
 			refresh(), t.id == _viewed, 26)
@@ -83,19 +83,19 @@ func _update_detail() -> void:
 	_name_label.text = t.display_name
 	_desc_label.text = t.description
 	var rec: Dictionary = p.records.get(String(t.id), {})
-	var rec_text := "Sin récord" if rec.is_empty() else "Récord " + RaceResult.format_time(float(rec["time"]))
-	_info_label.text = "DIFICULTAD %s   ·   RECOMPENSA %d   ·   %s" % [_stars(t.difficulty), t.reward_coins, rec_text.to_upper()]
+	var rec_text := "No record" if rec.is_empty() else "Best " + RaceResult.format_time(float(rec["time"]))
+	_info_label.text = "DIFFICULTY %s   ·   REWARD %d   ·   %s" % [_stars(t.difficulty), t.reward_coins, rec_text.to_upper()]
 	var state := ProgressionManager.track_state(p, t)
 	match state:
 		ProgressionManager.TrackState.UNLOCKED:
 			var sel := String(t.id) == p.selected_track
-			_action.text = "PISTA ELEGIDA" if sel else "ELEGIR PISTA"
+			_action.text = "TRACK CHOSEN" if sel else "CHOOSE TRACK"
 			_action.disabled = sel
 		ProgressionManager.TrackState.BUYABLE:
-			_action.text = "DESBLOQUEAR  %d" % t.unlock_cost
+			_action.text = "UNLOCK  %d" % t.unlock_cost
 			_action.disabled = p.coins < t.unlock_cost
 		_:
-			_action.text = "BLOQUEADA: completa %s" % GameData.track(t.requires_track).display_name if GameData.track(t.requires_track) != null else "BLOQUEADA"
+			_action.text = "LOCKED: finish %s" % GameData.track(t.requires_track).display_name if GameData.track(t.requires_track) != null else "LOCKED"
 			_action.disabled = true
 
 
@@ -111,7 +111,7 @@ func _on_action() -> void:
 		res = ProgressionManager.buy_track(p, t)
 		if res.ok:
 			ProgressionManager.select_track(p, t.id)
-			toast("¡%s desbloqueada!" % t.display_name, UITheme.GOLD)
+			toast("%s unlocked!" % t.display_name, UITheme.GOLD)
 	if res.ok:
 		SaveManager.commit()
 	else:
