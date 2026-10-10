@@ -48,6 +48,7 @@ func build_race_world(p_vehicle: VehicleData, p_track: TrackData, stats: Vehicle
 	camera.name = "Camera"
 	camera.target = moto.chassis
 	camera.max_x = track.finish_x()
+	camera.render_source = moto.visual
 	add_child(camera)
 	camera.make_current()
 

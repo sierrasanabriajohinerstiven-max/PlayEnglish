@@ -11,10 +11,39 @@ var _lean_smooth: float = 0.0
 ## Aspecto personalizado (solo la moto del jugador local); si es null se usa moto.data.
 var look: VehicleData = null
 
+## Estado de los dos últimos pasos de física: se dibuja entre ambos (interpolación) para que la
+## moto avance con suavidad aunque los fotogramas no coincidan con los 120 pasos por segundo.
+var _prev: Dictionary = {}
+var _cur: Dictionary = {}
+static var interpolate: bool = true
+
 
 func setup(p_moto: Motorcycle) -> void:
 	moto = p_moto
 	z_index = 10
+
+
+func _physics_process(_delta: float) -> void:
+	if moto == null or moto.chassis == null or moto.rear_wheel == null:
+		return
+	var snap := {
+		"pos": moto.chassis.global_position, "rot": moto.chassis.global_rotation,
+		"rear": moto.rear_wheel.global_position, "rear_rot": moto.rear_wheel.rotation,
+		"front": moto.front_wheel.global_position, "front_rot": moto.front_wheel.rotation,
+	}
+	# Teletransporte (reaparición, salida): sin interpolar para no "arrastrar" la moto.
+	if _cur.is_empty() or (snap.pos as Vector2).distance_to(_cur.pos) > 160.0:
+		_prev = snap
+	else:
+		_prev = _cur
+	_cur = snap
+
+
+## Posición del chasis tal como se dibuja ahora (la cámara la usa para no vibrar respecto a la moto).
+func render_position() -> Vector2:
+	if _cur.is_empty() or not interpolate:
+		return moto.chassis.global_position
+	return (_prev.pos as Vector2).lerp(_cur.pos, Engine.get_physics_interpolation_fraction())
 
 
 func _process(delta: float) -> void:
@@ -27,9 +56,19 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if moto == null or moto.chassis == null:
 		return
-	BikeArt.draw(self, look if look != null else moto.data, moto.chassis.global_transform,
-		moto.rear_wheel.global_position, moto.rear_wheel.rotation,
-		moto.front_wheel.global_position, moto.front_wheel.rotation,
+	var xf := moto.chassis.global_transform
+	var rear := moto.rear_wheel.global_position
+	var rear_rot := moto.rear_wheel.rotation
+	var front := moto.front_wheel.global_position
+	var front_rot := moto.front_wheel.rotation
+	if interpolate and not _cur.is_empty():
+		var f := Engine.get_physics_interpolation_fraction()
+		xf = Transform2D(lerp_angle(_prev.rot, _cur.rot, f), (_prev.pos as Vector2).lerp(_cur.pos, f))
+		rear = (_prev.rear as Vector2).lerp(_cur.rear, f)
+		front = (_prev.front as Vector2).lerp(_cur.front, f)
+		rear_rot = lerp_angle(_prev.rear_rot, _cur.rear_rot, f)
+		front_rot = lerp_angle(_prev.front_rot, _cur.front_rot, f)
+	BikeArt.draw(self, look if look != null else moto.data, xf, rear, rear_rot, front, front_rot,
 		moto.stats.wheel_radius, _lean_smooth, _ground().x, _ground().y, _crouch())
 
 
