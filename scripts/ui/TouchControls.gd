@@ -56,13 +56,13 @@ func _layout() -> void:
 	var y_small := size.y - m - small.y
 	var y_big := size.y - m - big.y
 	_buttons = [
-		{"action": InputConfig.LEAN_BACK, "label": "ATRÁS", "kind": "left",
+		{"action": InputConfig.LEAN_BACK, "label": "BACK", "kind": "left",
 			"rect": Rect2(m, y_small, small.x, small.y)},
-		{"action": InputConfig.LEAN_FORWARD, "label": "ADELANTE", "kind": "right",
+		{"action": InputConfig.LEAN_FORWARD, "label": "FORWARD", "kind": "right",
 			"rect": Rect2(m + small.x + g, y_small, small.x, small.y)},
-		{"action": InputConfig.BRAKE, "label": "FRENAR", "kind": "square",
+		{"action": InputConfig.BRAKE, "label": "BRAKE", "kind": "square",
 			"rect": Rect2(size.x - m - big.x - g - small.x, y_small, small.x, small.y)},
-		{"action": InputConfig.ACCELERATE, "label": "ACELERAR", "kind": "up",
+		{"action": InputConfig.ACCELERATE, "label": "GAS", "kind": "up",
 			"rect": Rect2(size.x - m - big.x, y_big, big.x, big.y)},
 	]
 	queue_redraw()

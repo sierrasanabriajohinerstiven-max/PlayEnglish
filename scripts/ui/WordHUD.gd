@@ -63,7 +63,7 @@ func _ready() -> void:
 
 
 func set_word(level: String, length: int, meaning: String, picked: Array[String]) -> void:
-	_level_label.text = "PALABRA  ·  %s" % level
+	_level_label.text = "WORD  ·  %s" % level
 	_slots.count = length
 	_slots.letters = picked.duplicate()
 	_slots.queue_redraw()
@@ -78,7 +78,7 @@ func set_nitro(fraction: float) -> void:
 func show_trick(praise: String, kind: String, coins: int) -> void:
 	_trick_main.text = praise
 	_trick_sub.text = kind
-	_trick_coins.text = "MONEDAS +%d     NITRO" % coins
+	_trick_coins.text = "COINS +%d     NITRO" % coins
 	if _trick_tween != null and _trick_tween.is_valid():
 		_trick_tween.kill()
 	_trick_box.modulate.a = 1.0

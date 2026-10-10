@@ -41,26 +41,26 @@ func _ready() -> void:
 	_box = box
 
 	var title := Label.new()
-	title.text = "PAUSA"
+	title.text = "PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 56)
 	title.add_theme_font_override("font", UITheme.heading_font())
 	title.add_theme_color_override("font_color", UITheme.TEXT)
 	box.add_child(title)
 
-	box.add_child(_make_button("CONTINUAR", resume))
-	_restart_btn = _make_button("REINICIAR", func() -> void:
+	box.add_child(_make_button("RESUME", resume))
+	_restart_btn = _make_button("RESTART", func() -> void:
 		resume()
 		restart_requested.emit())
 	box.add_child(_restart_btn)
-	_quit_btn = _make_button("SALIR", func() -> void:
+	_quit_btn = _make_button("QUIT", func() -> void:
 		resume()
 		quit_requested.emit())
 	box.add_child(_quit_btn)
 
 
 func _make_button(text: String, on_press: Callable) -> Button:
-	var b := UITheme.button(text, on_press, text == "CONTINUAR", 30)
+	var b := UITheme.button(text, on_press, text == "RESUME", 30)
 	b.custom_minimum_size = Vector2(0, 76)
 	return b
 
@@ -83,7 +83,7 @@ func is_open() -> bool:
 func set_online_mode() -> void:
 	freeze_game = false
 	_restart_btn.visible = false
-	_quit_btn.text = "ABANDONAR CARRERA"
+	_quit_btn.text = "LEAVE RACE"
 
 
 func open() -> void:

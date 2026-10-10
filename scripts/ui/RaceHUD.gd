@@ -126,9 +126,9 @@ func setup(p_moto: Motorcycle, p_race: RaceManager, p_track: TrackManager, mobil
 
 	race.countdown_tick.connect(_on_countdown_tick)
 	race.checkpoint_passed.connect(_on_checkpoint)
-	race.race_finished.connect(func(_r: RaceResult) -> void: show_banner("¡META!", UITheme.GOOD, 2.5))
+	race.race_finished.connect(func(_r: RaceResult) -> void: show_banner("FINISH!", UITheme.GOOD, 2.5))
 	race.state_changed.connect(func(_s: RaceManager.State) -> void: _refresh_static())
-	moto.crashed.connect(func(_r: StringName) -> void: show_banner("¡CAÍDA!", UITheme.BAD, 1.4))
+	moto.crashed.connect(func(_r: StringName) -> void: show_banner("CRASH!", UITheme.BAD, 1.4))
 	_refresh_static()
 
 
@@ -141,7 +141,7 @@ func _checkpoint_fractions() -> Array[float]:
 
 func _refresh_static() -> void:
 	if race.last_checkpoint < 0:
-		_cp_label.text = "SALIDA"
+		_cp_label.text = "START"
 	else:
 		_cp_label.text = "CHECKPOINT %d/%d" % [race.last_checkpoint + 1, race.checkpoint_total]
 
@@ -166,7 +166,7 @@ func set_standings(entries: Array) -> void:
 	_pos_label.visible = not entries.is_empty()
 	for e: Dictionary in entries:
 		if e.get("is_local", false):
-			_pos_label.text = "PUESTO %d/%d" % [e.position, entries.size()]
+			_pos_label.text = "POSITION %d/%d" % [e.position, entries.size()]
 	for e: Dictionary in entries.slice(0, 4):
 		var col := UITheme.ACCENT if e.get("is_local", false) else UITheme.TEXT
 		var l := UITheme.title("%d°  %s" % [e.position, e.name], 22, col)
@@ -203,7 +203,7 @@ func _on_countdown_tick(value: int) -> void:
 		_count_label.text = str(value)
 		_count_label.add_theme_color_override("font_color", UITheme.ACCENT)
 	else:
-		_count_label.text = "¡YA!"
+		_count_label.text = "GO!"
 		_count_label.add_theme_color_override("font_color", UITheme.GOOD)
 	_count_tween = create_tween().set_parallel(true)
 	_count_tween.tween_property(_count_label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -5,8 +5,8 @@ extends CanvasLayer
 signal finished(correct: bool)
 
 const TILE := Vector2(96, 96)
-const NOTE_NORMAL := "Las letras apagadas no las recogiste en la pista"
-const NOTE_LATE := "Se acabó el tiempo: ordénala igual, pero ya sin bonus"
+const NOTE_NORMAL := "The dim letters were not picked up on the track"
+const NOTE_LATE := "Time is up: you can still order it, but with no bonus"
 
 var _word: String = ""
 var _tile_letters: Array[String] = []
@@ -48,8 +48,8 @@ func open(word: String, meaning: String, collected: Array[bool], seconds: int) -
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
 
-	box.add_child(UITheme.title("ORDENA LA PALABRA", 44, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
-	box.add_child(UITheme.label("%d letras  ·  %s" % [_word.length(), meaning], 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(UITheme.title("PUT THE WORD IN ORDER", 44, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(UITheme.label("%d letters  ·  %s" % [_word.length(), meaning], 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	_timer_bar = TimerBar.new()
 	box.add_child(_timer_bar)
 
@@ -81,10 +81,10 @@ func open(word: String, meaning: String, collected: Array[bool], seconds: int) -
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	box.add_child(row)
-	var clear_btn := UITheme.button("BORRAR", _remove_last, false, 28)
+	var clear_btn := UITheme.button("CLEAR", _remove_last, false, 28)
 	clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(clear_btn)
-	_confirm = UITheme.button("CONFIRMAR", _submit, true, 28)
+	_confirm = UITheme.button("CONFIRM", _submit, true, 28)
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_confirm)
 	_refresh()
