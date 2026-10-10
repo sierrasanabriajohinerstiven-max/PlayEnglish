@@ -146,7 +146,7 @@ static func _upgrade(id: StringName, name: String, desc: String, order: int, cos
 
 
 static func tracks() -> Array[TrackData]:
-	return [valle_rojo(), practica()]
+	return [valle_rojo(), practica(), parque_saltos()]
 
 
 ## Pista 1. Calienta con colinas, sigue con saltos, barro, roca, arena y un salto final.
@@ -293,6 +293,67 @@ static func practica() -> TrackData:
 	while cx < t.finish_x() - 800.0:
 		groups.append(cx)
 		cx += 520.0
+	t.coin_groups = groups
+	return t
+
+
+## Pista de acrobacias: rampas chicas, medianas, dobles, con hoyo y un gran salto.
+static func parque_saltos() -> TrackData:
+	var t := TrackData.new()
+	t.id = &"parque_saltos"
+	t.display_name = "Parque de Saltos"
+	t.description = "Rampas para hacer piruetas: chicas, medianas, dobles, con hoyo y un gran salto final."
+	t.difficulty = 2
+	t.unlock_cost = 0
+	t.unlocked_by_default = true
+	t.reward_coins = 180
+	t.par_time = 45.0
+	t.start_length = 500.0
+	t.end_length = 4200.0
+	t.checkpoint_spacing = 5000.0
+
+	var b := TrackBuilder.new(t.start_length)
+	var K := TrackSegment.Kind
+	b.zone(&"dirt")
+	b.add(K.FLAT, 900.0)
+	# Rampa chica para calentar.
+	b.add(K.RAMP, 420.0, 90.0)
+	b.add(K.DROP, 650.0, -90.0)
+	b.add(K.FLAT, 600.0)
+	# Rampa mediana.
+	b.add(K.RAMP, 450.0, 120.0)
+	b.add(K.DROP, 750.0, -120.0)
+	b.add(K.FLAT, 600.0)
+	# Salto con hoyo: hay que cruzarlo en el aire.
+	b.add(K.RAMP, 450.0, 130.0)
+	b.add(K.VALLEY, 700.0, 160.0)
+	b.add(K.DROP, 650.0, -130.0)
+	b.add(K.FLAT, 700.0)
+	# Doble salto.
+	b.add(K.RAMP, 400.0, 100.0)
+	b.add(K.DROP, 500.0, -100.0)
+	b.add(K.RAMP, 400.0, 100.0)
+	b.add(K.DROP, 650.0, -100.0)
+	b.add(K.FLAT, 800.0)
+	# Lomas para tomar velocidad y otra rampa mediana.
+	b.add(K.ROLLERS, 1200.0, 14.0, 4)
+	b.add(K.RAMP, 450.0, 125.0)
+	b.add(K.DROP, 750.0, -125.0)
+	b.add(K.FLAT, 700.0)
+	# Gran salto final.
+	b.add(K.FLAT, 1200.0)
+	b.add(K.RAMP, 520.0, 170.0)
+	b.add(K.VALLEY, 400.0, 150.0)
+	b.add(K.DROP, 900.0, -170.0)
+	b.add(K.FLAT, 900.0)
+
+	t.segments = b.segments
+	t.zones = b.zones
+	var groups := PackedFloat32Array()
+	var cx := 1100.0
+	while cx < t.finish_x() - 1000.0:
+		groups.append(cx)
+		cx += 600.0
 	t.coin_groups = groups
 	return t
 
