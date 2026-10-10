@@ -18,11 +18,11 @@ if (-not $godot) {
 if (-not $godot) { Write-Error "No se encontró Godot (instala con: winget install GodotEngine.GodotEngine)"; exit 2 }
 
 # Refresca la caché de class_name (necesario al añadir scripts nuevos).
-& $godot --headless --path $root --import --quit *> $null
+& $godot --headless --path "$root" --import --quit *> $null
 
 $out = Join-Path $env:TEMP "motostith_tests.out"
 $err = Join-Path $env:TEMP "motostith_tests.err"
-$args = @("--headless", "--path", $root, "--fixed-fps", "120", "res://tests/TestRunner.tscn")
+$args = @("--headless", "--path", "`"$root`"", "--fixed-fps", "120", "res://tests/TestRunner.tscn")
 if ($Only -ne "") { $args += @("--", "--only=$Only") }
 $p = Start-Process -FilePath $godot -ArgumentList $args -RedirectStandardOutput $out -RedirectStandardError $err -PassThru -NoNewWindow
 if (-not $p.WaitForExit($TimeoutSec * 1000)) {
