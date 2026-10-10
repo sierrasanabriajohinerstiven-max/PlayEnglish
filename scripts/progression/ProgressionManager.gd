@@ -25,9 +25,9 @@ static func owns_vehicle(p: PlayerData, id: StringName) -> bool:
 
 static func buy_vehicle(p: PlayerData, v: VehicleData) -> Dictionary:
 	if owns_vehicle(p, v.id):
-		return _fail("Ya tienes esta moto")
+		return _fail("You already own this bike")
 	if p.coins < v.price:
-		return _fail("Monedas insuficientes (%d/%d)" % [p.coins, v.price])
+		return _fail("Not enough coins (%d/%d)" % [p.coins, v.price])
 	p.coins -= v.price
 	p.unlocked_vehicles.append(String(v.id))
 	return _ok()
@@ -35,7 +35,7 @@ static func buy_vehicle(p: PlayerData, v: VehicleData) -> Dictionary:
 
 static func select_vehicle(p: PlayerData, id: StringName) -> Dictionary:
 	if not owns_vehicle(p, id):
-		return _fail("Moto bloqueada")
+		return _fail("Bike locked")
 	p.selected_vehicle = String(id)
 	return _ok()
 
@@ -52,13 +52,13 @@ static func upgrade_level(p: PlayerData, vehicle_id: StringName, upgrade_id: Str
 
 static func buy_upgrade(p: PlayerData, vehicle_id: StringName, u: UpgradeData) -> Dictionary:
 	if not owns_vehicle(p, vehicle_id):
-		return _fail("Primero necesitas la moto")
+		return _fail("You need the bike first")
 	var lvl := upgrade_level(p, vehicle_id, u.id)
 	var cost := u.cost_for(lvl)
 	if cost < 0:
-		return _fail("Nivel máximo")
+		return _fail("Max level")
 	if p.coins < cost:
-		return _fail("Monedas insuficientes (%d/%d)" % [p.coins, cost])
+		return _fail("Not enough coins (%d/%d)" % [p.coins, cost])
 	p.coins -= cost
 	var levels: Dictionary = p.upgrades.get(String(vehicle_id), {})
 	levels[String(u.id)] = lvl + 1
@@ -84,11 +84,11 @@ static func track_state(p: PlayerData, t: TrackData) -> TrackState:
 static func buy_track(p: PlayerData, t: TrackData) -> Dictionary:
 	match track_state(p, t):
 		TrackState.UNLOCKED:
-			return _fail("Ya desbloqueada")
+			return _fail("Already unlocked")
 		TrackState.LOCKED:
-			return _fail("Completa antes la pista requerida")
+			return _fail("Finish the required track first")
 	if p.coins < t.unlock_cost:
-		return _fail("Monedas insuficientes (%d/%d)" % [p.coins, t.unlock_cost])
+		return _fail("Not enough coins (%d/%d)" % [p.coins, t.unlock_cost])
 	p.coins -= t.unlock_cost
 	p.unlocked_tracks.append(String(t.id))
 	return _ok()
@@ -96,7 +96,7 @@ static func buy_track(p: PlayerData, t: TrackData) -> Dictionary:
 
 static func select_track(p: PlayerData, id: StringName) -> Dictionary:
 	if not p.unlocked_tracks.has(String(id)):
-		return _fail("Pista bloqueada")
+		return _fail("Track locked")
 	p.selected_track = String(id)
 	return _ok()
 

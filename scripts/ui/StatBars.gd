@@ -3,9 +3,9 @@ extends VBoxContainer
 ## Barras de las 8 estadísticas de una moto (valores 0..1 de VehicleStats.ratings()).
 
 const LABELS := [
-	[&"speed", "VELOCIDAD"], [&"acceleration", "ACELERACIÓN"], [&"weight", "PESO"],
-	[&"torque", "TORQUE"], [&"grip", "AGARRE"], [&"suspension", "SUSPENSIÓN"],
-	[&"stability", "ESTABILIDAD"], [&"air_control", "CONTROL AÉREO"],
+	[&"speed", "SPEED"], [&"acceleration", "ACCELERATION"], [&"weight", "WEIGHT"],
+	[&"torque", "TORQUE"], [&"grip", "GRIP"], [&"suspension", "SUSPENSION"],
+	[&"stability", "STABILITY"], [&"air_control", "AIR CONTROL"],
 ]
 
 var gap: int = 13            ## separación entre filas (las pantallas compactas usan menos)

@@ -6,26 +6,26 @@ extends RefCounted
 
 const PAINTS: Array[Dictionary] = [
 	{"name": "ORIGINAL", "color": Color(0, 0, 0, 0)},
-	{"name": "NARANJA", "color": Color(1.0, 0.43, 0.09)},
-	{"name": "ROJO", "color": Color(0.85, 0.15, 0.15)},
-	{"name": "AZUL", "color": Color(0.14, 0.4, 0.9)},
-	{"name": "VERDE", "color": Color(0.16, 0.65, 0.3)},
-	{"name": "AMARILLO", "color": Color(0.97, 0.8, 0.12)},
-	{"name": "BLANCO", "color": Color(0.93, 0.93, 0.95)},
-	{"name": "NEGRO", "color": Color(0.14, 0.14, 0.17)},
-	{"name": "MORADO", "color": Color(0.5, 0.25, 0.8)},
+	{"name": "ORANGE", "color": Color(1.0, 0.43, 0.09)},
+	{"name": "RED", "color": Color(0.85, 0.15, 0.15)},
+	{"name": "BLUE", "color": Color(0.14, 0.4, 0.9)},
+	{"name": "GREEN", "color": Color(0.16, 0.65, 0.3)},
+	{"name": "YELLOW", "color": Color(0.97, 0.8, 0.12)},
+	{"name": "WHITE", "color": Color(0.93, 0.93, 0.95)},
+	{"name": "BLACK", "color": Color(0.14, 0.14, 0.17)},
+	{"name": "PURPLE", "color": Color(0.5, 0.25, 0.8)},
 ]
 
 const SUITS: Array[Dictionary] = [
 	{"name": "ORIGINAL", "color": Color(0, 0, 0, 0)},
-	{"name": "NARANJA", "color": Color(0.98, 0.5, 0.1)},
-	{"name": "ROJO", "color": Color(0.8, 0.14, 0.16)},
-	{"name": "AZUL", "color": Color(0.16, 0.42, 0.88)},
-	{"name": "VERDE", "color": Color(0.2, 0.62, 0.32)},
-	{"name": "AMARILLO", "color": Color(0.95, 0.82, 0.18)},
-	{"name": "BLANCO", "color": Color(0.9, 0.9, 0.93)},
-	{"name": "NEGRO", "color": Color(0.16, 0.16, 0.19)},
-	{"name": "MORADO", "color": Color(0.52, 0.28, 0.8)},
+	{"name": "ORANGE", "color": Color(0.98, 0.5, 0.1)},
+	{"name": "RED", "color": Color(0.8, 0.14, 0.16)},
+	{"name": "BLUE", "color": Color(0.16, 0.42, 0.88)},
+	{"name": "GREEN", "color": Color(0.2, 0.62, 0.32)},
+	{"name": "YELLOW", "color": Color(0.95, 0.82, 0.18)},
+	{"name": "WHITE", "color": Color(0.9, 0.9, 0.93)},
+	{"name": "BLACK", "color": Color(0.16, 0.16, 0.19)},
+	{"name": "PURPLE", "color": Color(0.52, 0.28, 0.8)},
 ]
 
 

@@ -85,14 +85,14 @@ func _ready() -> void:
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 10)
 	_custom_panel.add_child(cv)
-	cv.add_child(UITheme.title("PERSONALIZAR", 30, UITheme.ACCENT))
-	cv.add_child(UITheme.label("PINTURA", 18, UITheme.TEXT_DIM))
+	cv.add_child(UITheme.title("CUSTOMIZE", 30, UITheme.ACCENT))
+	cv.add_child(UITheme.label("PAINT", 18, UITheme.TEXT_DIM))
 	_paint_row = HFlowContainer.new()
 	_paint_row.add_theme_constant_override("h_separation", 10)
 	_paint_row.add_theme_constant_override("v_separation", 10)
 	cv.add_child(_paint_row)
 	cv.add_child(UITheme.spacer(8))
-	cv.add_child(UITheme.label("TRAJE DEL PILOTO", 18, UITheme.TEXT_DIM))
+	cv.add_child(UITheme.label("RIDER SUIT", 18, UITheme.TEXT_DIM))
 	_suit_row = HFlowContainer.new()
 	_suit_row.add_theme_constant_override("h_separation", 10)
 	_suit_row.add_theme_constant_override("v_separation", 10)
@@ -106,8 +106,8 @@ func _ready() -> void:
 	actions.add_theme_constant_override("separation", 14)
 	content.add_child(actions)
 	_action = UITheme.button("", _on_action, true, 28)
-	_upgrade_btn = UITheme.button("MEJORAR", _on_upgrade, false, 28)
-	_custom_btn = UITheme.button("PERSONALIZAR", _on_customize, false, 28)
+	_upgrade_btn = UITheme.button("UPGRADE", _on_upgrade, false, 28)
+	_custom_btn = UITheme.button("CUSTOMIZE", _on_customize, false, 28)
 	for b: Button in [_action, _upgrade_btn, _custom_btn]:
 		b.custom_minimum_size = Vector2(0, 72)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -142,7 +142,7 @@ func _show_stage(dir: int) -> void:
 
 func _on_customize() -> void:
 	if not ProgressionManager.owns_vehicle(SaveManager.data, _viewed):
-		toast("Compra la moto para personalizarla", UITheme.BAD)
+		toast("Buy the bike to customize it", UITheme.BAD)
 		return
 	_customizing = not _customizing
 	_update_detail()
@@ -199,7 +199,7 @@ func _update_detail() -> void:
 		_customizing = false
 	_stats_panel.visible = not _customizing
 	_custom_panel.visible = _customizing
-	_custom_btn.text = "LISTO" if _customizing else "PERSONALIZAR"
+	_custom_btn.text = "DONE" if _customizing else "CUSTOMIZE"
 	UITheme.style_button(_custom_btn, _customizing, 28)
 	if _customizing:
 		var ch := Customization.choice(p, v.id)
@@ -214,18 +214,18 @@ Solo cambia tu aspecto; no afecta a la física." % [Customization.PAINTS[ch.pain
 	for u in GameData.upgrade_list():
 		max_lvl += u.max_level
 		lvl += int(levels.get(String(u.id), 0))
-	_level_label.text = "NIVEL %d / %d" % [lvl, max_lvl] if owned else "BLOQUEADA"
-	_tag_label.text = "EN USO" if selected else ("EN TU GARAGE" if owned else "PRECIO  %d MONEDAS" % v.price)
+	_level_label.text = "LEVEL %d / %d" % [lvl, max_lvl] if owned else "LOCKED"
+	_tag_label.text = "IN USE" if selected else ("IN YOUR GARAGE" if owned else "PRICE  %d COINS" % v.price)
 
 	_upgrade_btn.disabled = not owned
 	if not owned:
-		_action.text = "COMPRAR  %d" % v.price
+		_action.text = "BUY  %d" % v.price
 		_action.disabled = p.coins < v.price
 	elif selected:
-		_action.text = "SELECCIONADA"
+		_action.text = "SELECTED"
 		_action.disabled = true
 	else:
-		_action.text = "SELECCIONAR"
+		_action.text = "SELECT"
 		_action.disabled = false
 
 	clear(_dots)
@@ -239,7 +239,7 @@ Solo cambia tu aspecto; no afecta a la física." % [Customization.PAINTS[ch.pain
 func _on_upgrade() -> void:
 	var p := SaveManager.data
 	if not ProgressionManager.owns_vehicle(p, _viewed):
-		toast("Compra la moto para mejorarla", UITheme.BAD)
+		toast("Buy the bike to upgrade it", UITheme.BAD)
 		return
 	if String(_viewed) != p.selected_vehicle:
 		ProgressionManager.select_vehicle(p, _viewed)
@@ -256,12 +256,12 @@ func _on_action() -> void:
 	if ProgressionManager.owns_vehicle(p, v.id):
 		res = ProgressionManager.select_vehicle(p, v.id)
 		if res.ok:
-			toast("%s lista para correr" % v.display_name, UITheme.GOOD)
+			toast("%s is ready to race" % v.display_name, UITheme.GOOD)
 	else:
 		res = ProgressionManager.buy_vehicle(p, v)
 		if res.ok:
 			ProgressionManager.select_vehicle(p, v.id)
-			toast("¡%s comprada!" % v.display_name, UITheme.GOLD)
+			toast("%s bought!" % v.display_name, UITheme.GOLD)
 	if res.ok:
 		SaveManager.commit()
 	else:
