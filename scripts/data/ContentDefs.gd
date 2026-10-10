@@ -161,7 +161,7 @@ static func valle_rojo() -> TrackData:
 	t.reward_coins = 150
 	t.par_time = 100.0
 	t.start_length = 500.0
-	t.end_length = 700.0
+	t.end_length = 4000.0
 	t.checkpoint_spacing = 5000.0
 
 	var b := TrackBuilder.new(t.start_length)
