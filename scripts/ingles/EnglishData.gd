@@ -4,15 +4,15 @@ extends RefCounted
 
 const LEVELS: Array[String] = ["A1", "A2", "B1", "B2", "C1"]
 const NAMES := {
-	"A1": "Principiante", "A2": "Básico", "B1": "Intermedio",
-	"B2": "Intermedio alto", "C1": "Avanzado",
+	"A1": "Beginner", "A2": "Elementary", "B1": "Intermediate",
+	"B2": "Upper intermediate", "C1": "Advanced",
 }
 const WORDS := {
-	"A1": [["apple", "manzana"], ["house", "casa"], ["water", "agua"], ["dog", "perro"], ["red", "rojo"]],
-	"A2": [["river", "río"], ["hill", "colina"], ["cloud", "nube"], ["ticket", "boleto"], ["yellow", "amarillo"]],
-	"B1": [["engine", "motor"], ["bridge", "puente"], ["forest", "bosque"], ["danger", "peligro"], ["helmet", "casco"]],
-	"B2": [["balance", "equilibrio"], ["journey", "viaje"], ["obstacle", "obstáculo"], ["harvest", "cosecha"], ["achieve", "lograr"]],
-	"C1": [["outcome", "resultado"], ["thorough", "minucioso"], ["struggle", "luchar"], ["advantage", "ventaja"], ["persevere", "perseverar"]],
+	"A1": [["apple", "a round fruit"], ["house", "where people live"], ["water", "we drink it"], ["dog", "a pet that barks"], ["red", "the color of a tomato"]],
+	"A2": [["river", "a long path of water to the sea"], ["hill", "a small mountain"], ["cloud", "a white shape in the sky"], ["ticket", "paper to enter a place"], ["yellow", "the color of the sun"]],
+	"B1": [["engine", "the part that makes a bike go"], ["bridge", "a road over water"], ["forest", "many trees together"], ["danger", "something that can hurt you"], ["helmet", "it protects your head"]],
+	"B2": [["balance", "staying steady, not falling"], ["journey", "a long trip"], ["obstacle", "something in your way"], ["harvest", "picking crops when they are ready"], ["achieve", "to reach a goal"]],
+	"C1": [["outcome", "the final result"], ["thorough", "careful and complete"], ["struggle", "to try hard in a difficult situation"], ["advantage", "something that helps you win"], ["persevere", "to keep trying and not give up"]],
 }
 const PRAISE := {
 	"A1": ["Good", "Nice", "Cool"], "A2": ["Great", "Super", "Wow"],
