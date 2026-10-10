@@ -27,7 +27,7 @@ static func default_settings() -> Dictionary:
 		"vol_master": 1.0, "vol_music": 0.7, "vol_sfx": 0.9,
 		"vol_engine": 0.7, "vol_ui": 0.9, "vol_env": 0.6,
 		"touch_opacity": 1.0, "fuel_enabled": false, "show_debug": false, "performance_mode": false,
-		"server_address": "127.0.0.1:%d" % NetProtocol.DEFAULT_PORT,
+		"server_address": "127.0.0.1:%d" % NetProtocol.DEFAULT_PORT, "english_level": "A1",
 	}
 
 
