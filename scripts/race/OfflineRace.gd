@@ -8,6 +8,7 @@ const RESULTS_DELAY := 1.4
 var request: RaceRequest
 var last_result: RaceResult
 var last_breakdown: Dictionary = {}
+var english: EnglishRace
 
 
 func _ready() -> void:
@@ -19,6 +20,10 @@ func _ready() -> void:
 		return
 	var stats := ProgressionManager.build_stats(SaveManager.data, vehicle)
 	build_race_world(vehicle, track_def, stats, "ENTRENAMIENTO" if _is_training() else "CARRERA")
+	english = EnglishRace.new()
+	english.name = "English"
+	add_child(english)
+	english.setup(self)
 
 	race.race_started.connect(_on_race_started)
 	race.race_finished.connect(_on_race_finished)
@@ -39,6 +44,7 @@ func _start_race() -> void:
 	results.hide_screen()
 	pause_menu.enabled = true
 	track.reset_checkpoints()
+	english.begin()
 	race.reset()
 	moto.recover(track.spawn_transform(moto.ride_height()))
 	moto.set_drive_enabled(false)
@@ -51,6 +57,8 @@ func restart() -> void:
 
 
 func on_restart_pressed() -> void:
+	if english.order_open():
+		return
 	restart()
 
 
@@ -73,6 +81,19 @@ func _on_race_finished(result: RaceResult) -> void:
 	if gen != _generation:
 		return
 	pause_menu.enabled = false
+	touch.release_all()
+	var extra: Dictionary = await english.ask_order(not _is_training())
+	if gen != _generation:
+		return
+	var bonus := int(extra.word) + int(extra.tricks)
+	last_breakdown["word"] = extra.word
+	last_breakdown["tricks"] = extra.tricks
+	last_breakdown["total"] = int(last_breakdown.total) + bonus
+	if bonus > 0:
+		SaveManager.data.coins += bonus
+		SaveManager.data.stats["coins_earned"] = int(SaveManager.data.stats.get("coins_earned", 0)) + bonus
+		result.reward_coins += bonus
+		SaveManager.commit()
 	var standings := [{
 		"name": SaveManager.data.player_name, "position": 1, "time": result.time,
 		"finished": true, "is_local": true,

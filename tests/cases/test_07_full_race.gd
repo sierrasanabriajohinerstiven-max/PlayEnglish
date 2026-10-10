@@ -86,7 +86,11 @@ func run() -> void:
 		SaveManager.load_game()
 		check(SaveManager.data.coins == coins_saved, "tras recargar desde disco siguen las monedas")
 		await wait_sim(2.0)
+		check(_scene.english._order != null, "al llegar a la meta se pide ordenar la palabra")
+		_scene.english._order.cancel()
+		await steps(4)
 		check(_scene.results.is_open(), "se muestra la pantalla de resultados")
+		check(SaveManager.data.coins == r.reward_coins, "el bonus de inglés se abona al perfil")
 		check(not _scene.pause_menu.enabled, "la pausa se desactiva sobre los resultados")
 		# Volver a jugar.
 		_scene.results.replay_requested.emit()
