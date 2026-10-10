@@ -4,7 +4,7 @@ extends Resource
 ## no solo el aspecto: agarre, resistencia, pérdida de potencia y rugosidad.
 
 @export var id: StringName = &"dirt"
-@export var display_name: String = "Tierra"
+@export var display_name: String = "Dirt"
 ## Coeficiente de fricción base (0..1). Se multiplica por el agarre del neumático.
 @export_range(0.02, 1.0) var grip: float = 0.9
 ## Resistencia al avance (0..1): frena las ruedas y el chasis al rodar.

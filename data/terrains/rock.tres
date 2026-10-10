@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ut25f")
 id = &"rock"
-display_name = "Piedra"
+display_name = "Rock"
 grip = 0.85
 rolling_resistance = 0.15
 roughness = 4.0

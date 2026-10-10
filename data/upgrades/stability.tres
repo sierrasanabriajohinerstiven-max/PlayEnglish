@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_bngk1")
 id = &"stability"
-display_name = "Estabilidad"
-description = "Menos vuelcos: centro de gravedad más bajo."
+display_name = "Stability"
+description = "Fewer rollovers: lower center of gravity."
 order = 5
 costs = PackedInt32Array(200, 400, 700, 1100, 1600)
 adds = {

@@ -6,7 +6,7 @@
 script = ExtResource("1_83jk8")
 id = &"control"
 display_name = "Control"
-description = "Inclinación más rápida en el aire y en el suelo."
+description = "Faster leaning in the air and on the ground."
 order = 6
 costs = PackedInt32Array(200, 400, 700, 1100, 1600)
 mods = {

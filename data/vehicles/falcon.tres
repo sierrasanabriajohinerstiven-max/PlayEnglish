@@ -6,7 +6,7 @@
 script = ExtResource("1_wouug")
 id = &"falcon"
 display_name = "Falcon"
-description = "Arranca como un rayo. Cuidado con el caballito."
+description = "Launches like lightning. Watch out for wheelies."
 price = 1400
 torque = 135000.0
 acceleration = 0.85

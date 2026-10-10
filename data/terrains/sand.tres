@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ydjxj")
 id = &"sand"
-display_name = "Arena"
+display_name = "Sand"
 grip = 0.5
 rolling_resistance = 0.7
 drive_efficiency = 0.8

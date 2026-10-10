@@ -6,7 +6,7 @@
 script = ExtResource("1_fhoy6")
 id = &"ranger"
 display_name = "Ranger"
-description = "Agarre y recorrido para terrenos difíciles."
+description = "Grip and travel for hard terrain."
 price = 2400
 max_speed = 920.0
 torque = 126000.0

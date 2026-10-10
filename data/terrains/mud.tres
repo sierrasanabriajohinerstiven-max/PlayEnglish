@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_gtxmo")
 id = &"mud"
-display_name = "Barro"
+display_name = "Mud"
 grip = 0.55
 rolling_resistance = 0.55
 drive_efficiency = 0.75

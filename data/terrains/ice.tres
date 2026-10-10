@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_hpou4")
 id = &"ice"
-display_name = "Hielo"
+display_name = "Ice"
 grip = 0.07
 rolling_resistance = 0.02
 color_top = Color(0.8, 0.93, 0.98, 1)

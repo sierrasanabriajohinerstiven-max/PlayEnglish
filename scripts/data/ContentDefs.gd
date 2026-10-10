@@ -8,15 +8,15 @@ extends RefCounted
 
 static func terrains() -> Array[TerrainData]:
 	var out: Array[TerrainData] = []
-	out.append(_terrain(&"dirt", "Tierra", 0.92, 0.10, 1.0, 0.0, 0.0,
+	out.append(_terrain(&"dirt", "Dirt", 0.92, 0.10, 1.0, 0.0, 0.0,
 		Color(0.80, 0.37, 0.22), Color(0.56, 0.23, 0.15), Color(0.86, 0.56, 0.40, 0.6)))
-	out.append(_terrain(&"mud", "Barro", 0.55, 0.55, 0.75, 0.0, 0.0,
+	out.append(_terrain(&"mud", "Mud", 0.55, 0.55, 0.75, 0.0, 0.0,
 		Color(0.40, 0.27, 0.17), Color(0.29, 0.19, 0.13), Color(0.40, 0.28, 0.18, 0.7)))
-	out.append(_terrain(&"rock", "Piedra", 0.85, 0.15, 1.0, 4.0, 0.05,
+	out.append(_terrain(&"rock", "Rock", 0.85, 0.15, 1.0, 4.0, 0.05,
 		Color(0.62, 0.58, 0.58), Color(0.42, 0.38, 0.40), Color(0.70, 0.68, 0.68, 0.5)))
-	out.append(_terrain(&"sand", "Arena", 0.50, 0.70, 0.80, 2.0, 0.0,
+	out.append(_terrain(&"sand", "Sand", 0.50, 0.70, 0.80, 2.0, 0.0,
 		Color(0.93, 0.78, 0.46), Color(0.82, 0.62, 0.34), Color(0.95, 0.84, 0.55, 0.7)))
-	out.append(_terrain(&"ice", "Hielo", 0.07, 0.02, 1.0, 0.0, 0.0,
+	out.append(_terrain(&"ice", "Ice", 0.07, 0.02, 1.0, 0.0, 0.0,
 		Color(0.80, 0.93, 0.98), Color(0.55, 0.75, 0.88), Color(0.9, 0.97, 1.0, 0.5)))
 	return out
 
@@ -39,12 +39,12 @@ static func _terrain(id: StringName, name: String, grip: float, rr: float, eff: 
 
 static func vehicles() -> Array[VehicleData]:
 	var out: Array[VehicleData] = []
-	var rookie := _vehicle(&"rookie", "Rookie", "Equilibrada. Perfecta para aprender.", 0, true)
+	var rookie := _vehicle(&"rookie", "Rookie", "Balanced. Perfect for learning.", 0, true)
 	rookie.color_primary = Color(0.90, 0.25, 0.15)
 	rookie.color_rider = Color(0.20, 0.45, 0.85)
 	out.append(rookie)
 
-	var storm := _vehicle(&"storm", "Storm", "Velocidad punta altísima, pero nerviosa.", 1800, false)
+	var storm := _vehicle(&"storm", "Storm", "Very high top speed, but twitchy.", 1800, false)
 	storm.max_speed = 1250.0
 	storm.torque = 105000.0
 	storm.acceleration = 0.45
@@ -56,7 +56,7 @@ static func vehicles() -> Array[VehicleData]:
 	storm.color_rider = Color(0.95, 0.85, 0.2)
 	out.append(storm)
 
-	var falcon := _vehicle(&"falcon", "Falcon", "Arranca como un rayo. Cuidado con el caballito.", 1400, false)
+	var falcon := _vehicle(&"falcon", "Falcon", "Launches like lightning. Watch out for wheelies.", 1400, false)
 	falcon.torque = 135000.0
 	falcon.acceleration = 0.85
 	falcon.weight = 8.5
@@ -66,7 +66,7 @@ static func vehicles() -> Array[VehicleData]:
 	falcon.color_rider = Color(0.15, 0.15, 0.2)
 	out.append(falcon)
 
-	var titan := _vehicle(&"titan", "Titan", "Pesada y estable. Aterriza como una roca.", 3200, false)
+	var titan := _vehicle(&"titan", "Titan", "Heavy and stable. Lands like a rock.", 3200, false)
 	titan.max_speed = 900.0
 	titan.torque = 145000.0
 	titan.acceleration = 0.35
@@ -84,7 +84,7 @@ static func vehicles() -> Array[VehicleData]:
 	titan.color_rider = Color(0.85, 0.3, 0.2)
 	out.append(titan)
 
-	var ranger := _vehicle(&"ranger", "Ranger", "Agarre y recorrido para terrenos difíciles.", 2400, false)
+	var ranger := _vehicle(&"ranger", "Ranger", "Grip and travel for hard terrain.", 2400, false)
 	ranger.max_speed = 920.0
 	ranger.torque = 126000.0
 	ranger.weight = 11.0
@@ -113,20 +113,20 @@ static func _vehicle(id: StringName, name: String, desc: String, price: int, unl
 
 static func upgrades() -> Array[UpgradeData]:
 	var out: Array[UpgradeData] = []
-	out.append(_upgrade(&"engine", "Motor", "Más torque y velocidad máxima.", 0,
+	out.append(_upgrade(&"engine", "Engine", "More torque and top speed.", 0,
 		[250, 500, 850, 1300, 1900], {&"engine_torque": 0.07, &"max_speed": 0.035}, {}))
-	out.append(_upgrade(&"suspension", "Suspensión", "Más recorrido y amortiguación para aterrizar mejor.", 1,
+	out.append(_upgrade(&"suspension", "Suspension", "More travel and damping for better landings.", 1,
 		[200, 400, 700, 1100, 1600],
 		{&"susp_travel": 0.04, &"susp_stiffness": 0.05, &"susp_compression": 0.06, &"susp_rebound": 0.05}, {}))
-	out.append(_upgrade(&"tires", "Neumáticos", "Más agarre en cualquier superficie.", 2,
+	out.append(_upgrade(&"tires", "Tires", "More grip on any surface.", 2,
 		[200, 400, 700, 1100, 1600], {&"tire_grip": 0.04}, {}))
-	out.append(_upgrade(&"chassis", "Chasis", "Más ligero y con mejores frenos.", 3,
+	out.append(_upgrade(&"chassis", "Chassis", "Lighter, with better brakes.", 3,
 		[300, 600, 1000, 1500, 2200], {&"chassis_mass": -0.03, &"brake_torque": 0.05}, {}))
-	out.append(_upgrade(&"traction", "Agarre", "Menos pérdida de potencia en barro y arena.", 4,
+	out.append(_upgrade(&"traction", "Traction", "Less power loss in mud and sand.", 4,
 		[250, 500, 850, 1300, 1900], {}, {&"loose_traction": 0.08}))
-	out.append(_upgrade(&"stability", "Estabilidad", "Menos vuelcos: centro de gravedad más bajo.", 5,
+	out.append(_upgrade(&"stability", "Stability", "Fewer rollovers: lower center of gravity.", 5,
 		[200, 400, 700, 1100, 1600], {}, {&"stability": 0.06}))
-	out.append(_upgrade(&"control", "Control", "Inclinación más rápida en el aire y en el suelo.", 6,
+	out.append(_upgrade(&"control", "Control", "Faster leaning in the air and on the ground.", 6,
 		[200, 400, 700, 1100, 1600], {&"air_lean_accel": 0.06, &"ground_lean_accel": 0.05}, {}))
 	return out
 
@@ -153,8 +153,8 @@ static func tracks() -> Array[TrackData]:
 static func valle_rojo() -> TrackData:
 	var t := TrackData.new()
 	t.id = &"valle_rojo"
-	t.display_name = "Valle Rojo"
-	t.description = "Colinas rojizas, saltos y tres tipos de terreno. La pista de iniciación."
+	t.display_name = "Red Valley"
+	t.description = "Red hills, jumps and three kinds of terrain. The starter track."
 	t.difficulty = 1
 	t.unlock_cost = 0
 	t.unlocked_by_default = true
@@ -257,8 +257,8 @@ static func valle_rojo() -> TrackData:
 static func practica() -> TrackData:
 	var t := TrackData.new()
 	t.id = &"practica"
-	t.display_name = "Práctica"
-	t.description = "Pista corta para aprender los controles, las piruetas y las letras."
+	t.display_name = "Practice Track"
+	t.description = "Short track to learn the controls, tricks and letters."
 	t.difficulty = 1
 	t.unlock_cost = 0
 	t.unlocked_by_default = true
@@ -301,8 +301,8 @@ static func practica() -> TrackData:
 static func parque_saltos() -> TrackData:
 	var t := TrackData.new()
 	t.id = &"parque_saltos"
-	t.display_name = "Parque de Saltos"
-	t.description = "Rampas para hacer piruetas: chicas, medianas, dobles, con hoyo y un gran salto final."
+	t.display_name = "Jump Park"
+	t.description = "Ramps for tricks: small, medium, double, with a gap and a big final jump."
 	t.difficulty = 2
 	t.unlock_cost = 0
 	t.unlocked_by_default = true

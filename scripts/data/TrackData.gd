@@ -5,7 +5,7 @@ extends Resource
 ## y servidor obtengan exactamente el mismo terreno.
 
 @export var id: StringName = &"valle_rojo"
-@export var display_name: String = "Valle Rojo"
+@export var display_name: String = "Red Valley"
 @export_multiline var description: String = ""
 ## 1 (fácil) .. 5 (extremo).
 @export_range(1, 5) var difficulty: int = 1
@@ -20,7 +20,7 @@ extends Resource
 @export var music_id: StringName = &""
 @export var ambient_id: StringName = &""
 
-@export_group("Perfil")
+@export_group("Profile")
 @export var segments: Array[TrackSegment] = []
 @export var zones: Array[SurfaceZone] = []
 ## Distancia plana inicial (px) antes del primer segmento, donde sale la moto.
@@ -30,14 +30,14 @@ extends Resource
 ## Separación aproximada entre checkpoints (px).
 @export var checkpoint_spacing: float = 5000.0
 
-@export_group("Monedas")
+@export_group("Coins")
 ## x de cada grupo de monedas (cada grupo = `coins_per_group` monedas en fila sobre el suelo).
 @export var coin_groups: PackedFloat32Array = PackedFloat32Array()
 @export var coins_per_group: int = 5
 @export var coin_spacing: float = 48.0
 @export var coin_height: float = 80.0
 
-@export_group("Ambiente")
+@export_group("Ambience")
 @export var sky_top: Color = Color(0.36, 0.6, 0.86)
 @export var sky_bottom: Color = Color(0.98, 0.82, 0.62)
 @export var far_color: Color = Color(0.74, 0.5, 0.45)

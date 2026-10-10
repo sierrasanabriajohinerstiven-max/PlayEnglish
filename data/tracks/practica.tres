@@ -85,8 +85,8 @@ script = ExtResource("3_7ln08")
 [resource]
 script = ExtResource("1_lse4d")
 id = &"practica"
-display_name = "Práctica"
-description = "Pista corta para aprender los controles, las piruetas y las letras."
+display_name = "Practice Track"
+description = "Short track to learn the controls, tricks and letters."
 unlocked_by_default = true
 reward_coins = 0
 par_time = 75.0

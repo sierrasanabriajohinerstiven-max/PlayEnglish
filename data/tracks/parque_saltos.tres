@@ -142,8 +142,8 @@ script = ExtResource("3_lj5ky")
 [resource]
 script = ExtResource("1_fgrpq")
 id = &"parque_saltos"
-display_name = "Parque de Saltos"
-description = "Rampas para hacer piruetas: chicas, medianas, dobles, con hoyo y un gran salto final."
+display_name = "Jump Park"
+description = "Ramps for tricks: small, medium, double, with a gap and a big final jump."
 difficulty = 2
 unlocked_by_default = true
 reward_coins = 180

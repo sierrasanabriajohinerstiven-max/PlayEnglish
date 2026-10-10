@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_o6dnu")
 id = &"traction"
-display_name = "Agarre"
-description = "Menos pérdida de potencia en barro y arena."
+display_name = "Traction"
+description = "Less power loss in mud and sand."
 order = 4
 costs = PackedInt32Array(250, 500, 850, 1300, 1900)
 adds = {

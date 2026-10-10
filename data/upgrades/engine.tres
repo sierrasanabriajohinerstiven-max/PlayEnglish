@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_ortcl")
-description = "Más torque y velocidad máxima."
+description = "More torque and top speed."
 costs = PackedInt32Array(250, 500, 850, 1300, 1900)
 mods = {
 &"engine_torque": 0.07,

@@ -6,7 +6,7 @@
 script = ExtResource("1_bxbrk")
 id = &"storm"
 display_name = "Storm"
-description = "Velocidad punta altísima, pero nerviosa."
+description = "Very high top speed, but twitchy."
 price = 1800
 max_speed = 1250.0
 torque = 105000.0

@@ -10,7 +10,7 @@ extends Resource
 @export var price: int = 0
 @export var unlocked_by_default: bool = false
 
-@export_group("Rendimiento")
+@export_group("Performance")
 ## Velocidad máxima de la rueda motriz en px/s.
 @export var max_speed: float = 1000.0
 ## Torque pico en la rueda trasera (empuje en rampas y arranque).
@@ -24,7 +24,7 @@ extends Resource
 ## Torque de freno de las ruedas.
 @export var brake_power: float = 90000.0
 
-@export_group("Suspensión")
+@export_group("Suspension")
 ## Rigidez del muelle (fuerza por px de compresión).
 @export var susp_stiffness: float = 300.0
 ## Amortiguación al comprimirse (absorbe golpes).
@@ -34,13 +34,13 @@ extends Resource
 ## Recorrido total en px.
 @export var susp_travel: float = 48.0
 
-@export_group("Estabilidad y control")
+@export_group("Stability and control")
 ## 0..1. Reduce el vuelco: centro de gravedad más bajo y amortiguación de giro.
 @export_range(0.0, 1.0) var stability: float = 0.5
 ## Aceleración angular (rad/s²) que el piloto logra aplicar al inclinar en el aire.
 @export var air_control: float = 13.0
 
-@export_group("Geometría")
+@export_group("Geometry")
 @export var wheel_radius: float = 30.0
 @export var wheelbase: float = 130.0
 

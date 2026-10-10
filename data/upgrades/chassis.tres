@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_4ypba")
 id = &"chassis"
-display_name = "Chasis"
-description = "Más ligero y con mejores frenos."
+display_name = "Chassis"
+description = "Lighter, with better brakes."
 order = 3
 costs = PackedInt32Array(300, 600, 1000, 1500, 2200)
 mods = {

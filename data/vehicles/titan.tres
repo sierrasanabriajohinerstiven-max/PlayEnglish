@@ -6,7 +6,7 @@
 script = ExtResource("1_vilfc")
 id = &"titan"
 display_name = "Titan"
-description = "Pesada y estable. Aterriza como una roca."
+description = "Heavy and stable. Lands like a rock."
 price = 3200
 max_speed = 900.0
 torque = 145000.0
