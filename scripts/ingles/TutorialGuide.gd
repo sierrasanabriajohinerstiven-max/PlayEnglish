@@ -5,12 +5,16 @@ extends CanvasLayer
 signal finished
 
 const STEPS := [
-	{"id": "gas", "text": "Hold GAS to ride forward.", "need": 1.5},
-	{"id": "brake", "text": "Good! Now BRAKE to slow down.", "need": 0.6},
-	{"id": "lean", "text": "LEAN back and forward to keep your balance.", "need": 0.8},
-	{"id": "trick", "text": "Jump and do a FULL FLIP in the air. Land well. That is a trick!", "need": 0.0},
-	{"id": "letter", "text": "Pick up a LETTER. Letters make the secret word.", "need": 0.0},
-	{"id": "finish", "text": "Go to the FINISH. Then put the letters in order.", "need": 0.0},
+	{"id": "gas", "text": "Press and hold the GAS key. Your bike goes faster!", "need": 1.5,
+		"keys": [["W", InputConfig.ACCELERATE], ["↑", InputConfig.ACCELERATE]], "touch": "Touch: GAS button"},
+	{"id": "brake", "text": "Now press the BRAKE key. Your bike slows down.", "need": 0.6,
+		"keys": [["S", InputConfig.BRAKE], ["↓", InputConfig.BRAKE]], "touch": "Touch: BRAKE button"},
+	{"id": "lean", "text": "Press A to lean back and D to lean forward.", "need": 0.8,
+		"keys": [["A", InputConfig.LEAN_BACK], ["D", InputConfig.LEAN_FORWARD]], "touch": "Touch: LEAN buttons"},
+	{"id": "trick", "text": "Jump from a ramp. Lean in the air to do a FULL FLIP, then land well!", "need": 0.0,
+		"keys": [["A", InputConfig.LEAN_BACK], ["D", InputConfig.LEAN_FORWARD]], "touch": "Touch: LEAN buttons"},
+	{"id": "letter", "text": "Pick up a LETTER. Letters make the secret word.", "need": 0.0, "keys": [], "touch": ""},
+	{"id": "finish", "text": "Go to the FINISH. Then put the letters in order.", "need": 0.0, "keys": [], "touch": ""},
 ]
 
 var scene: RaceScene
@@ -23,6 +27,8 @@ var _done := false
 var _count_label: Label
 var _text_label: Label
 var _keys_label: Label
+var _keys_row: HBoxContainer
+var _bar: ProgressBar
 var _dots: HBoxContainer
 
 
@@ -52,8 +58,19 @@ func _ready() -> void:
 	_text_label = UITheme.label("", 26, UITheme.TEXT)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_text_label)
+	_keys_row = HBoxContainer.new()
+	_keys_row.add_theme_constant_override("separation", 10)
+	v.add_child(_keys_row)
 	_keys_label = UITheme.label("", 17, UITheme.GOLD)
 	v.add_child(_keys_label)
+	_bar = ProgressBar.new()
+	_bar.custom_minimum_size = Vector2(0, 10)
+	_bar.max_value = 1.0
+	_bar.show_percentage = false
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.add_theme_stylebox_override("fill", UITheme.box(UITheme.GOOD, 5))
+	_bar.add_theme_stylebox_override("background", UITheme.box(Color(0.2, 0.2, 0.24, 0.9), 5))
+	v.add_child(_bar)
 	_dots = HBoxContainer.new()
 	_dots.add_theme_constant_override("separation", 6)
 	v.add_child(_dots)
@@ -86,6 +103,7 @@ func _hold(delta: float, pressed: bool, need: float) -> void:
 	if not pressed:
 		return
 	_held += delta
+	_bar.value = minf(_held / need, 1.0)
 	if _held >= need:
 		_next()
 
@@ -93,12 +111,15 @@ func _hold(delta: float, pressed: bool, need: float) -> void:
 func _next() -> void:
 	AudioManager.play_sfx(&"checkpoint")
 	_held = 0.0
+	_bar.value = 0.0
 	_step += 1
 	if _step >= STEPS.size():
 		_done = true
 		_count_label.text = "COACH SAM"
 		_text_label.text = "Great job, rider! You are ready to race."
 		_keys_label.text = ""
+		_clear_keys()
+		_bar.visible = false
 		_paint_dots()
 		finished.emit()
 		return
@@ -109,7 +130,14 @@ func _show_step() -> void:
 	var s: Dictionary = STEPS[_step]
 	_count_label.text = "COACH SAM  ·  STEP %d OF %d" % [_step + 1, STEPS.size()]
 	_text_label.text = str(s.text)
-	_keys_label.text = _controls_hint(str(s.id))
+	_clear_keys()
+	var touch := GameManager.show_touch_controls
+	_keys_label.text = str(s.touch) if touch else ""
+	if not touch:
+		for k: Array in s.keys:
+			_keys_row.add_child(KeyCap.make(str(k[0]), k[1]))
+	_bar.visible = float(s.need) > 0.0
+	_bar.value = 0.0
 	_paint_dots()
 
 
@@ -123,14 +151,6 @@ func _paint_dots() -> void:
 		_dots.add_child(d)
 
 
-func _controls_hint(id: String) -> String:
-	var touch := GameManager.show_touch_controls
-	match id:
-		"gas":
-			return "Touch: GAS button" if touch else "Key: W or Up arrow"
-		"brake":
-			return "Touch: BRAKE button" if touch else "Key: S or Down arrow"
-		"lean", "trick":
-			return "Touch: LEAN buttons" if touch else "Keys: A and D (or Left and Right arrows)"
-		_:
-			return ""
+func _clear_keys() -> void:
+	for c in _keys_row.get_children():
+		c.queue_free()

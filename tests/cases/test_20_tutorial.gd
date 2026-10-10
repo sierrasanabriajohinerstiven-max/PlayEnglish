@@ -26,8 +26,11 @@ func run() -> void:
 	check(guide._step == 0, "la guía empieza en el paso 1")
 	check(bool(SaveManager.data.settings.get("tutorial_done", false)), "al abrir el tutorial queda marcado como hecho")
 
+	check(guide._keys_row.get_child_count() == 2, "el paso 1 muestra las teclas W y flecha arriba")
 	Input.action_press(InputConfig.ACCELERATE)
-	await wait_sim(2.0)
+	await wait_sim(0.7)
+	check(guide._bar.value > 0.2 and guide._bar.value < 1.0, "una barra muestra cuánto falta mientras se mantiene la tecla")
+	await wait_sim(1.5)
 	Input.action_release(InputConfig.ACCELERATE)
 	check(guide._step == 1, "acelerar un rato completa el paso 1")
 
