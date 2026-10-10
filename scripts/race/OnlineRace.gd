@@ -33,7 +33,7 @@ func _ready() -> void:
 	net = net_override if net_override != null else NetworkManager
 	info = info_override if not info_override.is_empty() else GameManager.online_info
 	if info.is_empty() or not net.is_client_connected():
-		Log.error("Carrera online sin datos o sin conexión; volviendo al menú", "OnlineRace")
+		Log.error("Online race without data or connection; returning to the menu", "OnlineRace")
 		exit_to_menu()
 		return
 	my_slot = int(info.your_slot)
@@ -42,7 +42,7 @@ func _ready() -> void:
 	var vehicle := GameData.vehicle(StringName(str(mine.vehicle)))
 	var track_def := GameData.track(StringName(str(info.track)))
 	if vehicle == null or track_def == null:
-		Log.error("Carrera online: datos desconocidos (%s / %s)" % [mine.get("vehicle"), info.get("track")], "OnlineRace")
+		Log.error("Online race: unknown data (%s / %s)" % [mine.get("vehicle"), info.get("track")], "OnlineRace")
 		exit_to_menu()
 		return
 	# Online todos corren con la moto base (sin mejoras): es justo y no depende de datos locales.
@@ -111,7 +111,7 @@ func _update_standings() -> void:
 		return
 	var entries: Array = []
 	for slot: int in interp.latest_ranks:
-		entries.append({"name": _names.get(slot, "Jugador"), "position": interp.latest_ranks[slot], "is_local": slot == my_slot})
+		entries.append({"name": _names.get(slot, "Player"), "position": interp.latest_ranks[slot], "is_local": slot == my_slot})
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.position < b.position)
 	hud.set_standings(entries)
 
@@ -126,18 +126,18 @@ func _on_event(kind: String, data: Dictionary) -> void:
 			confirmed_checkpoint = maxi(confirmed_checkpoint, int(data.index))
 		"player_finished":
 			if int(data.slot) != my_slot:
-				hud.show_banner("%s terminó en %d°" % [data.name, int(data.rank)], UITheme.ACCENT, 2.5)
+				hud.show_banner("%s finished in %d°" % [data.name, int(data.rank)], UITheme.ACCENT, 2.5)
 		"player_left":
 			if int(data.slot) != my_slot:
-				hud.show_banner("Jugador desconectado: %s" % data.name, UITheme.BAD, 3.0)
+				hud.show_banner("Player disconnected: %s" % data.name, UITheme.BAD, 3.0)
 		"correction":
 			# El servidor no dio por válido el estado: volvemos al último punto aceptado.
-			Log.warn("Corrección del servidor (%s)" % data.get("reason", "?"), "OnlineRace")
+			Log.warn("Server correction (%s)" % data.get("reason", "?"), "OnlineRace")
 			moto.teleport(Transform2D(float(data.rot), Vector2(float(data.x), float(data.y))))
 			camera.snap_to_target()
 		"disqualified":
 			moto.set_drive_enabled(false)
-			hud.show_banner("Descalificado: %s" % data.get("reason", ""), UITheme.BAD, 5.0)
+			hud.show_banner("Disqualified: %s" % data.get("reason", ""), UITheme.BAD, 5.0)
 
 
 # --- Reglas locales que dependen del servidor --------------------------------
@@ -162,7 +162,7 @@ func _on_local_finish(_result: RaceResult) -> void:
 	sender.finished_locally = true
 	moto.set_drive_enabled(false)
 	moto.intent.clear()
-	hud.show_banner("¡META! Esperando al resto de jugadores…", UITheme.GOOD, 6.0)
+	hud.show_banner("FINISH! Waiting for the other players…", UITheme.GOOD, 6.0)
 
 
 func _on_results(res: Dictionary) -> void:
@@ -219,7 +219,7 @@ func _on_connection_lost() -> void:
 	if _closing:
 		return
 	_closing = true
-	hud.show_banner("Conexión perdida con el servidor", UITheme.BAD, 3.0)
+	hud.show_banner("Connection lost with the server", UITheme.BAD, 3.0)
 	moto.set_drive_enabled(false)
 	await get_tree().create_timer(2.5, false).timeout
 	exit_to_menu()

@@ -20,7 +20,7 @@ var _attempt: int = 0
 
 
 func _ready() -> void:
-	setup_screen("MULTIJUGADOR")
+	setup_screen("MULTIPLAYER")
 	var card := UITheme.panel(UITheme.PANEL)
 	card.custom_minimum_size = Vector2(700, 0)
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -29,20 +29,20 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	card.add_child(box)
-	box.add_child(UITheme.title("JUEGA ONLINE", 34, UITheme.TEXT))
+	box.add_child(UITheme.title("PLAY ONLINE", 34, UITheme.TEXT))
 
-	box.add_child(UITheme.label("SERVIDOR", 18, UITheme.TEXT_DIM))
+	box.add_child(UITheme.label("SERVER", 18, UITheme.TEXT_DIM))
 	_address_edit = LineEdit.new()
 	_address_edit.custom_minimum_size = Vector2(0, 62)
 	_address_edit.add_theme_font_size_override("font_size", 26)
-	_address_edit.placeholder_text = "direccion:puerto (p. ej. 203.0.113.5:24680)"
+	_address_edit.placeholder_text = "address:port (e.g. 203.0.113.5:24680)"
 	_address_edit.text_submitted.connect(func(_t: String) -> void: _save_address())
 	_address_edit.focus_exited.connect(_save_address)
 	box.add_child(_address_edit)
 
-	_create_btn = UITheme.button("CREAR SALA", func() -> void: _connect_then(_do_create), true, 32)
+	_create_btn = UITheme.button("CREATE ROOM", func() -> void: _connect_then(_do_create), true, 32)
 	box.add_child(_create_btn)
-	_join_btn = UITheme.button("UNIRSE A SALA", _toggle_join, false, 30)
+	_join_btn = UITheme.button("JOIN ROOM", _toggle_join, false, 30)
 	box.add_child(_join_btn)
 
 	_code_row = HBoxContainer.new()
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_code_edit.add_theme_font_size_override("font_size", 34)
 	_code_edit.text_submitted.connect(func(_t: String) -> void: _connect_then(_do_join))
 	_code_row.add_child(_code_edit)
-	_enter_btn = UITheme.button("ENTRAR", func() -> void: _connect_then(_do_join), true, 28)
+	_enter_btn = UITheme.button("ENTER", func() -> void: _connect_then(_do_join), true, 28)
 	_enter_btn.custom_minimum_size = Vector2(190, 66)
 	_code_row.add_child(_enter_btn)
 	box.add_child(_code_row)
@@ -68,10 +68,10 @@ func _ready() -> void:
 
 	var net := NetworkManager
 	net.welcomed.connect(_on_welcomed)
-	net.connection_failed.connect(func() -> void: _fail("No se pudo conectar con el servidor"))
+	net.connection_failed.connect(func() -> void: _fail("Could not connect to the server"))
 	net.disconnected.connect(func() -> void:
 		if visible:
-			_fail("Se perdió la conexión con el servidor"))
+			_fail("Lost connection to the server"))
 	net.error_received.connect(func(_code: String, message: String) -> void:
 		if visible:
 			_busy(false)
@@ -82,7 +82,7 @@ func _ready() -> void:
 func on_shown() -> void:
 	_address_edit.text = str(SaveManager.data.settings.get("server_address", ""))
 	_busy(false)
-	_set_status("Juegas como «%s». Comparte el código de sala con tus amigos." % SaveManager.data.player_name, UITheme.TEXT_DIM)
+	_set_status("You play as “%s”. Share the room code with your friends." % SaveManager.data.player_name, UITheme.TEXT_DIM)
 	super.on_shown()
 
 
@@ -132,27 +132,27 @@ func _connect_then(action: Callable) -> void:
 		return
 	var addr := parse_address(_address_edit.text)
 	if addr.host == "":
-		_set_status("Escribe la dirección del servidor", UITheme.BAD)
+		_set_status("Type the server address", UITheme.BAD)
 		return
 	_pending = action
 	_busy(true)
-	_set_status("Conectando con %s:%d…" % [addr.host, addr.port], UITheme.ACCENT)
+	_set_status("Connecting to %s:%d…" % [addr.host, addr.port], UITheme.ACCENT)
 	var err := NetworkManager.connect_to_server(addr.host, addr.port, SaveManager.data.player_name, SaveManager.data.player_id)
 	if err != OK:
-		_fail("No se pudo iniciar la conexión (error %d)" % err)
+		_fail("Could not start the connection (error %d)" % err)
 		return
 	_attempt += 1
 	var my_attempt := _attempt
 	await get_tree().create_timer(CONNECT_TIMEOUT_S, true, false, true).timeout
 	if _connecting and my_attempt == _attempt:
-		_fail("El servidor no responde. Revisa la dirección y que esté en marcha.")
+		_fail("The server is not answering. Check the address and that it is running.")
 
 
 func _on_welcomed(_info: Dictionary) -> void:
 	if not _connecting:
 		return
 	_busy(false)
-	_set_status("Conectado.", UITheme.GOOD)
+	_set_status("Connected.", UITheme.GOOD)
 	var action := _pending
 	_pending = Callable()
 	if action.is_valid():
@@ -174,7 +174,7 @@ func _do_create() -> void:
 func _do_join() -> void:
 	var code := NetProtocol.normalize_code(_code_edit.text)
 	if not NetProtocol.is_valid_room_code(code):
-		_set_status("El código tiene la forma MX-48291", UITheme.BAD)
+		_set_status("The code looks like MX-48291", UITheme.BAD)
 		return
 	_busy(true)
 	NetworkManager.lobby.join_room(code, SaveManager.data.selected_vehicle)

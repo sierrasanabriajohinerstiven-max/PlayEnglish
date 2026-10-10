@@ -4,7 +4,7 @@ extends RefCounted
 
 var peer_id: int = 0
 var player_id: String = ""       ## Identificador estable del jugador (para reconexión futura).
-var player_name: String = "Piloto"
+var player_name: String = "Rider"
 var hello_done: bool = false
 var connected: bool = true
 
