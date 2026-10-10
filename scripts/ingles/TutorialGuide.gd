@@ -5,12 +5,12 @@ extends CanvasLayer
 signal finished
 
 const STEPS := [
-	{"id": "gas", "es": "Mantén ACELERAR para avanzar.", "en": "Hold ACCELERATE to move forward.", "need": 1.5},
-	{"id": "brake", "es": "Ahora FRENA para bajar la velocidad.", "en": "Now BRAKE to slow down.", "need": 0.6},
-	{"id": "lean", "es": "INCLÍNATE atrás y adelante para equilibrar la moto.", "en": "LEAN back and forward to balance the bike.", "need": 0.8},
-	{"id": "trick", "es": "En un salto, da una VUELTA COMPLETA en el aire y aterriza bien. Eso es una pirueta.", "en": "In a jump, do a FULL FLIP in the air and land safely. That is a trick.", "need": 0.0},
-	{"id": "letter", "es": "Recoge una LETRA: forman la palabra de la carrera.", "en": "Pick up a LETTER. They spell the word of the race.", "need": 0.0},
-	{"id": "finish", "es": "Llega a la META y ordena la palabra.", "en": "Reach the FINISH and put the word in order.", "need": 0.0},
+	{"id": "gas", "text": "Hold GAS to ride forward.", "need": 1.5},
+	{"id": "brake", "text": "Good! Now BRAKE to slow down.", "need": 0.6},
+	{"id": "lean", "text": "LEAN back and forward to keep your balance.", "need": 0.8},
+	{"id": "trick", "text": "Jump and do a FULL FLIP in the air. Land well. That is a trick!", "need": 0.0},
+	{"id": "letter", "text": "Pick up a LETTER. Letters make the secret word.", "need": 0.0},
+	{"id": "finish", "text": "Go to the FINISH. Then put the letters in order.", "need": 0.0},
 ]
 
 var scene: RaceScene
@@ -21,8 +21,7 @@ var _held := 0.0
 var _finished_race := false
 var _done := false
 var _count_label: Label
-var _es_label: Label
-var _en_label: Label
+var _text_label: Label
 var _keys_label: Label
 var _dots: HBoxContainer
 
@@ -50,12 +49,9 @@ func _ready() -> void:
 	panel.add_child(v)
 	_count_label = UITheme.label("", 17, UITheme.ACCENT)
 	v.add_child(_count_label)
-	_es_label = UITheme.label("", 24, UITheme.TEXT)
-	_es_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(_es_label)
-	_en_label = UITheme.label("", 19, UITheme.TEXT_DIM)
-	_en_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(_en_label)
+	_text_label = UITheme.label("", 26, UITheme.TEXT)
+	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_text_label)
 	_keys_label = UITheme.label("", 17, UITheme.GOLD)
 	v.add_child(_keys_label)
 	_dots = HBoxContainer.new()
@@ -100,9 +96,8 @@ func _next() -> void:
 	_step += 1
 	if _step >= STEPS.size():
 		_done = true
-		_count_label.text = "TUTORIAL COMPLETO"
-		_es_label.text = "¡Listo! Ya sabes jugar."
-		_en_label.text = "Done! You know how to play."
+		_count_label.text = "COACH SAM"
+		_text_label.text = "Great job, rider! You are ready to race."
 		_keys_label.text = ""
 		_paint_dots()
 		finished.emit()
@@ -112,11 +107,8 @@ func _next() -> void:
 
 func _show_step() -> void:
 	var s: Dictionary = STEPS[_step]
-	_count_label.text = "TUTORIAL  ·  PASO %d DE %d" % [_step + 1, STEPS.size()]
-	var both := EnglishData.level() in ["A1", "A2"]
-	_es_label.text = str(s.es) if both else str(s.en)
-	_en_label.text = str(s.en) if both else ""
-	_en_label.visible = both
+	_count_label.text = "COACH SAM  ·  STEP %d OF %d" % [_step + 1, STEPS.size()]
+	_text_label.text = str(s.text)
 	_keys_label.text = _controls_hint(str(s.id))
 	_paint_dots()
 
@@ -135,10 +127,10 @@ func _controls_hint(id: String) -> String:
 	var touch := GameManager.show_touch_controls
 	match id:
 		"gas":
-			return "Botón ACELERAR" if touch else "Tecla W o flecha arriba"
+			return "Touch: GAS button" if touch else "Key: W or Up arrow"
 		"brake":
-			return "Botón FRENAR" if touch else "Tecla S o flecha abajo"
+			return "Touch: BRAKE button" if touch else "Key: S or Down arrow"
 		"lean", "trick":
-			return "Botones de inclinar" if touch else "Teclas A y D (o flechas izquierda y derecha)"
+			return "Touch: LEAN buttons" if touch else "Keys: A and D (or Left and Right arrows)"
 		_:
 			return ""
