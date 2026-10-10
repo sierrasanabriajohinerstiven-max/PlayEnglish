@@ -39,7 +39,9 @@ func _ready() -> void:
 	_register(&"upgrades", UpgradeScreen.new())
 	_register(&"tracks", TrackScreen.new())
 	_register(&"settings", SettingsScreen.new())
-	_register(&"level", LevelScreen.new())
+	var level_screen := LevelScreen.new()
+	_register(&"level", level_screen)
+	level_screen.tutorial_requested.connect(_start_tutorial)
 	var mp_screen := MultiplayerScreen.new()
 	var lobby_screen := LobbyScreen.new()
 	_register(&"multiplayer", mp_screen)
@@ -53,6 +55,8 @@ func _ready() -> void:
 	_play.change_track_requested.connect(func() -> void: _show(&"tracks"))
 	SaveManager.changed.connect(_refresh_coins)
 	_show_home()
+	if not bool(SaveManager.data.settings.get("tutorial_done", false)):
+		_offer_tutorial.call_deferred()
 	# Al volver de una carrera online se regresa directamente al lobby de la sala.
 	if NetworkManager.is_client_connected() and NetworkManager.lobby.in_room:
 		_open(&"lobby")
@@ -252,3 +256,20 @@ func make_request(mode: StringName) -> RaceRequest:
 
 func _start_race(mode: StringName) -> void:
 	GameManager.start_offline_race(make_request(mode))
+
+
+func _start_tutorial() -> void:
+	var req := make_request(&"tutorial")
+	req.track_id = &"practica"
+	GameManager.start_offline_race(req)
+
+
+## La primera vez se ofrece el tutorial apenas se abre el menú.
+func _offer_tutorial() -> void:
+	var intro := TutorialIntro.new()
+	add_child(intro)
+	intro.accepted.connect(_start_tutorial)
+	intro.skipped.connect(func() -> void:
+		SaveManager.data.settings["tutorial_done"] = true
+		SaveManager.commit()
+		intro.queue_free())

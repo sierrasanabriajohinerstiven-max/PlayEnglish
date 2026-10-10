@@ -1,5 +1,7 @@
 class_name LevelScreen
 extends MenuScreen
+
+signal tutorial_requested
 ## NIVEL: elegir el nivel de inglés (A1 a C1) que usan las palabras de la carrera.
 
 var _picked: String = "A1"
@@ -29,6 +31,7 @@ func _ready() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(spacer)
 	content.add_child(UITheme.button("CONFIRMAR", _confirm_level, true, 34))
+	content.add_child(UITheme.button("VER EL TUTORIAL", func() -> void: tutorial_requested.emit(), false, 26))
 
 
 func on_shown() -> void:
