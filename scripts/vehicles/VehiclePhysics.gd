@@ -7,6 +7,10 @@ extends Node
 const REVERSE_SPEED_FRACTION := 0.3
 const REVERSE_TORQUE_FRACTION := 0.5
 const MOVING_FORWARD_THRESHOLD := 40.0  ## px/s: por debajo, S pasa a marcha atrás.
+const WHEELIE_ACCEL := 45.0           ## rad/s² de cabeceo extra al arrancar a fondo.
+const WHEELIE_MAX_ANGLE := 38.0       ## ° a los que el caballito deja de empujar.
+const WHEELIE_MIN_THROTTLE := 0.6     ## Por debajo de este gas no se levanta la rueda.
+const WHEELIE_SPEED_FRACTION := 0.8   ## Fracción de la velocidad máxima donde el empuje se apaga.
 const FRONT_BRAKE_SHARE := 0.4
 const REAR_BRAKE_SHARE := 0.6
 
@@ -162,6 +166,16 @@ func _engine(delta: float, terrain: TerrainData) -> void:
 	if torque != 0.0:
 		rear.apply_torque(torque)
 		chassis.apply_torque(-torque * stats.reaction_factor)
+	_wheelie()
+
+
+func _wheelie() -> void:
+	if throttle_smooth < WHEELIE_MIN_THROTTLE or not rear.grounded:
+		return
+	var pitch_up := clampf(-chassis.rotation / deg_to_rad(WHEELIE_MAX_ANGLE), 0.0, 1.0)
+	var launch := 1.0 - clampf(forward_speed / (stats.max_wheel_omega() * rear.radius * WHEELIE_SPEED_FRACTION), 0.0, 1.0)
+	var power := (throttle_smooth - WHEELIE_MIN_THROTTLE) / (1.0 - WHEELIE_MIN_THROTTLE)
+	chassis.apply_torque(-stats.chassis_inertia * WHEELIE_ACCEL * power * launch * (1.0 - pitch_up))
 
 
 func _brakes(delta: float) -> void:

@@ -19,11 +19,13 @@ func run() -> void:
 	# Aceleración a fondo.
 	moto.intent.throttle = 1.0
 	var max_angle := 0.0
+	var wheelie := 0.0
 	var speed_at := {}
 	var x0 := moto.chassis.global_position.x
 	for i in 12:
 		await wait_sim(0.5)
 		max_angle = maxf(max_angle, absf(rad_to_deg(moto.chassis.rotation)))
+		wheelie = maxf(wheelie, -rad_to_deg(moto.chassis.rotation))
 		speed_at[i] = moto.speed()
 		log_line("t=%.1fs vel=%4.0f rueda=%5.1f ang=%5.1f° dist=%5.0f" % [
 			(i + 1) * 0.5, moto.speed(), moto.rear_wheel.angular_velocity,
@@ -31,7 +33,8 @@ func run() -> void:
 	check(speed_at[5] > 350.0, "acelera: >350 px/s a los 3 s (%.0f)" % speed_at[5])
 	check(speed_at[11] > speed_at[3], "acelera: sigue ganando velocidad")
 	check(speed_at[11] <= 1000.0 * 1.06, "acelera: no supera la velocidad máxima (%.0f)" % speed_at[11])
-	check(max_angle < 45.0, "acelera: no vuelca (máx %.1f°)" % max_angle)
+	check(max_angle < 60.0, "acelera: no vuelca (máx %.1f°)" % max_angle)
+	check_between(wheelie, 15.0, 55.0, "acelera fuerte: levanta la rueda delantera (%.1f°)" % wheelie)
 	check(moto.state == Motorcycle.State.ACTIVE, "acelera: sin caída")
 
 	# Frenada.
