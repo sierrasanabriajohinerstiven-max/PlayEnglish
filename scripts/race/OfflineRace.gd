@@ -19,11 +19,18 @@ func _ready() -> void:
 		Log.error("Carrera cancelada: faltan datos (moto=%s pista=%s)" % [request.vehicle_id, request.track_id], "OfflineRace")
 		return
 	var stats := ProgressionManager.build_stats(SaveManager.data, vehicle)
-	build_race_world(vehicle, track_def, stats, "ENTRENAMIENTO" if _is_training() else "CARRERA")
+	build_race_world(vehicle, track_def, stats, "TUTORIAL" if _is_tutorial() else ("ENTRENAMIENTO" if _is_training() else "CARRERA"))
 	english = EnglishRace.new()
 	english.name = "English"
 	add_child(english)
 	english.setup(self)
+	if _is_tutorial():
+		var guide := TutorialGuide.new()
+		guide.name = "Tutorial"
+		add_child(guide)
+		guide.setup(self, english)
+		SaveManager.data.settings["tutorial_done"] = true
+		SaveManager.commit()
 
 	race.race_started.connect(_on_race_started)
 	race.race_finished.connect(_on_race_finished)
@@ -36,7 +43,11 @@ func _ready() -> void:
 
 
 func _is_training() -> bool:
-	return request.mode == &"training"
+	return request.mode == &"training" or _is_tutorial()
+
+
+func _is_tutorial() -> bool:
+	return request.mode == &"tutorial"
 
 
 func _start_race() -> void:
