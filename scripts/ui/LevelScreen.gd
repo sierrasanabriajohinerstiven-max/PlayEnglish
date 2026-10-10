@@ -11,10 +11,10 @@ var _detail_label: Label
 
 
 func _ready() -> void:
-	setup_screen("NIVEL")
+	setup_screen("LEVEL")
 	content.add_theme_constant_override("separation", 14)
-	content.add_child(UITheme.label("ELIGE TU NIVEL DE INGLÉS", 30, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
-	content.add_child(UITheme.label("Cambia las palabras y el tiempo para ordenarlas.", 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(UITheme.label("CHOOSE YOUR ENGLISH LEVEL", 30, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(UITheme.label("It changes the words and the time to put them in order.", 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	content.add_child(UITheme.spacer(16))
 	_cards = HBoxContainer.new()
 	_cards.add_theme_constant_override("separation", 16)
@@ -30,8 +30,8 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(spacer)
-	content.add_child(UITheme.button("CONFIRMAR", _confirm_level, true, 34))
-	content.add_child(UITheme.button("VER EL TUTORIAL", func() -> void: tutorial_requested.emit(), false, 26))
+	content.add_child(UITheme.button("CONFIRM", _confirm_level, true, 34))
+	content.add_child(UITheme.button("WATCH THE TUTORIAL", func() -> void: tutorial_requested.emit(), false, 26))
 
 
 func on_shown() -> void:
@@ -54,7 +54,7 @@ func refresh() -> void:
 		_cards.add_child(card)
 	var r := EnglishData.letter_range(_picked)
 	_title_label.text = "%s  ·  %s" % [_picked, str(EnglishData.NAMES[_picked]).to_upper()]
-	_detail_label.text = "Palabras de %d a %d letras   ·   %d s para ordenarla" % [r.x, r.y, int(EnglishData.ORDER_SECONDS[_picked])]
+	_detail_label.text = "Words of %d to %d letters   ·   %d s to order them" % [r.x, r.y, int(EnglishData.ORDER_SECONDS[_picked])]
 
 
 func _select(lvl: String) -> void:

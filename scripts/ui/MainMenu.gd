@@ -110,15 +110,15 @@ func _build_home() -> void:
 	box.position = Vector2(86, 200)
 	box.custom_minimum_size = Vector2(420, 0)
 	_home.add_child(box)
-	box.add_child(_hb("JUGAR", func() -> void: _show(&"play"), true, 36))
-	box.add_child(_hb("MULTIJUGADOR", func() -> void: _show(&"multiplayer"), false, 30))
+	box.add_child(_hb("PLAY", func() -> void: _show(&"play"), true, 36))
+	box.add_child(_hb("MULTIPLAYER", func() -> void: _show(&"multiplayer"), false, 30))
 	box.add_child(_hb("GARAGE", func() -> void: _show(&"vehicles"), false, 30))
-	box.add_child(_hb("PISTAS", func() -> void: _show(&"tracks"), false, 30))
+	box.add_child(_hb("TRACKS", func() -> void: _show(&"tracks"), false, 30))
 	_level_btn = _hb("", func() -> void: _show(&"level"), false, 30)
 	box.add_child(_level_btn)
-	box.add_child(_hb("AJUSTES", func() -> void: _show(&"settings"), false, 30))
+	box.add_child(_hb("SETTINGS", func() -> void: _show(&"settings"), false, 30))
 	if not GameManager.is_mobile:
-		box.add_child(_hb("SALIR", func() -> void: get_tree().quit(), false, 26))
+		box.add_child(_hb("QUIT", func() -> void: get_tree().quit(), false, 26))
 	_home_box = box
 
 	var badge := UITheme.panel(UITheme.PANEL)
@@ -149,7 +149,7 @@ func _hb(text: String, on_press: Callable, accent: bool, font_size: int) -> Butt
 func _refresh_coins() -> void:
 	_coins_label.text = "%d" % SaveManager.data.coins
 	if _level_btn != null:
-		_level_btn.text = "NIVEL  " + EnglishData.level()
+		_level_btn.text = "LEVEL  " + EnglishData.level()
 		_level_btn.queue_redraw()
 	if _decor != null:
 		_decor.vehicle = Customization.apply(SaveManager.data, GameData.vehicle(StringName(SaveManager.data.selected_vehicle)))

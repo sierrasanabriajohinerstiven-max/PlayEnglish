@@ -15,7 +15,7 @@ var _toast_tween: Tween
 var _back_button: Button
 
 
-func setup_screen(title: String, back_text: String = "ATRÁS") -> void:
+func setup_screen(title: String, back_text: String = "BACK") -> void:
 	UITheme.full_rect(self)
 	var margin := MarginContainer.new()
 	UITheme.full_rect(margin)

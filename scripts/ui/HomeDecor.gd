@@ -35,7 +35,7 @@ func _draw_title() -> void:
 	draw_string(font, pos + Vector2(split, 0.0), "STITH", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.ACCENT)
 	var w := font.get_string_size(GAME_TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_colored_polygon(PackedVector2Array([Vector2(86, 126), Vector2(86 + w * 0.5, 126), Vector2(86 + w * 0.5 - 12, 133), Vector2(80, 133)]), UITheme.ACCENT)
-	draw_string(font, Vector2(90.0, 162.0), "MOTOCROSS  ·  FÍSICAS  ·  ONLINE", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UITheme.TEXT_DIM)
+	draw_string(font, Vector2(90.0, 162.0), "MOTOCROSS  ·  PHYSICS  ·  ONLINE", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UITheme.TEXT_DIM)
 
 
 func _draw_hero() -> void:
