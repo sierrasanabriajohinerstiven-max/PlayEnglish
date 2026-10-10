@@ -44,10 +44,10 @@ func _ready() -> void:
 	_record_label = UITheme.label("", 22, UITheme.TEXT_DIM)
 	tc.add_child(_record_label)
 	right.add_child(UITheme.spacer(8))
-	right.add_child(UITheme.button("RACE", func() -> void: start_requested.emit(&"race"), true, 36))
-	right.add_child(UITheme.button("TRAIN  (no record or reward)", func() -> void: start_requested.emit(&"training"), false, 24))
-	right.add_child(UITheme.button("CHANGE BIKE", func() -> void: change_vehicle_requested.emit(), false, 26))
-	right.add_child(UITheme.button("CHANGE TRACK", func() -> void: change_track_requested.emit(), false, 26))
+	right.add_child(UITheme.button("GO!", func() -> void: start_requested.emit(&"race"), true, 48))
+	right.add_child(UITheme.button("PRACTICE", func() -> void: start_requested.emit(&"training"), false, 28))
+	right.add_child(UITheme.button("BIKES", func() -> void: change_vehicle_requested.emit(), false, 28))
+	right.add_child(UITheme.button("TRACKS", func() -> void: change_track_requested.emit(), false, 28))
 
 
 func refresh() -> void:
