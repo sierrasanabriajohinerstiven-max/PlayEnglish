@@ -266,10 +266,10 @@ func _start_tutorial() -> void:
 
 ## La primera vez se ofrece el tutorial apenas se abre el menú.
 func _offer_tutorial() -> void:
-	var intro := TutorialIntro.new()
-	add_child(intro)
-	intro.accepted.connect(_start_tutorial)
-	intro.skipped.connect(func() -> void:
+	var story := TutorialStory.new()
+	add_child(story)
+	story.accepted.connect(_start_tutorial)
+	story.skipped.connect(func() -> void:
 		SaveManager.data.settings["tutorial_done"] = true
 		SaveManager.commit()
-		intro.queue_free())
+		story.queue_free())
