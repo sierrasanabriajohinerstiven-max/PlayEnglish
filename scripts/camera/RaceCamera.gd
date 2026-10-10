@@ -15,6 +15,7 @@ extends Camera2D
 @export var zoom_rate: float = 1.5
 
 var target: Node2D
+var max_x: float = INF   ## Tope horizontal: la cámara se queda aquí (la meta).
 var _look: Vector2 = Vector2.ZERO
 var _zoom_now: float = 0.74
 var _shake: float = 0.0
@@ -34,6 +35,7 @@ func snap_to_target() -> void:
 		return
 	_look = Vector2.ZERO
 	global_position = target.global_position + Vector2(0.0, vertical_offset)
+	global_position.x = minf(global_position.x, max_x)
 	reset_smoothing()
 
 
@@ -53,6 +55,7 @@ func _process(delta: float) -> void:
 	_look = _look.lerp(want_look, 1.0 - exp(-look_rate * delta))
 
 	var desired := target.global_position + _look + Vector2(0.0, vertical_offset)
+	desired.x = minf(desired.x, max_x)
 	global_position = global_position.lerp(desired, 1.0 - exp(-follow_rate * delta))
 
 	var z_target := lerpf(zoom_near, zoom_far, clampf(vel.length() / zoom_speed_ref, 0.0, 1.0))
