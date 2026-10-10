@@ -17,6 +17,7 @@ var _decor: HomeDecor
 var _vignette_tex: GradientTexture2D
 var _play: PlayScreen
 var _home_box: Control
+var _level_btn: Button
 
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_register(&"upgrades", UpgradeScreen.new())
 	_register(&"tracks", TrackScreen.new())
 	_register(&"settings", SettingsScreen.new())
+	_register(&"level", LevelScreen.new())
 	var mp_screen := MultiplayerScreen.new()
 	var lobby_screen := LobbyScreen.new()
 	_register(&"multiplayer", mp_screen)
@@ -108,6 +110,8 @@ func _build_home() -> void:
 	box.add_child(_hb("MULTIJUGADOR", func() -> void: _show(&"multiplayer"), false, 30))
 	box.add_child(_hb("GARAGE", func() -> void: _show(&"vehicles"), false, 30))
 	box.add_child(_hb("PISTAS", func() -> void: _show(&"tracks"), false, 30))
+	_level_btn = _hb("", func() -> void: _show(&"level"), false, 30)
+	box.add_child(_level_btn)
 	box.add_child(_hb("AJUSTES", func() -> void: _show(&"settings"), false, 30))
 	if not GameManager.is_mobile:
 		box.add_child(_hb("SALIR", func() -> void: get_tree().quit(), false, 26))
@@ -140,6 +144,9 @@ func _hb(text: String, on_press: Callable, accent: bool, font_size: int) -> Butt
 
 func _refresh_coins() -> void:
 	_coins_label.text = "%d" % SaveManager.data.coins
+	if _level_btn != null:
+		_level_btn.text = "NIVEL  " + EnglishData.level()
+		_level_btn.queue_redraw()
 	if _decor != null:
 		_decor.vehicle = Customization.apply(SaveManager.data, GameData.vehicle(StringName(SaveManager.data.selected_vehicle)))
 
