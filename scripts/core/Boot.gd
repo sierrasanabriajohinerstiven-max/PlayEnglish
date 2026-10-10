@@ -5,7 +5,7 @@ extends Node
 
 func _ready() -> void:
 	if GameData.vehicles().is_empty() or GameData.tracks().is_empty():
-		Log.error("No hay contenido en res://data. Ejecuta tools/generate_content.gd", "Boot")
+		Log.error("There is no content in res://data. Run tools/generate_content.gd", "Boot")
 		return
 	await get_tree().process_frame
 	if OS.is_debug_build():
@@ -13,7 +13,7 @@ func _ready() -> void:
 			if a.begins_with("--give-coins="):
 				SaveManager.data.coins += maxi(0, int(a.substr(13)))
 				SaveManager.commit()
-				Log.info("[DEV] Monedas añadidas. Total: %d" % SaveManager.data.coins, "Boot")
+				Log.info("[DEV] Coins added. Total: %d" % SaveManager.data.coins, "Boot")
 		if OS.get_cmdline_user_args().has("--exit"):
 			get_tree().quit()
 			return

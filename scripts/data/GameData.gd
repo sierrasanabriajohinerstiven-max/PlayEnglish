@@ -67,7 +67,7 @@ static func vehicle(id: StringName) -> VehicleData:
 	_ensure_loaded()
 	var v: VehicleData = _vehicles.get(id)
 	if v == null:
-		Log.error("Moto desconocida: %s" % id, "GameData")
+		Log.error("Unknown bike: %s" % id, "GameData")
 	return v
 
 
@@ -75,7 +75,7 @@ static func track(id: StringName) -> TrackData:
 	_ensure_loaded()
 	var t: TrackData = _tracks.get(id)
 	if t == null:
-		Log.error("Pista desconocida: %s" % id, "GameData")
+		Log.error("Unknown track: %s" % id, "GameData")
 	return t
 
 
@@ -92,7 +92,7 @@ static func _ensure_loaded() -> void:
 	_tracks = _load_dir(TRACKS_DIR, "TrackData")
 	_upgrades = _load_dir(UPGRADES_DIR, "UpgradeData")
 	_loaded = true
-	Log.info("Contenido: %d motos, %d terrenos, %d pistas, %d mejoras" % [
+	Log.info("Content: %d bikes, %d terrains, %d tracks, %d upgrades" % [
 		_vehicles.size(), _terrains.size(), _tracks.size(), _upgrades.size()], "GameData")
 
 
@@ -105,11 +105,11 @@ static func _load_dir(dir: String, expected_class: String) -> Dictionary:
 			continue
 		var res := load(dir + "/" + clean)
 		if res == null:
-			Log.error("No se pudo cargar %s/%s" % [dir, clean], "GameData")
+			Log.error("Could not load %s/%s" % [dir, clean], "GameData")
 			continue
 		var script: Script = res.get_script()
 		if script == null or script.get_global_name() != expected_class:
-			Log.error("%s/%s no es un %s" % [dir, clean, expected_class], "GameData")
+			Log.error("%s/%s is not a %s" % [dir, clean, expected_class], "GameData")
 			continue
 		out[res.get("id")] = res
 	return out

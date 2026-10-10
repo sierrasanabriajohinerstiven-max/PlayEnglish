@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 	var now := _now()
 	for p: NetPlayer in players.values():
 		if not p.hello_done and now - p.connected_ms > int(NetProtocol.HELLO_TIMEOUT * 1000.0):
-			Log.warn("Peer %d no se identificó a tiempo; se expulsa" % p.peer_id, "GameServer")
+			Log.warn("Peer %d did not identify in time; kicked" % p.peer_id, "GameServer")
 			net.kick(p.peer_id)
 			p.connected_ms = now + 1000000  # evita repetir el kick mientras se cierra
 	for code in rooms.rooms.keys():
@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 	_stats_accum += delta
 	if _stats_accum >= LOG_STATS_EVERY_S:
 		_stats_accum = 0.0
-		Log.info("Estado: %d conexiones, %d salas" % [players.size(), rooms.rooms.size()], "GameServer")
+		Log.info("Status: %d connections, %d rooms" % [players.size(), rooms.rooms.size()], "GameServer")
 
 
 # ---------------------------------------------------------------------------
@@ -163,7 +163,7 @@ func on_hello(peer_id: int, protocol: int, game_version: String, player_name: St
 	if p == null or p.hello_done:
 		return
 	if protocol != NetProtocol.PROTOCOL_VERSION:
-		Log.info("Peer %d rechazado: protocolo %d (versión %s)" % [peer_id, protocol, game_version.substr(0, 16)], "GameServer")
+		Log.info("Peer %d rejected: protocol %d (version %s)" % [peer_id, protocol, game_version.substr(0, 16)], "GameServer")
 		_send_error(peer_id, NetProtocol.ERR_VERSION)
 		net.kick(peer_id, 0.4)
 		return
@@ -177,7 +177,7 @@ func on_hello(peer_id: int, protocol: int, game_version: String, player_name: St
 		"min_players": min_players, "max_players": NetProtocol.MAX_PLAYERS_PER_ROOM,
 		"name": p.player_name,
 	})
-	Log.info("Jugador '%s' conectado (peer %d)" % [p.player_name, peer_id], "GameServer")
+	Log.info("Player '%s' connected (peer %d)" % [p.player_name, peer_id], "GameServer")
 
 
 func _clean_id(raw: String) -> String:
@@ -216,7 +216,7 @@ func on_create_room(peer_id: int, vehicle_id: String, track_id: String) -> void:
 	if room == null:
 		_send_error(peer_id, NetProtocol.ERR_SERVER_FULL)
 		return
-	Log.info("Sala %s creada por '%s' (%s)" % [room.code, p.player_name, track_id], "GameServer")
+	Log.info("Room %s created by '%s' (%s)" % [room.code, p.player_name, track_id], "GameServer")
 	_send_room_state(room)
 
 
@@ -243,7 +243,7 @@ func on_join_room(peer_id: int, code: String, vehicle_id: String) -> void:
 		return
 	p.vehicle_id = vehicle_id
 	room.add_player(p)
-	Log.info("'%s' entra en %s (%d jugadores)" % [p.player_name, room.code, room.players.size()], "GameServer")
+	Log.info("'%s' joins %s (%d players)" % [p.player_name, room.code, room.players.size()], "GameServer")
 	_send_room_state(room)
 
 
@@ -254,7 +254,7 @@ func on_leave_room(peer_id: int) -> void:
 	var room := p.room
 	if (room.state == Room.State.COUNTDOWN or room.state == Room.State.RACING) and room.race != null:
 		# Abandonar en plena carrera = desconexión voluntaria (los demás siguen).
-		room.race.player_left(p.slot, "abandonó")
+		room.race.player_left(p.slot, "left")
 	_leave_room(p, "left")
 
 
@@ -277,7 +277,7 @@ func _dispose_room(room: Room) -> void:
 		p.ready = false
 	room.players.clear()
 	rooms.remove(room)
-	Log.info("Sala %s cerrada" % room.code, "GameServer")
+	Log.info("Room %s closed" % room.code, "GameServer")
 
 
 func on_set_vehicle(peer_id: int, vehicle_id: String) -> void:
@@ -384,7 +384,7 @@ func _begin_race(room: Room) -> void:
 		var mine := info.duplicate()
 		mine["your_slot"] = q.slot
 		net.cli_race_prepare.rpc_id(q.peer_id, mine)
-	Log.info("Sala %s: carrera preparada con %d jugadores" % [room.code, entrants.size()], "GameServer")
+	Log.info("Room %s: race ready with %d players" % [room.code, entrants.size()], "GameServer")
 	_send_room_state(room)
 
 
@@ -459,7 +459,7 @@ func _on_race_over(room: Room) -> void:
 	var results := room.race.build_results()
 	for q in room.connected_players():
 		net.cli_results.rpc_id(q.peer_id, results)
-	Log.info("Sala %s: carrera terminada" % room.code, "GameServer")
+	Log.info("Room %s: race finished" % room.code, "GameServer")
 	_send_room_state(room)
 
 

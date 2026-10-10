@@ -54,12 +54,12 @@ func load_game() -> bool:
 			_ensure_defaults()
 			if i > 0:
 				recoveries += 1
-				Log.warn("Perfil recuperado desde %s" % candidates[i], "SaveManager")
+				Log.warn("Profile recovered from %s" % candidates[i], "SaveManager")
 			profile_loaded.emit()
 			return true
 	var existed := FileAccess.file_exists(_path("profile.json"))
 	if existed:
-		Log.error("Todos los archivos de guardado están corruptos; se crea un perfil nuevo", "SaveManager")
+		Log.error("All save files are corrupt; creating a new profile", "SaveManager")
 		DirAccess.rename_absolute(_path("profile.json"), _path("profile.corrupt"))
 	data = PlayerData.new_profile()
 	_ensure_defaults()
@@ -104,13 +104,13 @@ func save_game() -> bool:
 	var tmp := _path("profile.tmp")
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		Log.error("No se pudo escribir %s (error %d)" % [tmp, FileAccess.get_open_error()], "SaveManager")
+		Log.error("Could not write %s (error %d)" % [tmp, FileAccess.get_open_error()], "SaveManager")
 		return false
 	f.store_string(envelope)
 	f.flush()
 	f.close()
 	if _read_verified(tmp) == null:
-		Log.error("El archivo temporal no verifica tras escribirlo; se conserva el guardado anterior", "SaveManager")
+		Log.error("The temporary file does not verify after writing; keeping the previous save", "SaveManager")
 		return false
 	var main := _path("profile.json")
 	var bak := _path("profile.bak")
@@ -120,7 +120,7 @@ func save_game() -> bool:
 		DirAccess.rename_absolute(main, bak)
 	var err := DirAccess.rename_absolute(tmp, main)
 	if err != OK:
-		Log.error("No se pudo promover el guardado (error %d)" % err, "SaveManager")
+		Log.error("Could not promote the save (error %d)" % err, "SaveManager")
 		return false
 	_dirty = false
 	saved.emit()
@@ -139,7 +139,7 @@ func _read_verified(path: String) -> Variant:
 		return null
 	var payload := str(env["payload"])
 	if payload.sha256_text() != str(env["checksum"]):
-		Log.warn("Checksum incorrecto en %s" % path, "SaveManager")
+		Log.warn("Wrong checksum in %s" % path, "SaveManager")
 		return null
 	var d = _parse_json(payload)
 	if d is Dictionary:

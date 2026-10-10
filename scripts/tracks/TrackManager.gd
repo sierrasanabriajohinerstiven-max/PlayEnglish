@@ -71,7 +71,7 @@ func _terrain_for_x(x: float) -> TerrainData:
 			id = z.terrain_id
 	var t: TerrainData = terrains.get(id)
 	if t == null:
-		Log.error("Terreno desconocido '%s' en pista '%s'; se usa el primero disponible" % [id, track.id], "TrackManager")
+		Log.error("Unknown terrain '%s' in track '%s'; using the first available" % [id, track.id], "TrackManager")
 		t = terrains.values()[0] if not terrains.is_empty() else TerrainData.new()
 	return t
 

@@ -24,7 +24,7 @@ func _ready() -> void:
 	UITheme.install()
 	SaveManager.profile_loaded.connect(apply_performance_mode)
 	apply_performance_mode()
-	Log.info("Arranque en %s | mobile=%s | Godot %s" % [OS.get_name(), is_mobile, Engine.get_version_info().string], "GameManager")
+	Log.info("Starting on %s | mobile=%s | Godot %s" % [OS.get_name(), is_mobile, Engine.get_version_info().string], "GameManager")
 
 
 ## "Modo rendimiento": física a 60 Hz en vez de 120 (móviles de gama baja).

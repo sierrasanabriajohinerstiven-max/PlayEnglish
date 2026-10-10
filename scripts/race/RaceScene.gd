@@ -157,7 +157,7 @@ func _on_coin_collected(index: int) -> void:
 func _on_crashed(reason: StringName) -> void:
 	race.register_crash()
 	camera.add_trauma(0.7)
-	Log.info("Caída (%s) en x=%.0f" % [reason, moto.chassis.global_position.x], "RaceScene")
+	Log.info("Crash (%s) at x=%.0f" % [reason, moto.chassis.global_position.x], "RaceScene")
 	var gen := _generation
 	await get_tree().create_timer(CRASH_RESPAWN_DELAY, false).timeout
 	if gen != _generation or moto.state != Motorcycle.State.CRASHED:

@@ -16,10 +16,10 @@ func _ready() -> void:
 	var vehicle := GameData.vehicle(request.vehicle_id)
 	var track_def := GameData.track(request.track_id)
 	if vehicle == null or track_def == null:
-		Log.error("Carrera cancelada: faltan datos (moto=%s pista=%s)" % [request.vehicle_id, request.track_id], "OfflineRace")
+		Log.error("Race cancelled: missing data (bike=%s track=%s)" % [request.vehicle_id, request.track_id], "OfflineRace")
 		return
 	var stats := ProgressionManager.build_stats(SaveManager.data, vehicle)
-	build_race_world(vehicle, track_def, stats, "TUTORIAL" if _is_tutorial() else ("ENTRENAMIENTO" if _is_training() else "CARRERA"))
+	build_race_world(vehicle, track_def, stats, "TUTORIAL" if _is_tutorial() else ("TRAINING" if _is_training() else "RACE"))
 	english = EnglishRace.new()
 	english.name = "English"
 	add_child(english)
@@ -78,7 +78,7 @@ func _on_race_started() -> void:
 
 
 func _on_race_finished(result: RaceResult) -> void:
-	Log.info("Meta: %s | caídas %d | monedas %d" % [RaceResult.format_time(result.time), result.crashes, result.coins_collected], "OfflineRace")
+	Log.info("Finish: %s | crashes %d | coins %d" % [RaceResult.format_time(result.time), result.crashes, result.coins_collected], "OfflineRace")
 	moto.set_drive_enabled(false)
 	moto.intent.clear()
 	result.players = 1

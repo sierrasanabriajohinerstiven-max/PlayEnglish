@@ -58,4 +58,4 @@ static func _ensure_open() -> void:
 	if _file != null:
 		_file.seek_end()
 	else:
-		push_warning("Log: no se pudo abrir %s (error %d)" % [LOG_FILE, FileAccess.get_open_error()])
+		push_warning("Log: could not open %s (error %d)" % [LOG_FILE, FileAccess.get_open_error()])

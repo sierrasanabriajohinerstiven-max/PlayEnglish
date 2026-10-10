@@ -146,7 +146,7 @@ func _save_shot() -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	var err := img.save_png(_shot_path)
-	Log.info("Captura %s -> error %d" % [_shot_path, err], "DevCommands")
+	Log.info("Capture %s -> error %d" % [_shot_path, err], "DevCommands")
 	_shot_saved = true
 
 
@@ -177,7 +177,7 @@ func _online_bot(delta: float) -> void:
 			Customization.set_choice(p, StringName(vid), look[0], look[1])
 			p.player_name = name_
 			var err := NetworkManager.connect_to_server("127.0.0.1", NetProtocol.DEFAULT_PORT, name_, "dev-" + name_)
-			print("BOT %s conectando (%d)" % [name_, err])
+			print("BOT %s connecting (%d)" % [name_, err])
 			_bot_step = 1
 		1:
 			if not NetworkManager.is_welcomed:
@@ -195,16 +195,16 @@ func _online_bot(delta: float) -> void:
 				var f := FileAccess.open(_code_file, FileAccess.WRITE)
 				f.store_string(lobby.code())
 				f.close()
-				print("BOT host sala %s" % lobby.code())
+				print("BOT host room %s" % lobby.code())
 				_bot_step = 4
 		3:
 			if lobby.in_room:
 				lobby.set_ready(true)
-				print("BOT invitado listo en %s" % lobby.code())
+				print("BOT guest ready in %s" % lobby.code())
 				_bot_step = 5
 		4:  # anfitrión: espera al invitado listo y arranca
 			if lobby.in_room and lobby.can_start():
-				print("BOT host inicia carrera")
+				print("BOT host starts the race")
 				lobby.start_race()
 				_bot_step = 5
 

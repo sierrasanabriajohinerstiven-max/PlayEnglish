@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func goto_scene(path: String) -> void:
 	if is_changing:
-		Log.warn("goto_scene ignorado, ya hay un cambio en curso: " + path, "SceneManager")
+		Log.warn("goto_scene ignored, a change is already in progress: " + path, "SceneManager")
 		return
 	_change(path)
 
@@ -38,7 +38,7 @@ func reload_current() -> void:
 func _change(path: String) -> void:
 	is_changing = true
 	if not ResourceLoader.exists(path):
-		Log.error("La escena no existe: " + path, "SceneManager")
+		Log.error("The scene does not exist: " + path, "SceneManager")
 		is_changing = false
 		return
 	ResourceLoader.load_threaded_request(path)
@@ -53,14 +53,14 @@ func _change(path: String) -> void:
 			break
 		await get_tree().process_frame
 	if packed == null:
-		Log.error("Fallo al cargar la escena: " + path, "SceneManager")
+		Log.error("Failed to load the scene: " + path, "SceneManager")
 		await _fade_to(0.0)
 		is_changing = false
 		return
 	get_tree().paused = false
 	var err := get_tree().change_scene_to_packed(packed)
 	if err != OK:
-		Log.error("change_scene_to_packed devolvió %d para %s" % [err, path], "SceneManager")
+		Log.error("change_scene_to_packed returned %d for %s" % [err, path], "SceneManager")
 	else:
 		_current_path = path
 	await get_tree().process_frame

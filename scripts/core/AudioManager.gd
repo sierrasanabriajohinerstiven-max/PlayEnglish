@@ -109,7 +109,7 @@ func apply_settings() -> void:
 func set_bus_volume(bus_name: StringName, linear: float) -> void:
 	var idx := AudioServer.get_bus_index(bus_name)
 	if idx == -1:
-		Log.error("Bus de audio inexistente: %s" % bus_name, "AudioManager")
+		Log.error("Audio bus does not exist: %s" % bus_name, "AudioManager")
 		return
 	AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(linear, 0.0, 1.0)))
 	AudioServer.set_bus_mute(idx, linear <= 0.001)
