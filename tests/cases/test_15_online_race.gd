@@ -93,7 +93,7 @@ func _test_clean_race() -> void:
 		if not p.finished or p.time_ms < last_time:
 			ordered = false
 		last_time = p.time_ms
-		check_between(float(p.time_ms) / 1000.0, 50.0, 100.0, "tiempo de %s razonable" % p.name)
+		check_between(float(p.time_ms) / 1000.0, 50.0, 120.0, "tiempo de %s razonable" % p.name)
 		check(p.checkpoints == race.geo.checkpoint_count(), "%s cruzó todos los checkpoints validados" % p.name)
 		check(p.coins > 0 and p.reward.pickups == p.coins * RewardCalculator.COIN_VALUE, "%s: monedas validadas por el servidor (%d)" % [p.name, p.coins])
 		check(p.reward.finish == race.track.reward_coins and p.reward.total > 0, "%s: recompensa calculada por el servidor (+%d)" % [p.name, p.reward.total])

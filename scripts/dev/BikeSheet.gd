@@ -29,8 +29,15 @@ func _draw() -> void:
 		if ids.is_empty() or String(v.id) in ids:
 			list.append(v)
 	var zoom := 1.35 if ids.is_empty() else 3.0
+	var cond := BikeCondition.new()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cond="):
+			var v := a.substr(7).split(",")
+			cond.hit(float(v[0]))
+			cond.dirt = float(v[1])
+			cond.blood = float(v[2])
 	var cell := size.x / list.size()
 	for i in list.size():
 		var v := list[i]
-		BikeArt.draw_static(self, v, Vector2(cell * (i + 0.5), size.y * 0.5), zoom)
+		BikeArt.draw_static(self, v, Vector2(cell * (i + 0.5), size.y * 0.5), zoom, 0.3, true, cond.look())
 		draw_string(UITheme.heading_font(), Vector2(cell * i, size.y * 0.9), v.display_name.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, cell, 30, Color.WHITE)

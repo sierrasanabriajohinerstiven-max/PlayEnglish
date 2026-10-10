@@ -41,6 +41,15 @@ func _ready() -> void:
 	for entry: Array in SLIDERS:
 		box.add_child(_slider_row(entry[0], entry[1]))
 
+	var blood := CheckButton.new()
+	blood.text = "Efectos de sangre en las caídas"
+	blood.add_theme_font_size_override("font_size", 24)
+	blood.button_pressed = bool(SaveManager.data.settings.get("blood", true))
+	blood.toggled.connect(func(on: bool) -> void:
+		SaveManager.data.settings["blood"] = on
+		SaveManager.commit())
+	box.add_child(blood)
+
 	var debug := CheckButton.new()
 	debug.text = "Mostrar panel de depuración (FPS, física)"
 	debug.add_theme_font_size_override("font_size", 24)

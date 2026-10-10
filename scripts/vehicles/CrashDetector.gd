@@ -6,7 +6,7 @@ extends RefCounted
 ##  - &"stuck":   casi parada en una posición irrecuperable.
 
 const RIDER_HIT_TIME := 0.06
-const FLIPPED_TIME := 0.7
+const FLIPPED_TIME := 2.5     ## Red de seguridad: boca abajo y apoyada tanto tiempo (lo normal es que el piloto toque el suelo antes).
 const FLIPPED_COS := -0.25       ## cos(inclinación): por debajo ≈ más de 104° → boca abajo.
 const STUCK_TIME := 2.5
 const STUCK_SPEED := 25.0

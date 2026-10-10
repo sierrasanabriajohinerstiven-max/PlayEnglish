@@ -11,6 +11,8 @@ extends StaticBody2D
 const FILL_DEPTH := 900.0
 const CELL_WIDTH := 400.0
 const LIGHT_DIR := Vector2(0.55, -0.83)   ## Dirección hacia el sol (arriba a la derecha).
+const BLEND_LENGTH := 260.0               ## Tramo (px) donde un terreno se funde con el anterior.
+const FADE_LENGTH := 130.0                ## Las franjas de estratos se desvanecen en este tramo a cada lado del cambio.
 
 static var _grain: NoiseTexture2D = null
 
@@ -35,7 +37,7 @@ static func grain_texture() -> NoiseTexture2D:
 
 
 ## `bottom_y`: base común del relleno para que el degradado no tenga costuras entre trozos.
-func build(points: PackedVector2Array, terrain: TerrainData, with_visual: bool = true, bottom_y: float = INF) -> void:
+func build(points: PackedVector2Array, terrain: TerrainData, with_visual: bool = true, bottom_y: float = INF, blend_from: TerrainData = null, fade_end: bool = false) -> void:
 	set_meta(&"terrain_id", terrain.id)
 	collision_layer = PhysLayers.TERRAIN
 	collision_mask = 0
@@ -55,10 +57,10 @@ func build(points: PackedVector2Array, terrain: TerrainData, with_visual: bool =
 	add_child(cs)
 
 	if with_visual:
-		_build_visual(points, terrain, bottom_y)
+		_build_visual(points, terrain, bottom_y, blend_from, fade_end)
 
 
-func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: float) -> void:
+func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: float, blend_from: TerrainData = null, fade_end: bool = false) -> void:
 	var low := points[0].y
 	for p in points:
 		low = maxf(low, p.y)
@@ -81,6 +83,8 @@ func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: f
 	fill.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	fill.uv = poly   # el UV en píxeles de mundo: el grano se repite cada 256 px
 	add_child(fill)
+	if blend_from != null:
+		_add_blend(points, blend_from, bottom)
 
 	# Sombreado de profundidad (oclusión ambiental): oscuro bajo la superficie, se difumina hacia abajo.
 	var ao_poly := PackedVector2Array(points)
@@ -104,6 +108,8 @@ func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: f
 		strata.default_color.a = 0.75
 		strata.begin_cap_mode = Line2D.LINE_CAP_BOX
 		strata.end_cap_mode = Line2D.LINE_CAP_BOX
+		if blend_from != null or fade_end:
+			strata.gradient = _fade_gradient(points, strata.default_color, blend_from != null, fade_end)
 		add_child(strata)
 
 	# Sombra bajo la costra, costra y brillo superior.
@@ -115,7 +121,7 @@ func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: f
 	var top := Line2D.new()
 	top.points = points
 	top.width = 15.0
-	top.gradient = _lit_gradient(points, terrain.color_top, 0.42, 0.18)
+	top.gradient = _lit_gradient(points, terrain.color_top, 0.42, 0.18, 1.0, blend_from.color_top if blend_from != null else Color(0, 0, 0, 0))
 	top.joint_mode = Line2D.LINE_JOINT_ROUND
 	top.antialiased = true
 	top.z_index = 1
@@ -141,7 +147,55 @@ func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: f
 
 
 ## Degradado a lo largo de la superficie: más claro donde mira al sol, más oscuro donde no.
-func _lit_gradient(points: PackedVector2Array, base: Color, dark: float, light: float, alpha: float = 1.0) -> Gradient:
+## Opacidad 0 en el borde que toca otro terreno y 1 tras FADE_LENGTH px.
+func _fade_gradient(points: PackedVector2Array, color: Color, at_start: bool, at_end: bool) -> Gradient:
+	var span := maxf(points[points.size() - 1].x - points[0].x, 1.0)
+	var f := clampf(FADE_LENGTH / span, 0.02, 0.45)
+	var g := Gradient.new()
+	var solid := Color(color.r, color.g, color.b, color.a)
+	var clear := Color(color.r, color.g, color.b, 0.0)
+	g.offsets = PackedFloat32Array([0.0, f, 1.0 - f, 1.0])
+	g.colors = PackedColorArray([clear if at_start else solid, solid, solid, clear if at_end else solid])
+	return g
+
+
+## Fundido horizontal con el terreno anterior: sin cortes verticales entre zonas.
+func _add_blend(points: PackedVector2Array, prev: TerrainData, bottom: float) -> void:
+	var xs := points[0].x
+	var xe := xs + BLEND_LENGTH
+	var pts := PackedVector2Array()
+	for i in points.size():
+		if points[i].x <= xe:
+			pts.append(points[i])
+		else:
+			var a := points[i - 1]
+			var b := points[i]
+			pts.append(a.lerp(b, (xe - a.x) / maxf(b.x - a.x, 0.001)))
+			break
+	if pts.size() < 2:
+		return
+	var top_col := prev.color_fill.lightened(0.10)
+	var deep_col := prev.color_fill.darkened(0.55)
+	var poly := PackedVector2Array(pts)
+	var cols := PackedColorArray()
+	for p in pts:
+		var t := smoothstep(0.0, 1.0, (p.x - xs) / BLEND_LENGTH)
+		cols.append(Color(top_col.r, top_col.g, top_col.b, 1.0 - t))
+	var last_x := pts[pts.size() - 1].x
+	poly.append(Vector2(last_x, bottom))
+	poly.append(Vector2(xs, bottom))
+	cols.append(Color(deep_col.r, deep_col.g, deep_col.b, 1.0 - smoothstep(0.0, 1.0, (last_x - xs) / BLEND_LENGTH)))
+	cols.append(Color(deep_col.r, deep_col.g, deep_col.b, 1.0))
+	var blend := Polygon2D.new()
+	blend.polygon = poly
+	blend.vertex_colors = cols
+	blend.texture = grain_texture()
+	blend.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	blend.uv = poly
+	add_child(blend)
+
+
+func _lit_gradient(points: PackedVector2Array, base: Color, dark: float, light: float, alpha: float = 1.0, blend_color: Color = Color(0, 0, 0, 0)) -> Gradient:
 	var g := Gradient.new()
 	var offsets := PackedFloat32Array()
 	var colors := PackedColorArray()
@@ -153,6 +207,9 @@ func _lit_gradient(points: PackedVector2Array, base: Color, dark: float, light: 
 		var normal := Vector2(d.y, -d.x).normalized()
 		var f := clampf(0.5 + 0.5 * normal.dot(LIGHT_DIR), 0.0, 1.0)
 		var c := base.darkened(dark * (1.0 - f)).lightened(light * f)
+		if blend_color.a > 0.0:   # el borde izquierdo conserva el color del terreno anterior
+			var bt := 1.0 - smoothstep(0.0, 1.0, (points[i].x - points[0].x) / BLEND_LENGTH)
+			c = c.lerp(blend_color.darkened(dark * (1.0 - f)).lightened(light * f), bt)
 		c.a = alpha
 		offsets.append(float(i) / float(maxi(n - 1, 1)))
 		colors.append(c)
@@ -180,6 +237,10 @@ func _offset_points(points: PackedVector2Array, dy: float) -> PackedVector2Array
 ## Detalles del suelo, generados de forma determinista a partir de la posición.
 class Decor extends Node2D:
 	var _ops: Array[Dictionary] = []
+
+	## Agrupa colores parecidos para reutilizar las mismas texturas.
+	static func _quantize(c: Color) -> Color:
+		return Color(snappedf(c.r, 0.1), snappedf(c.g, 0.1), snappedf(c.b, 0.1))
 
 	static func _h(x: float, salt: float) -> float:
 		return fposmod(sin(x * 12.9898 + salt * 78.233) * 43758.5453, 1.0)
@@ -226,19 +287,23 @@ class Decor extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		# Solo líneas y rectángulos: Godot los agrupa en muy pocas llamadas de dibujo.
+		# Líneas y texturas: Godot las agrupa en pocas llamadas de dibujo.
 		for op in _ops:
 			var p: Vector2 = op.p
 			var s: float = op.s
 			var c: Color = op.c
 			match op.k:
 				"clod":
-					draw_line(p - Vector2(s, 0.0), p + Vector2(s, 0.0), c, s * 0.9)
+					# Terrón blando y redondeado (sin aristas).
+					var sz := s * 2.4
+					draw_texture_rect(FXTextures.clod(int(p.x) % 4, _quantize(c)), Rect2(p.x - sz * 0.5, p.y - sz * 0.45, sz, sz * 0.8), false)
 				"pebble":
-					draw_line(p - Vector2(s * 0.6, 0.0), p + Vector2(s * 0.6, 0.0), c.lightened(0.1), s * 1.4)
+					var sz := s * 2.3
+					draw_texture_rect(FXTextures.rock(int(p.x) % 6, _quantize(c.lightened(0.1))), Rect2(p.x - sz * 0.5, p.y - sz * 0.6, sz, sz * 0.78), false)
 				"stone":
-					draw_line(p - Vector2(s, 0.0), p + Vector2(s, 0.0), c, s * 1.1)
-					draw_line(p + Vector2(-s * 0.8, -s * 0.5), p + Vector2(s * 0.5, -s * 0.5), c.lightened(0.3), 2.0)
+					# Roca redondeada con sombreado: asoma del suelo, algo hundida.
+					var sz := s * 3.0
+					draw_texture_rect(FXTextures.rock(int(p.x) % 6, _quantize(c)), Rect2(p.x - sz * 0.5, p.y - sz * 0.72, sz, sz * 0.78), false)
 				"tuft":
 					for k in 3:
 						var dx := (k - 1) * s * 0.25

@@ -6,7 +6,7 @@ extends Node2D
 ## las reglas (OfflineRace: el cliente; OnlineRace: el servidor).
 
 const MAIN_MENU := "res://scenes/main/MainMenu.tscn"
-const CRASH_RESPAWN_DELAY := 1.3
+const CRASH_RESPAWN_DELAY := 2.4   ## Tiempo para ver la caída del piloto antes de reaparecer.
 
 var vehicle_data: VehicleData
 var track_data: TrackData
@@ -106,7 +106,13 @@ func build_race_world(p_vehicle: VehicleData, p_track: TrackData, stats: Vehicle
 	vaudio.setup(moto)
 	race.countdown_tick.connect(func(v: int) -> void: AudioManager.play_sfx(&"go" if v == 0 else &"beep"))
 	race.checkpoint_passed.connect(func(_i: int, _t: float) -> void: AudioManager.play_sfx(&"checkpoint"))
-	race.race_finished.connect(func(_r: RaceResult) -> void: AudioManager.play_sfx(&"win"))
+	race.race_started.connect(func() -> void:
+		moto.repair()
+		fx.clear_stains())
+	race.race_finished.connect(func(_r: RaceResult) -> void:
+		AudioManager.play_sfx(&"win")
+		camera.freeze_view()
+		moto.coast_to_stop())
 	AudioManager.play_music()
 
 

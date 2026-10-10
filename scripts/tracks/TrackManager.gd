@@ -104,13 +104,22 @@ func _build_chunks() -> void:
 			last_x = x
 	cuts.append(points.size() - 1)
 
+	var prev_terrain: TerrainData = null
+	var chunk_terrains: Array[TerrainData] = []
+	for c in range(cuts.size() - 1):
+		var s0 := points[cuts[c]].x
+		var s1 := points[cuts[c + 1]].x
+		chunk_terrains.append(_terrain_for_x((s0 + s1) * 0.5))
 	for c in range(cuts.size() - 1):
 		var slice := points.slice(cuts[c], cuts[c + 1] + 1)
 		var mid_x := (slice[0].x + slice[slice.size() - 1].x) * 0.5
 		var chunk := TerrainChunk.new()
 		chunk.name = "Chunk%02d" % c
 		add_child(chunk)
-		chunk.build(slice, _terrain_for_x(mid_x), with_visual, _fill_bottom)
+		var terrain_here := chunk_terrains[c]
+		var next_differs := c + 1 < chunk_terrains.size() and chunk_terrains[c + 1].id != terrain_here.id
+		chunk.build(slice, terrain_here, with_visual, _fill_bottom, prev_terrain if (prev_terrain != null and prev_terrain.id != terrain_here.id) else null, next_differs)
+		prev_terrain = terrain_here
 
 
 func _build_walls() -> void:

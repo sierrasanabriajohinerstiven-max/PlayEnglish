@@ -18,7 +18,7 @@ const SNAPSHOT_HZ := 20              ## Difusión de estados servidor → client
 const MAX_STATE_PACKET := 96         ## Bytes máximos de un reporte de estado.
 const PREPARE_LEAD_MS := 5500        ## Margen entre "carrera lista" y el pistoletazo (incluye la cuenta atrás).
 const COUNTDOWN_MS := 3000
-const FINISH_GRACE_S := 30.0         ## Tiempo que tienen los demás para terminar tras el primero.
+const FINISH_GRACE_S := 45.0         ## Tiempo que tienen los demás para terminar tras el primero.
 const STALL_TIMEOUT_S := 15.0        ## Sin reportes durante la carrera → abandono.
 const RECONNECT_WINDOW_S := 60.0     ## Reservado: ventana de reconexión (arquitectura preparada).
 

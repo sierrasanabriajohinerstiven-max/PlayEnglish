@@ -10,9 +10,14 @@ var ground_query: Callable = Callable()
 var _lean_smooth: float = 0.0
 ## Aspecto personalizado (solo la moto del jugador local); si es null se usa moto.data.
 var look: VehicleData = null
+## false cuando el piloto se ha bajado (lo dibuja el ragdoll).
+var rider_visible: bool = true
 
 ## Estado de los dos últimos pasos de física: se dibuja entre ambos (interpolación) para que la
 ## moto avance con suavidad aunque los fotogramas no coincidan con los 120 pasos por segundo.
+var _tint_src: VehicleData = null     ## Aspecto sobre el que se calculó el teñido.
+var _tint_level: float = -1.0
+var _tinted: VehicleData = null
 var _prev: Dictionary = {}
 var _cur: Dictionary = {}
 static var interpolate: bool = true
@@ -68,8 +73,35 @@ func _draw() -> void:
 		front = (_prev.front as Vector2).lerp(_cur.front, f)
 		rear_rot = lerp_angle(_prev.rear_rot, _cur.rear_rot, f)
 		front_rot = lerp_angle(_prev.front_rot, _cur.front_rot, f)
-	BikeArt.draw(self, look if look != null else moto.data, xf, rear, rear_rot, front, front_rot,
-		moto.stats.wheel_radius, _lean_smooth, _ground().x, _ground().y, _crouch())
+	BikeArt.draw(self, _dirty_look(), xf, rear, rear_rot, front, front_rot,
+		moto.stats.wheel_radius, _lean_smooth, _ground().x, _ground().y, _crouch(), rider_visible, moto.condition.look())
+
+
+## Aspecto con los colores de la pintura mezclados con barro según la suciedad (la moto "se ensucia"
+## de verdad, no solo lleva manchas encima). Se recalcula solo cuando cambia el nivel.
+func _dirty_look() -> VehicleData:
+	var base: VehicleData = look if look != null else moto.data
+	var dirt := moto.condition.dirt
+	if dirt < 0.04:
+		return base
+	var level := snappedf(dirt, 0.05)
+	if _tinted == null or level != _tint_level or base != _tint_src:
+		_tint_src = base
+		_tint_level = level
+		_tinted = base.duplicate() as VehicleData
+		var mud := Color(0.34, 0.22, 0.12)
+		_tinted.color_primary = base.color_primary.lerp(mud, 0.55 * level)
+		_tinted.color_secondary = base.color_secondary.lerp(mud, 0.35 * level)
+		_tinted.color_rider = base.color_rider.lerp(mud, 0.4 * level)
+	return _tinted
+
+
+func lean_value() -> float:
+	return _lean_smooth
+
+
+func crouch_value() -> float:
+	return _crouch()
 
 
 ## 0..1: cuánto se agacha el piloto según la compresión media de la suspensión.

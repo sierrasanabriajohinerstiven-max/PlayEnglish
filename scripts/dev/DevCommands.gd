@@ -32,6 +32,7 @@ var _stats_accum: float = 0.0
 # Cliente online automático (solo desarrollo, para probar con dos instancias reales).
 var _online: String = ""
 var _jitter: bool = false
+var _crash_at: float = -1.0
 var _jit_hist: Array[float] = []
 var _jit_acc: Array[float] = []
 var _jit_next: float = 4.0
@@ -45,6 +46,8 @@ func _ready() -> void:
 	_args = OS.get_cmdline_user_args()
 	_autodrive = _args.has("--autodrive")
 	_stats = _args.has("--stats")
+	if _args.has("--near-finish") or _args.has("--online=host") or _args.has("--online=join"):
+		SaveManager.save_dir = "user://dev_save"   # las pruebas de desarrollo no tocan el perfil real
 	_jitter = _args.has("--jitter")
 	if _args.has("--no-interp"):
 		MotorcycleVisual.interpolate = false
@@ -57,6 +60,8 @@ func _ready() -> void:
 			_shot_at = float(a.substr(10))
 		elif a.begins_with("--quit-at="):
 			_quit_at = float(a.substr(10))
+		elif a.begins_with("--crash-at="):
+			_crash_at = float(a.substr(11))
 		elif a.begins_with("--online="):
 			_online = a.substr(9)
 		elif a.begins_with("--code-file="):
@@ -76,6 +81,9 @@ func _process(delta: float) -> void:
 		_online_bot(delta)
 	if _jitter:
 		_measure_jitter()
+	if _crash_at > 0.0 and _t >= _crash_at and get_tree().current_scene != null and get_tree().current_scene.get("moto") != null:
+		_crash_at = -1.0
+		get_tree().current_scene.moto._crash(&"rider")  # solo desarrollo: provoca una caída
 	var scene := get_tree().current_scene
 	if scene != _last_scene and scene != null:
 		_last_scene = scene
@@ -107,9 +115,20 @@ func _on_scene(scene: Node) -> void:
 						for c in scene.get_children():
 							if c is Backdrop:
 								c.visible = false
+	for a in _args:
+		if a.begins_with("--cond=") and scene.get("moto") != null:   # solo desarrollo: estado inicial de la moto
+			var v := a.substr(7).split(",")
+			scene.moto.condition.hit(float(v[0]))
+			scene.moto.condition.dirt = float(v[1]) if v.size() > 1 else 0.0
+			scene.moto.condition.blood = float(v[2]) if v.size() > 2 else 0.0
 	if _args.has("--skip-countdown") and scene.get("skip_countdown") != null:
 		scene.skip_countdown = true
 		scene.restart()
+	for a in _args:
+		if a.begins_with("--at-x=") and scene.get("track") != null and scene.get("moto") != null:   # solo desarrollo
+			scene.moto.teleport(scene.track.ground_transform_at(float(a.substr(7)), scene.moto.ride_height()))
+			scene.moto.set_drive_enabled(true)
+			_autodrive = true
 	if _args.has("--near-finish") and scene.get("race") != null:
 		# Solo desarrollo: salta al final de la pista para ver pantalla de meta/resultados.
 		scene.race.last_checkpoint = scene.race.checkpoint_total - 1
