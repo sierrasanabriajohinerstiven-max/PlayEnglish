@@ -77,6 +77,8 @@ func show_result(result: RaceResult, breakdown: Dictionary, standings: Array, tr
 		["Bonificación de tiempo", breakdown.get("time_bonus", 0)],
 		["Puesto", breakdown.get("position_bonus", 0)],
 		["Monedas recogidas", breakdown.get("pickups", 0)],
+		["Palabra", breakdown.get("word", 0)],
+		["Piruetas", breakdown.get("tricks", 0)],
 	]
 	for l: Array in lines:
 		if int(l[1]) > 0:
