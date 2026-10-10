@@ -146,7 +146,7 @@ static func _upgrade(id: StringName, name: String, desc: String, order: int, cos
 
 
 static func tracks() -> Array[TrackData]:
-	return [valle_rojo()]
+	return [valle_rojo(), practica()]
 
 
 ## Pista 1. Calienta con colinas, sigue con saltos, barro, roca, arena y un salto final.
@@ -249,6 +249,50 @@ static func valle_rojo() -> TrackData:
 	while cx < t.finish_x() - 1200.0:
 		groups.append(cx)
 		cx += 1800.0
+	t.coin_groups = groups
+	return t
+
+
+## Pista corta para aprender: acelerar, frenar, saltos para piruetas y letras.
+static func practica() -> TrackData:
+	var t := TrackData.new()
+	t.id = &"practica"
+	t.display_name = "Práctica"
+	t.description = "Pista corta para aprender los controles, las piruetas y las letras."
+	t.difficulty = 1
+	t.unlock_cost = 0
+	t.unlocked_by_default = true
+	t.reward_coins = 0
+	t.par_time = 75.0
+	t.start_length = 500.0
+	t.end_length = 1500.0
+	t.checkpoint_spacing = 5000.0
+
+	var b := TrackBuilder.new(t.start_length)
+	var K := TrackSegment.Kind
+	b.zone(&"dirt")
+	b.add(K.FLAT, 1000.0)
+	b.add(K.SLOPE, 800.0, 120.0)
+	b.add(K.SLOPE, 800.0, -120.0)
+	b.add(K.FLAT, 600.0)
+	b.add(K.RAMP, 450.0, 130.0)
+	b.add(K.DROP, 700.0, -230.0)
+	b.add(K.FLAT, 700.0)
+	b.add(K.RAMP, 450.0, 130.0)
+	b.add(K.DROP, 700.0, -230.0)
+	b.add(K.FLAT, 600.0)
+	b.add(K.ROLLERS, 1000.0, 12.0, 4)
+	b.add(K.RAMP, 450.0, 130.0)
+	b.add(K.DROP, 700.0, -230.0)
+	b.add(K.FLAT, 900.0)
+
+	t.segments = b.segments
+	t.zones = b.zones
+	var groups := PackedFloat32Array()
+	var cx := 1100.0
+	while cx < t.finish_x() - 800.0:
+		groups.append(cx)
+		cx += 520.0
 	t.coin_groups = groups
 	return t
 
