@@ -10,7 +10,6 @@ var _preview: GarageStage
 var _vehicle_label: Label
 var _track_label: Label
 var _record_label: Label
-var _bars: StatBars
 
 
 func _ready() -> void:
@@ -28,13 +27,8 @@ func _ready() -> void:
 	left.add_child(_vehicle_label)
 	_preview = GarageStage.new()
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_preview.custom_minimum_size = Vector2(0, 250)
+	_preview.custom_minimum_size = Vector2(0, 360)
 	left.add_child(_preview)
-	var stats_panel := UITheme.panel(UITheme.PANEL)
-	left.add_child(stats_panel)
-	_bars = StatBars.new()
-	_bars.gap = 2
-	stats_panel.add_child(_bars)
 
 	var right := VBoxContainer.new()
 	right.custom_minimum_size = Vector2(470, 0)
@@ -66,7 +60,6 @@ func refresh() -> void:
 		return
 	_preview.show_vehicle(Customization.apply(p, v), false)
 	_vehicle_label.text = v.display_name.to_upper()
-	_bars.set_ratings(ProgressionManager.build_stats(p, v).ratings(), VehicleStats.from_data(v).ratings())
 	_track_label.text = t.display_name
 	var rec: Dictionary = p.records.get(String(t.id), {})
 	_record_label.text = "No record yet" if rec.is_empty() else "Your record: %s (%s)" % [
