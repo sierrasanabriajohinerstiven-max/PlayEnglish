@@ -5,6 +5,7 @@ extends MenuScreen
 var _viewed: StringName = &""
 var _list: VBoxContainer
 var _preview: TrackPreview
+var _card: TextureRect
 var _name_label: Label
 var _desc_label: Label
 var _info_label: Label
@@ -34,6 +35,12 @@ func _ready() -> void:
 	_preview = TrackPreview.new()
 	_preview.custom_minimum_size = Vector2(0, 190)
 	right.add_child(_preview)
+	_card = TextureRect.new()
+	_card.custom_minimum_size = Vector2(0, 190)
+	_card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_card.visible = false
+	right.add_child(_card)
 	_name_label = UITheme.title("", 46, UITheme.TEXT)
 	right.add_child(_name_label)
 	_desc_label = UITheme.label("", 22, UITheme.TEXT_DIM)
@@ -68,8 +75,8 @@ func refresh() -> void:
 			"%d COINS" % t.unlock_cost if state == ProgressionManager.TrackState.BUYABLE else "LOCKED"))
 		var b := UITheme.button("%s\n%s" % [t.display_name, status], func() -> void:
 			_viewed = t.id
-			refresh(), t.id == _viewed, 26)
-		b.custom_minimum_size.y = 92
+			refresh(), t.id == _viewed, 22)
+		b.custom_minimum_size.y = 72
 		_list.add_child(b)
 	_update_detail()
 
@@ -80,11 +87,25 @@ func _update_detail() -> void:
 		return
 	var p := SaveManager.data
 	_preview.set_track(t)
+	var has_card := t.card_image != "" and ResourceLoader.exists(t.card_image)
+	_card.visible = has_card
+	_preview.visible = not has_card
+	if has_card:
+		_card.texture = load(t.card_image)
 	_name_label.text = t.display_name
-	_desc_label.text = t.description
+	var hazards: Array[String] = []
+	if t.wind != 0.0:
+		hazards.append("HEADWIND")
+	if t.fuel_drain > 0.0:
+		hazards.append("FUEL RUNS OUT")
+	if t.gravity_scale < 0.95:
+		hazards.append("LOW GRAVITY")
+	_desc_label.text = t.description + ("\nHAZARDS: " + ", ".join(hazards) if not hazards.is_empty() else "")
 	var rec: Dictionary = p.records.get(String(t.id), {})
 	var rec_text := "No record" if rec.is_empty() else "Best " + RaceResult.format_time(float(rec["time"]))
 	_info_label.text = "DIFFICULTY %s   ·   REWARD %d   ·   %s" % [_stars(t.difficulty), t.reward_coins, rec_text.to_upper()]
+	if t.required_cc > 0:
+		_info_label.text += "   |   NEEDS %d CC" % t.required_cc
 	var state := ProgressionManager.track_state(p, t)
 	match state:
 		ProgressionManager.TrackState.UNLOCKED:

@@ -36,6 +36,7 @@ func run() -> void:
 
 	# Comprar desde la pantalla de motos refleja el cambio y se persiste.
 	p.coins = 5000
+	p.stats["podiums"] = 99
 	p.unlocked_vehicles = ["rookie"]
 	var vs: VehicleScreen = menu._screens[&"vehicles"]
 	menu._show(&"vehicles")

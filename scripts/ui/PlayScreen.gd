@@ -44,10 +44,21 @@ func _ready() -> void:
 	_record_label = UITheme.label("", 22, UITheme.TEXT_DIM)
 	tc.add_child(_record_label)
 	right.add_child(UITheme.spacer(8))
-	right.add_child(UITheme.button("GO!", func() -> void: start_requested.emit(&"race"), true, 48))
+	right.add_child(UITheme.button("GO!", _on_go, true, 48))
 	right.add_child(UITheme.button("PRACTICE", func() -> void: start_requested.emit(&"training"), false, 28))
 	right.add_child(UITheme.button("BIKES", func() -> void: change_vehicle_requested.emit(), false, 28))
 	right.add_child(UITheme.button("TRACKS", func() -> void: change_track_requested.emit(), false, 28))
+
+
+func _on_go() -> void:
+	var p := SaveManager.data
+	var v := GameData.vehicle(StringName(p.selected_vehicle))
+	var t := GameData.track(StringName(p.selected_track))
+	var res := ProgressionManager.can_race(p, t, v)
+	if not res.ok:
+		toast(res.error, UITheme.BAD)
+		return
+	start_requested.emit(&"race")
 
 
 func refresh() -> void:

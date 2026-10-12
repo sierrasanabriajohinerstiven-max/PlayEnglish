@@ -215,12 +215,13 @@ Solo cambia tu aspecto; no afecta a la física." % [Customization.PAINTS[ch.pain
 		max_lvl += u.max_level
 		lvl += int(levels.get(String(u.id), 0))
 	_level_label.text = "LEVEL %d / %d" % [lvl, max_lvl] if owned else "LOCKED"
-	_tag_label.text = "IN USE" if selected else ("IN YOUR GARAGE" if owned else "PRICE  %d COINS" % v.price)
+	var podiums := int(p.stats.get("podiums", 0))
+	_tag_label.text = "IN USE" if selected else ("IN YOUR GARAGE" if owned else "%d CC  ·  %d COINS  ·  PODIUMS %d/%d" % [v.displacement_cc, v.price, podiums, v.podiums_needed])
 
 	_upgrade_btn.disabled = not owned
 	if not owned:
-		_action.text = "BUY  %d" % v.price
-		_action.disabled = p.coins < v.price
+		_action.text = "BUY  %d" % v.price if podiums >= v.podiums_needed else "NEED %d PODIUMS" % v.podiums_needed
+		_action.disabled = p.coins < v.price or podiums < v.podiums_needed
 	elif selected:
 		_action.text = "SELECTED"
 		_action.disabled = true

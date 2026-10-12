@@ -16,7 +16,7 @@ var unlocked_tracks: Array[String] = []
 var selected_track: String = "valle_rojo"
 ## { track_id: { "time": float, "vehicle": String, "date": String } }
 var records: Dictionary = {}
-var stats: Dictionary = {"races": 0, "finished": 0, "crashes": 0, "coins_earned": 0, "wins": 0}
+var stats: Dictionary = {"races": 0, "finished": 0, "crashes": 0, "coins_earned": 0, "wins": 0, "podiums": 0}
 var settings: Dictionary = default_settings()
 ## { vehicle_id: { "paint": int, "suit": int } } índices de Customization.
 var customization: Dictionary = {}

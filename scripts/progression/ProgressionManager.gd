@@ -26,10 +26,30 @@ static func owns_vehicle(p: PlayerData, id: StringName) -> bool:
 static func buy_vehicle(p: PlayerData, v: VehicleData) -> Dictionary:
 	if owns_vehicle(p, v.id):
 		return _fail("You already own this bike")
+	if v.requires_vehicle != &"" and not owns_vehicle(p, v.requires_vehicle):
+		return _fail("Buy %s first" % GameData.vehicle(v.requires_vehicle).display_name)
+	if int(p.stats.get("podiums", 0)) < v.podiums_needed:
+		return _fail("You need more podiums (%d/%d)" % [int(p.stats.get("podiums", 0)), v.podiums_needed])
 	if p.coins < v.price:
 		return _fail("Not enough coins (%d/%d)" % [p.coins, v.price])
 	p.coins -= v.price
 	p.unlocked_vehicles.append(String(v.id))
+	return _ok()
+
+
+## Cilindrada real de una moto: la base más un 1.2 % por cada nivel de mejora comprado.
+static func effective_cc(p: PlayerData, v: VehicleData) -> int:
+	var levels := 0
+	for lvl in upgrade_levels(p, v.id).values():
+		levels += int(lvl)
+	return int(round(float(v.displacement_cc) * (1.0 + 0.012 * float(levels))))
+
+
+## Una pista exige una cilindrada: hay que mejorar la moto o comprar una más grande.
+static func can_race(p: PlayerData, t: TrackData, v: VehicleData) -> Dictionary:
+	var cc := effective_cc(p, v)
+	if cc < t.required_cc:
+		return _fail("%s needs %d cc and your %s has %d. Upgrade it or buy a bigger bike." % [t.display_name, t.required_cc, v.display_name, cc])
 	return _ok()
 
 
@@ -116,6 +136,8 @@ static func apply_online_result(p: PlayerData, entry: Dictionary, player_count: 
 		p.stats["finished"] = int(p.stats["finished"]) + 1
 		if player_count > 1 and int(entry.get("position", 0)) == 1:
 			p.stats["wins"] = int(p.stats["wins"]) + 1
+		if player_count > 1 and int(entry.get("position", 0)) <= 3:
+			p.stats["podiums"] = int(p.stats.get("podiums", 0)) + 1
 	return total
 
 
@@ -133,6 +155,8 @@ static func apply_race_result(p: PlayerData, track: TrackData, result: RaceResul
 		p.stats["finished"] = int(p.stats["finished"]) + 1
 		if result.players > 1 and result.position == 1:
 			p.stats["wins"] = int(p.stats["wins"]) + 1
+		if result.players > 1 and result.position <= 3 and not training:
+			p.stats["podiums"] = int(p.stats.get("podiums", 0)) + 1
 	var key := String(track.id)
 	var old: Dictionary = p.records.get(key, {})
 	result.previous_record = float(old.get("time", 0.0))
