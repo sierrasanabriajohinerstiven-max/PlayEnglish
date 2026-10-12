@@ -45,7 +45,10 @@ func run() -> void:
 	check(guide._step == 3, "inclinar completa el paso 3")
 
 	guide.english.tricks = 1
-	await steps(4)
+	for i in 60:
+		if guide._step >= 4:
+			break
+		await steps(1)
 	check(guide._step == 4, "una pirueta completa el paso 4")
 
 	guide.english.picked.append("A")

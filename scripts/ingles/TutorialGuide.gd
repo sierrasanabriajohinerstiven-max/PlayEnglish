@@ -5,16 +5,16 @@ extends CanvasLayer
 signal finished
 
 const STEPS := [
-	{"id": "gas", "text": "Press and hold the GAS key. Your bike goes faster!", "need": 1.5,
+	{"id": "gas", "text": "Hold GAS to go.", "need": 1.5,
 		"keys": [["W", InputConfig.ACCELERATE], ["↑", InputConfig.ACCELERATE]], "touch": "Touch: GAS button"},
-	{"id": "brake", "text": "Now press the BRAKE key. Your bike slows down.", "need": 0.6,
+	{"id": "brake", "text": "Good! Now press BRAKE.", "need": 0.6,
 		"keys": [["S", InputConfig.BRAKE], ["↓", InputConfig.BRAKE]], "touch": "Touch: BRAKE button"},
-	{"id": "lean", "text": "Press A to lean back and D to lean forward.", "need": 0.8,
+	{"id": "lean", "text": "Lean back and forward to balance.", "need": 0.8,
 		"keys": [["A", InputConfig.LEAN_BACK], ["D", InputConfig.LEAN_FORWARD]], "touch": "Touch: LEAN buttons"},
-	{"id": "trick", "text": "Jump from a ramp. Lean in the air to do a FULL FLIP, then land well!", "need": 0.0,
+	{"id": "trick", "text": "Jump a ramp and flip in the air.", "need": 0.0,
 		"keys": [["A", InputConfig.LEAN_BACK], ["D", InputConfig.LEAN_FORWARD]], "touch": "Touch: LEAN buttons"},
-	{"id": "letter", "text": "Pick up a LETTER. Letters make the secret word.", "need": 0.0, "keys": [], "touch": ""},
-	{"id": "finish", "text": "Go to the FINISH. Then put the letters in order.", "need": 0.0, "keys": [], "touch": ""},
+	{"id": "letter", "text": "Grab the LETTERS on the peaks. Miss one and you lose!", "need": 0.0, "keys": [], "touch": ""},
+	{"id": "finish", "text": "Reach the FINISH, then order the word.", "need": 0.0, "keys": [], "touch": ""},
 ]
 
 var scene: RaceScene
