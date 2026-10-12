@@ -12,3 +12,8 @@ android/build/
 data_*/
 # Herramientas locales
 tools/godot/
+
+# Capturas y pruebas locales
+docs/_*
+docs/_v/
+assets/prueba_arte/
