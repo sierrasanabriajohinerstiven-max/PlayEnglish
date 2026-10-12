@@ -26,6 +26,11 @@ func _ready() -> void:
 		var req := RaceRequest.new()
 		req.vehicle_id = StringName(SaveManager.data.selected_vehicle)
 		req.track_id = StringName(SaveManager.data.selected_track)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--track="):
+				req.track_id = StringName(a.substr(8))
+			if a.begins_with("--bike="):
+				req.vehicle_id = StringName(a.substr(7))
 		GameManager.start_offline_race(req)
 	else:
 		SceneManager.goto_scene("res://scenes/main/MainMenu.tscn")

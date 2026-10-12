@@ -18,6 +18,7 @@ var _streams: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next: int = 0
 var _ui_player: AudioStreamPlayer
+const MUSIC_ENABLED := false   ## La música sintética no gustó: apagada hasta tener pistas reales.
 var _music_player: AudioStreamPlayer
 var _music_wanted: bool = false
 
@@ -42,7 +43,8 @@ func _ready() -> void:
 	_music_player = _make_player(&"Music")
 	_music_player.volume_db = -9.0
 	# La pista musical es larga de sintetizar: se genera en un hilo y entra cuando está lista.
-	WorkerThreadPool.add_task(_generate_music)
+	if MUSIC_ENABLED:
+		WorkerThreadPool.add_task(_generate_music)
 
 
 func _generate_music() -> void:

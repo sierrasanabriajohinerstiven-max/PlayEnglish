@@ -72,7 +72,7 @@ func _draw_bg() -> void:
 	if _bg_track != null:
 		Backdrop.paint(_bg, sz, Vector2(_bg_time * 120.0, 0.0), _bg_track, false)
 	# Velo oscuro azulado + líneas de velocidad + viñeta: ambiente "videojuego moderno".
-	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.03, 0.04, 0.62))
+	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.03, 0.04, 0.34))
 	for i in 14:
 		var ph := fmod(_bg_time * (0.25 + (i % 5) * 0.08) + i * 0.173, 1.0)
 		var y := sz.y * (0.1 + 0.8 * fmod(i * 0.381, 1.0))
