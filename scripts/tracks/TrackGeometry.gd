@@ -13,6 +13,7 @@ var points: PackedVector2Array = PackedVector2Array()
 var checkpoint_xs: PackedFloat32Array = PackedFloat32Array()
 var finish_x: float = 0.0
 var coins: PackedVector2Array = PackedVector2Array()
+var nitros: PackedVector2Array = PackedVector2Array()
 ## Charcos: { x0, x1, y } (y = nivel de la superficie del agua).
 var pools: Array[Dictionary] = []
 
@@ -24,11 +25,28 @@ static func build(p_track: TrackData, terrains: Dictionary) -> TrackGeometry:
 	g.finish_x = p_track.finish_x()
 	var x := p_track.start_length + p_track.checkpoint_spacing
 	while x < g.finish_x - p_track.checkpoint_spacing * 0.4:
-		g.checkpoint_xs.append(x)
+		g.checkpoint_xs.append(g._clear_of_chasm(x))
 		x += p_track.checkpoint_spacing
 	g.coins = TrackProfile.coin_positions(p_track, g.points)
+	g.nitros = TrackProfile.nitro_positions(p_track, g.points)
 	g._find_pools()
 	return g
+
+
+## Un checkpoint no puede quedar sobre un cañón ni en su rampa: se pasa antes, con pista para tomar carrerilla.
+func _clear_of_chasm(x: float) -> float:
+	for _i in 4:
+		var sx := track.start_length
+		var moved := false
+		for seg in track.segments:
+			if seg.kind == TrackSegment.Kind.VALLEY and seg.amount >= 500.0 and x > sx - 2600.0 and x < sx + seg.length + 200.0:
+				x = sx - 2600.0
+				moved = true
+				break
+			sx += seg.length
+		if not moved:
+			break
+	return x
 
 
 func _find_pools() -> void:
