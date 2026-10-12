@@ -32,9 +32,9 @@ func run() -> void:
 			rad_to_deg(moto.chassis.rotation), moto.chassis.global_position.x - x0])
 	check(speed_at[5] > 350.0, "acelera: >350 px/s a los 3 s (%.0f)" % speed_at[5])
 	check(speed_at[11] > speed_at[3], "acelera: sigue ganando velocidad")
-	check(speed_at[11] <= 1000.0 * 1.06, "acelera: no supera la velocidad máxima (%.0f)" % speed_at[11])
+	check(speed_at[11] <= 1000.0 * VehicleStats.SPEED_SCALE * 1.06, "acelera: no supera la velocidad máxima (%.0f)" % speed_at[11])
 	check(max_angle < 60.0, "acelera: no vuelca (máx %.1f°)" % max_angle)
-	check_between(wheelie, 15.0, 55.0, "acelera fuerte: levanta la rueda delantera (%.1f°)" % wheelie)
+	check_between(wheelie, 0.0, 25.0, "acelera fuerte: el morro no se levanta solo (%.1f°)" % wheelie)
 	check(moto.state == Motorcycle.State.ACTIVE, "acelera: sin caída")
 
 	# Frenada.

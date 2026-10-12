@@ -34,6 +34,7 @@ var drag: float = 0.00005     ## Resistencia aerodinámica (F = drag·v²·masa)
 var loose_traction: float = 0.0  ## 0..0.8: recupera potencia y reduce resistencia en barro/arena.
 
 const WHEEL_MASS := 1.5
+const SPEED_SCALE := 1.3   ## Multiplica la velocidad máxima de todas las motos: más rápidas sin cambiar cuál es mejor.
 const STAT_KEYS: Array[StringName] = [
 	&"max_speed", &"engine_torque", &"power_shape", &"throttle_response", &"brake_torque",
 	&"chassis_mass", &"tire_grip", &"susp_stiffness", &"susp_compression", &"susp_rebound",
@@ -52,7 +53,7 @@ static func from_data(d: VehicleData, mods: Dictionary = {}, adds: Dictionary = 
 	for key: StringName in adds:
 		if key != &"stability" and key != &"loose_traction":
 			Log.warn("Suma desconocida ignorada: %s" % key, "VehicleStats")
-	s.max_speed = d.max_speed
+	s.max_speed = d.max_speed * SPEED_SCALE
 	s.engine_torque = d.torque
 	s.power_shape = lerpf(1.0, 3.5, acc)
 	s.throttle_response = lerpf(4.0, 14.0, acc)
@@ -94,8 +95,8 @@ func max_wheel_omega() -> float:
 ## Valores 0..1 para mostrar en menús (barras de estadísticas).
 func ratings() -> Dictionary:
 	return {
-		&"speed": clampf(max_speed / 1600.0, 0.0, 1.0),
-		&"acceleration": clampf((power_shape - 1.0) / 2.5, 0.0, 1.0),
+		&"speed": clampf(max_speed / (1600.0 * SPEED_SCALE), 0.0, 1.0),
+		&"acceleration": clampf((engine_torque / chassis_mass) / 18000.0 * 0.7 + (power_shape - 1.0) / 2.5 * 0.3, 0.0, 1.0),
 		&"weight": clampf(chassis_mass / 20.0, 0.0, 1.0),
 		&"torque": clampf(engine_torque / 160000.0, 0.0, 1.0),
 		&"grip": clampf(tire_grip / 1.5, 0.0, 1.0),

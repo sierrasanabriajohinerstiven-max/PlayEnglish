@@ -1,7 +1,7 @@
 class_name Chassis
-extends RigidBody2D
-## Cuerpo principal de la moto. Tiene colisión de carrocería y de piloto
-## (torso + cabeza): si el piloto toca el suelo, es una caída.
+extends CharacterBody2D
+## Cuerpo principal de la moto. Su estado lo calcula VerletRig; aquí se refleja para que lo lean los
+## efectos, la cámara y los detectores. Tiene formas de carrocería y piloto solo para que lo detecten las monedas.
 
 ## Círculos del piloto en coordenadas locales: [centro, radio].
 const RIDER_CIRCLES: Array = [
@@ -16,6 +16,12 @@ static var body_polygon := PackedVector2Array([
 signal impacted(strength: float, world_pos: Vector2)   ## Golpe fuerte de la carrocería o el piloto.
 
 var rider_hit: bool = false
+var mass: float = 10.0
+var inertia: float = 20000.0
+var angular_damp: float = 0.4
+var gravity_scale: float = 1.0
+var linear_velocity: Vector2 = Vector2.ZERO
+var angular_velocity: float = 0.0
 var _rider_shapes: Array[CollisionShape2D] = []
 var body_contact: bool = false
 ## Normal del último contacto de la carrocería (para efectos y detector).
@@ -28,19 +34,9 @@ var _prev_velocity: Vector2 = Vector2.ZERO
 func setup(stats: VehicleStats) -> void:
 	mass = stats.chassis_mass
 	inertia = stats.chassis_inertia
-	center_of_mass_mode = RigidBody2D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = stats.chassis_com
 	angular_damp = stats.chassis_angular_damp
 	collision_layer = PhysLayers.VEHICLES
-	collision_mask = PhysLayers.TERRAIN
-	continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
-	can_sleep = false
-	contact_monitor = true
-	max_contacts_reported = 6
-	var mat := PhysicsMaterial.new()
-	mat.friction = 0.6
-	mat.bounce = 0.0
-	physics_material_override = mat
+	collision_mask = 0
 	var body_shape := ConvexPolygonShape2D.new()
 	body_shape.points = body_polygon
 	_add_shape(body_shape, Vector2.ZERO)
@@ -73,32 +69,14 @@ func reset_state() -> void:
 	_prev_velocity = Vector2.ZERO
 
 
-func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
-	var hit_rider := false
-	var hit_body := false
-	var xf := state.transform
-	var normal_sum := Vector2.ZERO
-	var hit_pos := xf.origin
-	for i in state.get_contact_count():
-		var cp := state.get_contact_local_position(i)
-		hit_pos = cp
-		var is_rider := false
-		for c: Array in RIDER_CIRCLES:
-			if cp.distance_to(xf * (c[0] as Vector2)) <= (c[1] as float) + 3.0:
-				is_rider = true
-				break
-		if is_rider:
-			hit_rider = true
-		else:
-			hit_body = true
-			normal_sum += (xf.origin - cp).normalized()
-	rider_hit = hit_rider
-	body_contact = hit_body
-	if hit_body and normal_sum.length_squared() > 0.0001:
-		contact_normal = normal_sum.normalized()
-	if hit_body or hit_rider:
-		var dv := (_prev_velocity - state.linear_velocity).length()
+## Estado calculado por VerletRig: posición, giro y velocidades; avisa de los golpes fuertes.
+func set_state_from_rig(xf: Transform2D, v: Vector2, w: float) -> void:
+	if body_contact or rider_hit:
+		var dv := (_prev_velocity - v).length()
 		last_impact = maxf(last_impact, dv)
 		if dv > 240.0:
-			impacted.emit(dv, hit_pos)
-	_prev_velocity = state.linear_velocity
+			impacted.emit(dv, xf.origin)
+	_prev_velocity = v
+	global_transform = xf
+	linear_velocity = v
+	angular_velocity = w

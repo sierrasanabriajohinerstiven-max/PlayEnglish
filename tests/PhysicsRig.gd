@@ -38,6 +38,7 @@ static func create(parent: Node, p_segments: Array[TrackSegment] = [], p_zones: 
 	rig.moto = Motorcycle.new()
 	rig.add_child(rig.moto)
 	rig.moto.build(data, stats, GameData.terrains(), Transform2D.IDENTITY, false, false)
+	rig.moto.rig.surface_query = rig.track.surface_at
 	rig.moto.recover(rig.track.ground_transform_at(TrackManager.SPAWN_X, rig.moto.ride_height()))
 	return rig
 
@@ -55,6 +56,7 @@ static func create_on_track(parent: Node, td: TrackData, p_vehicle: StringName =
 	rig.moto = Motorcycle.new()
 	rig.add_child(rig.moto)
 	rig.moto.build(data, stats, GameData.terrains(), Transform2D.IDENTITY, false, false)
+	rig.moto.rig.surface_query = rig.track.surface_at
 	rig.moto.physics.water_query = func(pos: Vector2, r: float) -> float: return rig.track.geometry.water_submerge(pos, r)
 	rig.moto.recover(rig.track.ground_transform_at(TrackManager.SPAWN_X, rig.moto.ride_height()))
 	return rig
