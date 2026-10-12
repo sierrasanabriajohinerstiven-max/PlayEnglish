@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_6fp67"]
+
+[resource]
+script = ExtResource("1_6fp67")
+id = &"moondust"
+display_name = "Moon dust"
+grip = 0.62
+rolling_resistance = 0.22
+drive_efficiency = 0.92
+roughness = 3.0
+bounce = 0.32
+color_top = Color(0.62, 0.63, 0.7, 1)
+color_fill = Color(0.36, 0.37, 0.46, 1)
+dust_color = Color(0.78, 0.8, 0.88, 0.55)
+spray_amount = 1.4
+spray_size = 1.2
+spray_weight = -90.0
+spray_lift = 1.5

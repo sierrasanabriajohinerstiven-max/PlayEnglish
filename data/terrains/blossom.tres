@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_flmwg"]
+
+[resource]
+script = ExtResource("1_flmwg")
+id = &"blossom"
+display_name = "Blossom soil"
+grip = 0.62
+rolling_resistance = 0.34
+drive_efficiency = 0.9
+roughness = 1.5
+color_top = Color(0.96, 0.72, 0.8, 1)
+color_fill = Color(0.56, 0.37, 0.43, 1)
+dust_color = Color(0.98, 0.78, 0.84, 0.6)
+spray_amount = 1.5
+spray_size = 1.1
+spray_lift = 1.3

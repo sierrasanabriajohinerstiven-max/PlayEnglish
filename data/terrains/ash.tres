@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_b4rbm"]
+
+[resource]
+script = ExtResource("1_b4rbm")
+id = &"ash"
+display_name = "Volcanic ash"
+grip = 0.66
+rolling_resistance = 0.3
+drive_efficiency = 0.9
+roughness = 3.0
+bounce = 0.02
+color_top = Color(0.3, 0.27, 0.29, 1)
+color_fill = Color(0.13, 0.11, 0.12, 1)
+dust_color = Color(0.55, 0.5, 0.5, 0.6)
+spray_amount = 1.6
+spray_size = 1.2
+spray_weight = 60.0
+spray_lift = 1.2

@@ -1,0 +1,245 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TrackData.gd" id="1_2l7s6"]
+[ext_resource type="Script" path="res://scripts/data/TrackSegment.gd" id="2_7aqgt"]
+[ext_resource type="Script" path="res://scripts/data/SurfaceZone.gd" id="3_w4bpq"]
+
+[sub_resource type="Resource" id="Resource_fpw2r"]
+script = ExtResource("2_7aqgt")
+length = 700.0
+
+[sub_resource type="Resource" id="Resource_cx6ta"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 700.0
+amount = 220.0
+
+[sub_resource type="Resource" id="Resource_d16qf"]
+script = ExtResource("2_7aqgt")
+length = 900.0
+
+[sub_resource type="Resource" id="Resource_gtkq4"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 700.0
+amount = 220.0
+
+[sub_resource type="Resource" id="Resource_6tmf3"]
+script = ExtResource("2_7aqgt")
+length = 900.0
+
+[sub_resource type="Resource" id="Resource_iworw"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 700.0
+amount = 220.0
+
+[sub_resource type="Resource" id="Resource_5sk2n"]
+script = ExtResource("2_7aqgt")
+length = 900.0
+
+[sub_resource type="Resource" id="Resource_5wcf2"]
+script = ExtResource("2_7aqgt")
+kind = 6
+length = 2600.0
+amount = -660.0
+
+[sub_resource type="Resource" id="Resource_fve6x"]
+script = ExtResource("2_7aqgt")
+kind = 4
+length = 1800.0
+amount = 16.0
+count = 5
+
+[sub_resource type="Resource" id="Resource_uyfmo"]
+script = ExtResource("2_7aqgt")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_vwj0u"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 900.0
+amount = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_j6610"]
+script = ExtResource("2_7aqgt")
+length = 800.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_0h7ag"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 900.0
+amount = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_u8eai"]
+script = ExtResource("2_7aqgt")
+length = 800.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_grag1"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 2000.0
+amount = 400.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_7mw8g"]
+script = ExtResource("2_7aqgt")
+kind = 2
+length = 1200.0
+amount = 140.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_1vhop"]
+script = ExtResource("2_7aqgt")
+kind = 6
+length = 3000.0
+amount = -1100.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_gy4ej"]
+script = ExtResource("2_7aqgt")
+length = 500.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_y1eeh"]
+script = ExtResource("2_7aqgt")
+kind = 5
+length = 660.0
+amount = 280.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_15l6b"]
+script = ExtResource("2_7aqgt")
+kind = 7
+length = 1100.0
+amount = 560.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_bv2y1"]
+script = ExtResource("2_7aqgt")
+kind = 6
+length = 1000.0
+amount = -280.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_lat6l"]
+script = ExtResource("2_7aqgt")
+length = 600.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_xuykg"]
+script = ExtResource("2_7aqgt")
+kind = 3
+length = 2000.0
+amount = 22.0
+count = 10
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_sidlp"]
+script = ExtResource("2_7aqgt")
+kind = 1
+length = 2400.0
+amount = 520.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_hm1t3"]
+script = ExtResource("2_7aqgt")
+kind = 6
+length = 2600.0
+amount = -520.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_ijxfe"]
+script = ExtResource("2_7aqgt")
+length = 500.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_0drrh"]
+script = ExtResource("2_7aqgt")
+kind = 5
+length = 720.0
+amount = 310.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_bbrt6"]
+script = ExtResource("2_7aqgt")
+kind = 7
+length = 1300.0
+amount = 500.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_e3cla"]
+script = ExtResource("2_7aqgt")
+kind = 6
+length = 1000.0
+amount = -310.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_q1spg"]
+script = ExtResource("2_7aqgt")
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_505d0"]
+script = ExtResource("2_7aqgt")
+kind = 5
+length = 720.0
+amount = 330.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_to61x"]
+script = ExtResource("2_7aqgt")
+kind = 7
+length = 1400.0
+amount = 560.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_pni6a"]
+script = ExtResource("2_7aqgt")
+kind = 6
+length = 1100.0
+amount = -330.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_u60hk"]
+script = ExtResource("2_7aqgt")
+length = 1100.0
+
+[sub_resource type="Resource" id="Resource_d8cso"]
+script = ExtResource("3_w4bpq")
+terrain_id = &"blossom"
+
+[resource]
+script = ExtResource("1_2l7s6")
+id = &"sakura_peaks"
+display_name = "Sakura Peaks"
+description = "Terraced cherry-blossom mountains with torii gates, a pagoda jump and a long glide down."
+difficulty = 4
+unlock_cost = 3400
+requires_track = &"volcano_rush"
+order = 19
+reward_coins = 270
+par_time = 110.0
+biome = &"sakura"
+mountain = 416.0
+lap_marks = PackedFloat32Array()
+required_cc = 550
+laps = 3
+segments = Array[ExtResource("2_7aqgt")]([SubResource("Resource_fpw2r"), SubResource("Resource_cx6ta"), SubResource("Resource_d16qf"), SubResource("Resource_gtkq4"), SubResource("Resource_6tmf3"), SubResource("Resource_iworw"), SubResource("Resource_5sk2n"), SubResource("Resource_5wcf2"), SubResource("Resource_fve6x"), SubResource("Resource_uyfmo"), SubResource("Resource_vwj0u"), SubResource("Resource_j6610"), SubResource("Resource_0h7ag"), SubResource("Resource_u8eai"), SubResource("Resource_grag1"), SubResource("Resource_7mw8g"), SubResource("Resource_1vhop"), SubResource("Resource_gy4ej"), SubResource("Resource_y1eeh"), SubResource("Resource_15l6b"), SubResource("Resource_bv2y1"), SubResource("Resource_lat6l"), SubResource("Resource_xuykg"), SubResource("Resource_sidlp"), SubResource("Resource_hm1t3"), SubResource("Resource_ijxfe"), SubResource("Resource_0drrh"), SubResource("Resource_bbrt6"), SubResource("Resource_e3cla"), SubResource("Resource_q1spg"), SubResource("Resource_505d0"), SubResource("Resource_to61x"), SubResource("Resource_pni6a"), SubResource("Resource_u60hk")])
+zones = Array[ExtResource("3_w4bpq")]([SubResource("Resource_d8cso")])
+end_length = 4200.0
+checkpoint_spacing = 3800.0
+coin_groups = PackedFloat32Array(1700, 3500, 5300, 7100, 8900, 10700, 12500, 14300, 16100, 17900, 19700, 21500, 23300, 25100, 26900, 28700, 30500, 32300, 34100, 35900, 37700)
+nitro_xs = PackedFloat32Array(20740, 31600, 35020)
+shortcuts = PackedFloat32Array()
+bridges = PackedFloat32Array()
+tunnels = PackedFloat32Array()
+props = PackedFloat32Array(17, 3900, 0, 1.1, 0, 0, 18, 12500, 0, 1.5, 0, 0, 17, 22500, 0, 1.3, 0, 0)
+prop_tint = Color(1, 0.85, 0.95, 1)
+sky_top = Color(0.62, 0.7, 0.95, 1)
+sky_bottom = Color(1, 0.88, 0.92, 1)
+far_color = Color(0.75, 0.7, 0.9, 1)
+near_color = Color(0.8, 0.6, 0.7, 1)

@@ -44,7 +44,7 @@ static func track_list() -> Array[TrackData]:
 	var out: Array[TrackData] = []
 	for t: TrackData in _tracks.values():
 		out.append(t)
-	out.sort_custom(func(a: TrackData, b: TrackData) -> bool: return a.difficulty < b.difficulty)
+	out.sort_custom(func(a: TrackData, b: TrackData) -> bool: return a.order < b.order if a.order != b.order else a.difficulty < b.difficulty)
 	return out
 
 

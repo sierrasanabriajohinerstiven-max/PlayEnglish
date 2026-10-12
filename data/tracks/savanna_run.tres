@@ -1,0 +1,224 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TrackData.gd" id="1_absjg"]
+[ext_resource type="Script" path="res://scripts/data/TrackSegment.gd" id="2_dhsn7"]
+[ext_resource type="Script" path="res://scripts/data/SurfaceZone.gd" id="3_kt7ng"]
+
+[sub_resource type="Resource" id="Resource_yrjmb"]
+script = ExtResource("2_dhsn7")
+length = 700.0
+
+[sub_resource type="Resource" id="Resource_20acy"]
+script = ExtResource("2_dhsn7")
+kind = 4
+length = 3600.0
+amount = 36.0
+count = 3
+
+[sub_resource type="Resource" id="Resource_st2de"]
+script = ExtResource("2_dhsn7")
+kind = 8
+length = 1400.0
+amount = 60.0
+
+[sub_resource type="Resource" id="Resource_c6scg"]
+script = ExtResource("2_dhsn7")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_l2y8c"]
+script = ExtResource("2_dhsn7")
+kind = 1
+length = 2200.0
+amount = 240.0
+
+[sub_resource type="Resource" id="Resource_o8xfu"]
+script = ExtResource("2_dhsn7")
+kind = 2
+length = 1800.0
+amount = 110.0
+
+[sub_resource type="Resource" id="Resource_68hgf"]
+script = ExtResource("2_dhsn7")
+kind = 1
+length = 2400.0
+amount = -350.0
+
+[sub_resource type="Resource" id="Resource_y1c0x"]
+script = ExtResource("2_dhsn7")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_n5ohv"]
+script = ExtResource("2_dhsn7")
+kind = 5
+length = 560.0
+amount = 200.0
+
+[sub_resource type="Resource" id="Resource_umd17"]
+script = ExtResource("2_dhsn7")
+kind = 7
+length = 1000.0
+amount = 300.0
+
+[sub_resource type="Resource" id="Resource_njusc"]
+script = ExtResource("2_dhsn7")
+kind = 6
+length = 800.0
+amount = -200.0
+
+[sub_resource type="Resource" id="Resource_etmix"]
+script = ExtResource("2_dhsn7")
+length = 700.0
+
+[sub_resource type="Resource" id="Resource_ynmct"]
+script = ExtResource("2_dhsn7")
+kind = 4
+length = 4200.0
+amount = 44.0
+count = 3
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_c3ua2"]
+script = ExtResource("2_dhsn7")
+kind = 8
+length = 1800.0
+amount = 70.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_ael5d"]
+script = ExtResource("2_dhsn7")
+kind = 3
+length = 1200.0
+amount = 26.0
+count = 8
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_dbb6g"]
+script = ExtResource("2_dhsn7")
+length = 500.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_h8qrp"]
+script = ExtResource("2_dhsn7")
+kind = 7
+length = 1500.0
+amount = 520.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_ki1e1"]
+script = ExtResource("2_dhsn7")
+length = 700.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_2fcu2"]
+script = ExtResource("2_dhsn7")
+kind = 1
+length = 3000.0
+amount = 700.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_cgd4c"]
+script = ExtResource("2_dhsn7")
+kind = 6
+length = 3000.0
+amount = -700.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_323eq"]
+script = ExtResource("2_dhsn7")
+kind = 4
+length = 2400.0
+amount = 40.0
+count = 3
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_3xbse"]
+script = ExtResource("2_dhsn7")
+length = 500.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_f41mh"]
+script = ExtResource("2_dhsn7")
+kind = 5
+length = 620.0
+amount = 260.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_5urt2"]
+script = ExtResource("2_dhsn7")
+kind = 7
+length = 1100.0
+amount = 380.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_winss"]
+script = ExtResource("2_dhsn7")
+kind = 6
+length = 900.0
+amount = -260.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_eaw5j"]
+script = ExtResource("2_dhsn7")
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_5vmvg"]
+script = ExtResource("2_dhsn7")
+kind = 5
+length = 700.0
+amount = 300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_l4dpx"]
+script = ExtResource("2_dhsn7")
+kind = 7
+length = 1200.0
+amount = 420.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_ewx88"]
+script = ExtResource("2_dhsn7")
+kind = 6
+length = 1000.0
+amount = -300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_k1ltq"]
+script = ExtResource("2_dhsn7")
+length = 1100.0
+
+[sub_resource type="Resource" id="Resource_il5g2"]
+script = ExtResource("3_kt7ng")
+terrain_id = &"savanna"
+
+[resource]
+script = ExtResource("1_absjg")
+id = &"savanna_run"
+display_name = "Savanna Run"
+description = "Wide-open African plains: long waves, water holes, termite mounds and a fast river jump under a huge sun."
+difficulty = 4
+unlock_cost = 4000
+requires_track = &"sakura_peaks"
+order = 20
+reward_coins = 290
+par_time = 110.0
+biome = &"sabana"
+mountain = 288.0
+lap_marks = PackedFloat32Array()
+required_cc = 600
+laps = 3
+underground = &"bones"
+segments = Array[ExtResource("2_dhsn7")]([SubResource("Resource_yrjmb"), SubResource("Resource_20acy"), SubResource("Resource_st2de"), SubResource("Resource_c6scg"), SubResource("Resource_l2y8c"), SubResource("Resource_o8xfu"), SubResource("Resource_68hgf"), SubResource("Resource_y1c0x"), SubResource("Resource_n5ohv"), SubResource("Resource_umd17"), SubResource("Resource_njusc"), SubResource("Resource_etmix"), SubResource("Resource_ynmct"), SubResource("Resource_c3ua2"), SubResource("Resource_ael5d"), SubResource("Resource_dbb6g"), SubResource("Resource_h8qrp"), SubResource("Resource_ki1e1"), SubResource("Resource_2fcu2"), SubResource("Resource_cgd4c"), SubResource("Resource_323eq"), SubResource("Resource_3xbse"), SubResource("Resource_f41mh"), SubResource("Resource_5urt2"), SubResource("Resource_winss"), SubResource("Resource_eaw5j"), SubResource("Resource_5vmvg"), SubResource("Resource_l4dpx"), SubResource("Resource_ewx88"), SubResource("Resource_k1ltq")])
+zones = Array[ExtResource("3_kt7ng")]([SubResource("Resource_il5g2")])
+end_length = 4200.0
+checkpoint_spacing = 3800.0
+coin_groups = PackedFloat32Array(1700, 3500, 5300, 7100, 8900, 10700, 12500, 14300, 16100, 17900, 19700, 21500, 23300, 25100, 26900, 28700, 30500, 32300, 34100, 35900, 37700, 39500)
+nitro_xs = PackedFloat32Array(13340, 24100, 35200, 38220)
+shortcuts = PackedFloat32Array()
+bridges = PackedFloat32Array(24360, 1500, 2)
+tunnels = PackedFloat32Array()
+props = PackedFloat32Array(19, 4500, 0, 1.4, 0, 0, 19, 20500, 0, 1.8, 0, 0)
+prop_tint = Color(1, 0.9, 0.7, 1)
+sky_top = Color(0.95, 0.55, 0.3, 1)
+sky_bottom = Color(1, 0.9, 0.55, 1)
+far_color = Color(0.75, 0.55, 0.3, 1)
+near_color = Color(0.6, 0.45, 0.2, 1)

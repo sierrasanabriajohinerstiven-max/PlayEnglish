@@ -1,0 +1,401 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TrackData.gd" id="1_6d44p"]
+[ext_resource type="Script" path="res://scripts/data/TrackSegment.gd" id="2_vfdms"]
+[ext_resource type="Script" path="res://scripts/data/SurfaceZone.gd" id="3_cvenf"]
+
+[sub_resource type="Resource" id="Resource_id45w"]
+script = ExtResource("2_vfdms")
+length = 900.0
+
+[sub_resource type="Resource" id="Resource_f7k6r"]
+script = ExtResource("2_vfdms")
+kind = 2
+length = 1000.0
+amount = 120.0
+
+[sub_resource type="Resource" id="Resource_yiupu"]
+script = ExtResource("2_vfdms")
+kind = 4
+length = 1300.0
+amount = 18.0
+count = 5
+
+[sub_resource type="Resource" id="Resource_4c2ic"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 900.0
+amount = 180.0
+
+[sub_resource type="Resource" id="Resource_ccicv"]
+script = ExtResource("2_vfdms")
+kind = 2
+length = 700.0
+amount = 90.0
+
+[sub_resource type="Resource" id="Resource_5l3kf"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 800.0
+amount = -180.0
+
+[sub_resource type="Resource" id="Resource_iiyvu"]
+script = ExtResource("2_vfdms")
+length = 300.0
+
+[sub_resource type="Resource" id="Resource_xq5py"]
+script = ExtResource("2_vfdms")
+kind = 5
+length = 460.0
+amount = 150.0
+
+[sub_resource type="Resource" id="Resource_rqpwf"]
+script = ExtResource("2_vfdms")
+kind = 6
+length = 760.0
+amount = -150.0
+
+[sub_resource type="Resource" id="Resource_rei6u"]
+script = ExtResource("2_vfdms")
+
+[sub_resource type="Resource" id="Resource_412rv"]
+script = ExtResource("2_vfdms")
+kind = 8
+length = 760.0
+amount = 60.0
+
+[sub_resource type="Resource" id="Resource_o1pqo"]
+script = ExtResource("2_vfdms")
+
+[sub_resource type="Resource" id="Resource_afrcc"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2600.0
+amount = -620.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_j52ef"]
+script = ExtResource("2_vfdms")
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_u8qy5"]
+script = ExtResource("2_vfdms")
+kind = 4
+length = 1500.0
+amount = 26.0
+count = 5
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_8lot3"]
+script = ExtResource("2_vfdms")
+length = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_73p1m"]
+script = ExtResource("2_vfdms")
+kind = 8
+length = 800.0
+amount = 70.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_6r0wb"]
+script = ExtResource("2_vfdms")
+length = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_nx00o"]
+script = ExtResource("2_vfdms")
+kind = 3
+length = 1400.0
+amount = 30.0
+count = 7
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_tb3kt"]
+script = ExtResource("2_vfdms")
+length = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_wn15e"]
+script = ExtResource("2_vfdms")
+kind = 4
+length = 1200.0
+amount = 22.0
+count = 4
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_8dk2e"]
+script = ExtResource("2_vfdms")
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_huu4w"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2600.0
+amount = 620.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_c8pkp"]
+script = ExtResource("2_vfdms")
+kind = 9
+length = 560.0
+amount = 200.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_p3nf5"]
+script = ExtResource("2_vfdms")
+kind = 6
+length = 950.0
+amount = -200.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_txqaf"]
+script = ExtResource("2_vfdms")
+
+[sub_resource type="Resource" id="Resource_kdk4d"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2200.0
+amount = 520.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_o2lb3"]
+script = ExtResource("2_vfdms")
+kind = 2
+length = 800.0
+amount = 160.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_jpjja"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2000.0
+amount = -520.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_3gkdk"]
+script = ExtResource("2_vfdms")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_abi7w"]
+script = ExtResource("2_vfdms")
+
+[sub_resource type="Resource" id="Resource_x4vi5"]
+script = ExtResource("2_vfdms")
+kind = 11
+length = 3000.0
+amount = 200.0
+count = 3
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_fdb1p"]
+script = ExtResource("2_vfdms")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_ssbl2"]
+script = ExtResource("2_vfdms")
+kind = 8
+length = 800.0
+amount = 70.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_63462"]
+script = ExtResource("2_vfdms")
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_jwfjg"]
+script = ExtResource("2_vfdms")
+kind = 5
+length = 520.0
+amount = 180.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_r7yac"]
+script = ExtResource("2_vfdms")
+kind = 7
+length = 900.0
+amount = 220.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_653mu"]
+script = ExtResource("2_vfdms")
+kind = 6
+length = 850.0
+amount = -180.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_vdpgk"]
+script = ExtResource("2_vfdms")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_1m757"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2600.0
+amount = -620.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_do0do"]
+script = ExtResource("2_vfdms")
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_tpfxk"]
+script = ExtResource("2_vfdms")
+kind = 4
+length = 1500.0
+amount = 26.0
+count = 5
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_tdktq"]
+script = ExtResource("2_vfdms")
+length = 300.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_55uxo"]
+script = ExtResource("2_vfdms")
+kind = 8
+length = 800.0
+amount = 70.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_q70u3"]
+script = ExtResource("2_vfdms")
+length = 300.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_3aa03"]
+script = ExtResource("2_vfdms")
+kind = 3
+length = 1400.0
+amount = 30.0
+count = 7
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_8nsrp"]
+script = ExtResource("2_vfdms")
+length = 300.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_k3sdc"]
+script = ExtResource("2_vfdms")
+kind = 4
+length = 1200.0
+amount = 22.0
+count = 4
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_15qy6"]
+script = ExtResource("2_vfdms")
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_v2kfg"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2600.0
+amount = 620.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_8fuyw"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 3000.0
+amount = 820.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_2xnuv"]
+script = ExtResource("2_vfdms")
+kind = 2
+length = 1100.0
+amount = 240.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_wfid5"]
+script = ExtResource("2_vfdms")
+kind = 1
+length = 2800.0
+amount = -820.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_nuxjc"]
+script = ExtResource("2_vfdms")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_pd2f0"]
+script = ExtResource("2_vfdms")
+length = 300.0
+
+[sub_resource type="Resource" id="Resource_28qne"]
+script = ExtResource("2_vfdms")
+kind = 11
+length = 3400.0
+amount = 230.0
+count = 4
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_n28mh"]
+script = ExtResource("2_vfdms")
+length = 600.0
+
+[sub_resource type="Resource" id="Resource_15cv6"]
+script = ExtResource("2_vfdms")
+kind = 9
+length = 660.0
+amount = 290.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_p3w7x"]
+script = ExtResource("2_vfdms")
+kind = 7
+length = 1000.0
+amount = 240.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_4p1mn"]
+script = ExtResource("2_vfdms")
+kind = 6
+length = 1200.0
+amount = -290.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_kdfye"]
+script = ExtResource("2_vfdms")
+length = 900.0
+
+[sub_resource type="Resource" id="Resource_m7cbt"]
+script = ExtResource("3_cvenf")
+terrain_id = &"sand"
+
+[resource]
+script = ExtResource("1_6d44p")
+id = &"sunset_beach"
+display_name = "Sunset Beach"
+description = "Beach at sunset: sand, puddles, a wooden pier and a coaster on the shore. A headwind blows from the sea. Grows with your level."
+difficulty = 5
+unlock_cost = 3200
+requires_track = &"haunted_hollow"
+order = 9
+wind = -110.0
+reward_coins = 280
+par_time = 90.0
+biome = &"playa"
+mountain = 288.0
+lap_marks = PackedFloat32Array()
+required_cc = 300
+laps = 3
+underground = &"shells"
+segments = Array[ExtResource("2_vfdms")]([SubResource("Resource_id45w"), SubResource("Resource_f7k6r"), SubResource("Resource_yiupu"), SubResource("Resource_4c2ic"), SubResource("Resource_ccicv"), SubResource("Resource_5l3kf"), SubResource("Resource_iiyvu"), SubResource("Resource_xq5py"), SubResource("Resource_rqpwf"), SubResource("Resource_rei6u"), SubResource("Resource_412rv"), SubResource("Resource_o1pqo"), SubResource("Resource_afrcc"), SubResource("Resource_j52ef"), SubResource("Resource_u8qy5"), SubResource("Resource_8lot3"), SubResource("Resource_73p1m"), SubResource("Resource_6r0wb"), SubResource("Resource_nx00o"), SubResource("Resource_tb3kt"), SubResource("Resource_wn15e"), SubResource("Resource_8dk2e"), SubResource("Resource_huu4w"), SubResource("Resource_c8pkp"), SubResource("Resource_p3nf5"), SubResource("Resource_txqaf"), SubResource("Resource_kdk4d"), SubResource("Resource_o2lb3"), SubResource("Resource_jpjja"), SubResource("Resource_3gkdk"), SubResource("Resource_abi7w"), SubResource("Resource_x4vi5"), SubResource("Resource_fdb1p"), SubResource("Resource_ssbl2"), SubResource("Resource_63462"), SubResource("Resource_jwfjg"), SubResource("Resource_r7yac"), SubResource("Resource_653mu"), SubResource("Resource_vdpgk"), SubResource("Resource_1m757"), SubResource("Resource_do0do"), SubResource("Resource_tpfxk"), SubResource("Resource_tdktq"), SubResource("Resource_55uxo"), SubResource("Resource_q70u3"), SubResource("Resource_3aa03"), SubResource("Resource_8nsrp"), SubResource("Resource_k3sdc"), SubResource("Resource_15qy6"), SubResource("Resource_v2kfg"), SubResource("Resource_8fuyw"), SubResource("Resource_2xnuv"), SubResource("Resource_wfid5"), SubResource("Resource_nuxjc"), SubResource("Resource_pd2f0"), SubResource("Resource_28qne"), SubResource("Resource_n28mh"), SubResource("Resource_15cv6"), SubResource("Resource_p3w7x"), SubResource("Resource_4p1mn"), SubResource("Resource_kdfye")])
+zones = Array[ExtResource("3_cvenf")]([SubResource("Resource_m7cbt")])
+end_length = 4200.0
+checkpoint_spacing = 3800.0
+coin_groups = PackedFloat32Array(1100, 1750, 2400, 3050, 3700, 4350, 5000, 5650, 6300, 6950, 7600, 8250, 8900, 9550, 10200, 10850, 11500, 12150, 12800, 13450, 14100, 14750, 15400, 16050, 16700, 17350, 18000, 18650, 19300, 19950, 20600, 21250, 21900, 22550, 23200, 23850, 24500, 25150, 25800, 26450, 27100, 27750, 28400, 29050, 29700, 30350, 31000, 31650, 32300, 32950, 33600, 34250, 34900, 35550, 36200, 36850, 37500, 38150, 38800, 39450, 40100, 40750, 41400, 42050, 42700, 43350, 44000, 44650, 45300, 45950, 46600, 47250, 47900, 48550, 49200, 49850, 50500, 51150, 51800, 52450, 53100, 53750, 54400, 55050, 55700, 56350, 57000, 57650, 58300, 58950, 59600, 60250, 60900, 61550, 62200)
+nitro_xs = PackedFloat32Array(6140, 20720, 22770, 28270, 33230, 47940, 55340, 59500)
+shortcuts = PackedFloat32Array(21540, 800, 80, 2, 60420, 900, 90, 4)
+bridges = PackedFloat32Array()
+tunnels = PackedFloat32Array(9180, 20980, 1, 36260, 48060, 3)
+props = PackedFloat32Array(0, 1600, 0, 1.4, 0, 0, 2, 1400, 740, 0.9, 1800, 0, 0, 9480, 0, 1.2, 0, 0, 1, 23490, 0, 1, 0, 1)
+prop_tint = Color(0.95, 0.85, 0.6, 1)
+sky_top = Color(0.95, 0.5, 0.3, 1)
+sky_bottom = Color(1, 0.82, 0.55, 1)
+far_color = Color(0.9, 0.6, 0.45, 1)
+near_color = Color(0.75, 0.5, 0.4, 1)

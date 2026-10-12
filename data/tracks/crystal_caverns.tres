@@ -1,0 +1,270 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TrackData.gd" id="1_pcjwi"]
+[ext_resource type="Script" path="res://scripts/data/TrackSegment.gd" id="2_unkqn"]
+[ext_resource type="Script" path="res://scripts/data/SurfaceZone.gd" id="3_uav3q"]
+
+[sub_resource type="Resource" id="Resource_oyyg7"]
+script = ExtResource("2_unkqn")
+length = 900.0
+
+[sub_resource type="Resource" id="Resource_lvtcy"]
+script = ExtResource("2_unkqn")
+kind = 1
+length = 2600.0
+amount = -620.0
+
+[sub_resource type="Resource" id="Resource_j0kpj"]
+script = ExtResource("2_unkqn")
+
+[sub_resource type="Resource" id="Resource_jf3uu"]
+script = ExtResource("2_unkqn")
+kind = 4
+length = 1500.0
+amount = 26.0
+count = 5
+
+[sub_resource type="Resource" id="Resource_uqokv"]
+script = ExtResource("2_unkqn")
+length = 300.0
+
+[sub_resource type="Resource" id="Resource_haxf6"]
+script = ExtResource("2_unkqn")
+kind = 8
+length = 800.0
+amount = 70.0
+
+[sub_resource type="Resource" id="Resource_wyv0h"]
+script = ExtResource("2_unkqn")
+length = 300.0
+
+[sub_resource type="Resource" id="Resource_ia7l0"]
+script = ExtResource("2_unkqn")
+kind = 3
+length = 1400.0
+amount = 30.0
+count = 7
+
+[sub_resource type="Resource" id="Resource_4o0km"]
+script = ExtResource("2_unkqn")
+
+[sub_resource type="Resource" id="Resource_wbp7u"]
+script = ExtResource("2_unkqn")
+kind = 4
+length = 1200.0
+amount = 30.0
+count = 6
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_vhyv4"]
+script = ExtResource("2_unkqn")
+length = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_vnqxw"]
+script = ExtResource("2_unkqn")
+kind = 6
+length = 1100.0
+amount = -300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_ntao8"]
+script = ExtResource("2_unkqn")
+length = 500.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_1tftq"]
+script = ExtResource("2_unkqn")
+kind = 5
+length = 520.0
+amount = 220.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_226te"]
+script = ExtResource("2_unkqn")
+kind = 7
+length = 900.0
+amount = 640.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_q1xrw"]
+script = ExtResource("2_unkqn")
+kind = 6
+length = 600.0
+amount = -220.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_ftn66"]
+script = ExtResource("2_unkqn")
+length = 500.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_mg765"]
+script = ExtResource("2_unkqn")
+kind = 3
+length = 1200.0
+amount = 30.0
+count = 6
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_upshy"]
+script = ExtResource("2_unkqn")
+length = 300.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_kye3k"]
+script = ExtResource("2_unkqn")
+kind = 1
+length = 1700.0
+amount = 300.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_cee67"]
+script = ExtResource("2_unkqn")
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_s67h6"]
+script = ExtResource("2_unkqn")
+kind = 1
+length = 800.0
+amount = 130.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_6j30w"]
+script = ExtResource("2_unkqn")
+kind = 3
+length = 1300.0
+amount = 16.0
+count = 7
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_b3w84"]
+script = ExtResource("2_unkqn")
+kind = 4
+length = 1000.0
+amount = 18.0
+count = 5
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_o8eoq"]
+script = ExtResource("2_unkqn")
+kind = 1
+length = 800.0
+amount = -130.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_vaiia"]
+script = ExtResource("2_unkqn")
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_176cs"]
+script = ExtResource("2_unkqn")
+kind = 6
+length = 900.0
+amount = -300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_3edte"]
+script = ExtResource("2_unkqn")
+kind = 5
+length = 600.0
+amount = 300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_nqga3"]
+script = ExtResource("2_unkqn")
+kind = 7
+length = 700.0
+amount = 700.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_usk1m"]
+script = ExtResource("2_unkqn")
+kind = 6
+length = 600.0
+amount = -300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_u7bhg"]
+script = ExtResource("2_unkqn")
+length = 500.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_j454l"]
+script = ExtResource("2_unkqn")
+kind = 5
+length = 600.0
+amount = 300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_1a1m1"]
+script = ExtResource("2_unkqn")
+kind = 7
+length = 750.0
+amount = 700.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_jr337"]
+script = ExtResource("2_unkqn")
+kind = 6
+length = 600.0
+amount = -300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_2dv7g"]
+script = ExtResource("2_unkqn")
+kind = 1
+length = 1700.0
+amount = 300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_5xlds"]
+script = ExtResource("2_unkqn")
+
+[sub_resource type="Resource" id="Resource_oab02"]
+script = ExtResource("2_unkqn")
+kind = 1
+length = 2600.0
+amount = 620.0
+
+[sub_resource type="Resource" id="Resource_yk0hd"]
+script = ExtResource("2_unkqn")
+length = 1200.0
+
+[sub_resource type="Resource" id="Resource_1h8h7"]
+script = ExtResource("3_uav3q")
+terrain_id = &"rock"
+
+[resource]
+script = ExtResource("1_pcjwi")
+id = &"crystal_caverns"
+display_name = "Crystal Caverns"
+description = "Go underground: stepped descents, a lake with a plank bridge, glowing crystals and a mine-cart rail. Grows with your level."
+difficulty = 5
+unlock_cost = 4500
+requires_track = &"sunset_beach"
+order = 12
+reward_coins = 310
+par_time = 95.0
+biome = &"cavernas"
+mountain = 208.0
+lap_marks = PackedFloat32Array()
+required_cc = 350
+laps = 2
+underground = &"crystals"
+segments = Array[ExtResource("2_unkqn")]([SubResource("Resource_oyyg7"), SubResource("Resource_lvtcy"), SubResource("Resource_j0kpj"), SubResource("Resource_jf3uu"), SubResource("Resource_uqokv"), SubResource("Resource_haxf6"), SubResource("Resource_wyv0h"), SubResource("Resource_ia7l0"), SubResource("Resource_4o0km"), SubResource("Resource_wbp7u"), SubResource("Resource_vhyv4"), SubResource("Resource_vnqxw"), SubResource("Resource_ntao8"), SubResource("Resource_1tftq"), SubResource("Resource_226te"), SubResource("Resource_q1xrw"), SubResource("Resource_ftn66"), SubResource("Resource_mg765"), SubResource("Resource_upshy"), SubResource("Resource_kye3k"), SubResource("Resource_cee67"), SubResource("Resource_s67h6"), SubResource("Resource_6j30w"), SubResource("Resource_b3w84"), SubResource("Resource_o8eoq"), SubResource("Resource_vaiia"), SubResource("Resource_176cs"), SubResource("Resource_3edte"), SubResource("Resource_nqga3"), SubResource("Resource_usk1m"), SubResource("Resource_u7bhg"), SubResource("Resource_j454l"), SubResource("Resource_1a1m1"), SubResource("Resource_jr337"), SubResource("Resource_2dv7g"), SubResource("Resource_5xlds"), SubResource("Resource_oab02"), SubResource("Resource_yk0hd")])
+zones = Array[ExtResource("3_uav3q")]([SubResource("Resource_1h8h7")])
+end_length = 4200.0
+checkpoint_spacing = 3800.0
+coin_groups = PackedFloat32Array(1100, 1750, 2400, 3050, 3700, 4350, 5000, 5650, 6300, 6950, 7600, 8250, 8900, 9550, 10200, 10850, 11500, 12150, 12800, 13450, 14100, 14750, 15400, 16050, 16700, 17350, 18000, 18650, 19300, 19950, 20600, 21250, 21900, 22550, 23200, 23850, 24500, 25150, 25800, 26450, 27100, 27750, 28400, 29050, 29700, 30350, 31000, 31650, 32300)
+nitro_xs = PackedFloat32Array(12080, 16100, 23260, 25660)
+shortcuts = PackedFloat32Array()
+bridges = PackedFloat32Array(12720, 900, 2)
+card_image = "res://assets/art/mapas/crystal_caverns.jpg"
+tunnels = PackedFloat32Array(1400, 32570, 0)
+props = PackedFloat32Array(3, 1900, 240, 1, 0, 0, 15, 2900, 0, 1.4, 0, 0, 15, 6200, 0, 1.7, 0, 0, 15, 10400, 0, 1.5, 0, 0)
+prop_tint = Color(0.6, 0.9, 1, 1)
+sky_top = Color(0.05, 0.05, 0.16, 1)
+sky_bottom = Color(0.15, 0.25, 0.4, 1)
+far_color = Color(0.2, 0.25, 0.45, 1)
+near_color = Color(0.15, 0.2, 0.38, 1)
