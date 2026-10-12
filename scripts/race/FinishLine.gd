@@ -8,6 +8,7 @@ const HEIGHT := 3200.0
 
 var is_start: bool = false
 var triggered: bool = false
+var label: String = ""
 
 
 func build(ground_point: Vector2, p_is_start: bool = false) -> void:
@@ -57,7 +58,7 @@ func _draw() -> void:
 				col = Color(0.95, 0.35, 0.2) if dark else Color(1.0, 0.85, 0.3)
 			draw_rect(Rect2(-half + c * cell, top - rows * cell + r * cell, cell, cell), col)
 	var font := ThemeDB.fallback_font
-	var text := "START" if is_start else "FINISH"
+	var text := label if label != "" else ("START" if is_start else "FINISH")
 	draw_string(font, Vector2(-half, top - rows * cell - 16.0), text, HORIZONTAL_ALIGNMENT_CENTER, half * 2.0, 44, Color(0.1, 0.1, 0.12))
 	if not is_start:
 		# Banda a cuadros pintada en el suelo.

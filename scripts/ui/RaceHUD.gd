@@ -126,6 +126,7 @@ func setup(p_moto: Motorcycle, p_race: RaceManager, p_track: TrackManager, mobil
 
 	race.countdown_tick.connect(_on_countdown_tick)
 	race.checkpoint_passed.connect(_on_checkpoint)
+	race.lap_completed.connect(func(_l: int, _t: float) -> void: _refresh_static())
 	race.race_finished.connect(func(_r: RaceResult) -> void: show_banner("FINISH!", UITheme.GOOD, 2.5))
 	race.state_changed.connect(func(_s: RaceManager.State) -> void: _refresh_static())
 	moto.crashed.connect(func(_r: StringName) -> void: show_banner("CRASH!", UITheme.BAD, 1.4))
@@ -140,10 +141,11 @@ func _checkpoint_fractions() -> Array[float]:
 
 
 func _refresh_static() -> void:
+	var prefix := "LAP %d/%d  ·  " % [race.lap, race.laps_total] if race.laps_total > 1 else ""
 	if race.last_checkpoint < 0:
-		_cp_label.text = "START"
+		_cp_label.text = prefix + "START"
 	else:
-		_cp_label.text = "CHECKPOINT %d/%d" % [race.last_checkpoint + 1, race.checkpoint_total]
+		_cp_label.text = prefix + "CHECKPOINT %d/%d" % [race.last_checkpoint + 1, race.checkpoint_total]
 
 
 func _process(_delta: float) -> void:
@@ -151,7 +153,7 @@ func _process(_delta: float) -> void:
 		return
 	_time_label.text = RaceResult.format_time(race.elapsed)
 	_coin_label.text = "%d" % race.coins_collected
-	_gauge.kmh = moto.speed() * KMH_PER_PX
+	_gauge.kmh = absf(moto.chassis.linear_velocity.x) * KMH_PER_PX   # horizontal: caer no sube la velocidad
 	_gauge.queue_redraw()
 	_progress.local_progress = track.progress_at(moto.chassis.global_position.x)
 	_progress.queue_redraw()
