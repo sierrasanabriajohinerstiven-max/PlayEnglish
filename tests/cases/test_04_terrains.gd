@@ -25,11 +25,9 @@ func _brake_distance(terrain: StringName) -> float:
 	var moto := rig.moto
 	await wait_sim(1.0)
 	# Lanza la moto a 500 px/s sin depender del agarre.
-	moto.chassis.linear_velocity = Vector2(500.0, 0.0)
+	moto.rig.impulse_body(Vector2(500.0 * moto.rig._group_mass, 0.0))
 	moto.rear_wheel.angular_velocity = 500.0 / moto.stats.wheel_radius
 	moto.front_wheel.angular_velocity = 500.0 / moto.stats.wheel_radius
-	moto.rear_wheel.linear_velocity = Vector2(500.0, 0.0)
-	moto.front_wheel.linear_velocity = Vector2(500.0, 0.0)
 	await steps(2)
 	var x0 := moto.chassis.global_position.x
 	moto.intent.brake = 1.0
