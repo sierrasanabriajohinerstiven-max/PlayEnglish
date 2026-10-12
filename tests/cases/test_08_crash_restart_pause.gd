@@ -50,7 +50,13 @@ func run() -> void:
 	check(race.crashes == 1, "la carrera contabiliza la caída")
 
 	# Pequeña pausa y reinicio automático.
-	await wait_sim(RaceScene.CRASH_RESPAWN_DELAY + 0.3)
+	var back := [false]
+	moto.respawned.connect(func() -> void: back[0] = true)
+	var waited := 0.0
+	while not back[0] and waited < RaceScene.CRASH_RESPAWN_DELAY + 2.0:
+		await steps(2)
+		waited += 2.0 / Engine.physics_ticks_per_second
+	await steps(2)
 	check(moto.state == Motorcycle.State.ACTIVE, "tras la pausa la moto reaparece")
 	var expect_x := cp0.position.x - 60.0
 	check_between(moto.chassis.global_position.x, expect_x - 40.0, expect_x + 40.0, "reaparece en el último checkpoint")
