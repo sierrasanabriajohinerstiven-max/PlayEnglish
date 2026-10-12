@@ -31,4 +31,4 @@ func _draw() -> void:
 	var s := minf(size.x / 300.0, size.y / 190.0)
 	var drop := (data.wheel_radius + 14.0 - data.susp_travel * 0.4 * 0.95) * s
 	var origin := Vector2(size.x * 0.5, ground_y - drop - data.wheel_radius * s + sin(_bob * 2.0) * 1.0)
-	BikeArt.draw_static(self, data, origin, s)
+	BikeArt.draw_static(self, data, origin, s, _bob * 3.2)

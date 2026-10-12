@@ -5,13 +5,18 @@
 [resource]
 script = ExtResource("1_wouug")
 id = &"falcon"
-display_name = "Falcon"
-description = "Launches like lightning. Watch out for wheelies."
-price = 1400
+display_name = "Dune Falcon"
+description = "Desert bike. Launches fast and sips fuel. Watch out for wheelies."
+price = 1600
+requires_vehicle = &"rookie"
+displacement_cc = 150
+podiums_needed = 2
+fuel_economy = 0.6
+max_speed = 1060.0
 torque = 135000.0
 acceleration = 0.85
 weight = 8.5
 stability = 0.3
 air_control = 15.0
-color_primary = Color(0.98, 0.72, 0.1, 1)
+color_primary = Color(0.95, 0.75, 0.2, 1)
 color_rider = Color(0.15, 0.15, 0.2, 1)

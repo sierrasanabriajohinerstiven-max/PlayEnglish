@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="VehicleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VehicleData.gd" id="1_xbikh"]
+
+[resource]
+script = ExtResource("1_xbikh")
+id = &"ghoul"
+display_name = "Ghoul"
+description = "Halloween bike. Wild in the air, with a bright lantern for spooky nights."
+price = 6800
+requires_vehicle = &"storm"
+displacement_cc = 350
+podiums_needed = 20
+light_power = 1.3
+max_speed = 1180.0
+torque = 150000.0
+acceleration = 0.75
+weight = 9.0
+grip = 1.05
+stability = 0.4
+air_control = 16.0
+color_primary = Color(0.95, 0.5, 0.1, 1)
+color_rider = Color(0.15, 0.12, 0.2, 1)

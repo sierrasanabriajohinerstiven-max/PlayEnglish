@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_5h7xe")
-description = "Balanced. Perfect for learning."
+description = "Red Valley bike. Balanced and easy: perfect for learning."
 unlocked_by_default = true
 color_primary = Color(0.9, 0.25, 0.15, 1)

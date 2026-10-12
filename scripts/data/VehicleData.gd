@@ -9,6 +9,22 @@ extends Resource
 @export_multiline var description: String = ""
 @export var price: int = 0
 @export var unlocked_by_default: bool = false
+## Moto que hay que tener antes de poder comprar esta ("" = ninguna). Se compran de una en una.
+@export var requires_vehicle: StringName = &""
+## Cilindrada en cc: decide contra qué rivales corres y cuánto pagan las carreras.
+@export var displacement_cc: int = 125
+## Podios acumulados que hacen falta para poder comprarla.
+@export var podiums_needed: int = 0
+
+@export_group("Biome traits")
+## Cuánta gasolina gasta respecto a una moto normal (1 = igual, 0.6 = un 40 % menos).
+@export_range(0.3, 1.5) var fuel_economy: float = 1.0
+## 0..1. Cuánto del viento en contra no la afecta.
+@export_range(0.0, 0.9) var wind_resist: float = 0.0
+## Alcance del farol en mapas oscuros (1 = normal).
+@export_range(0.5, 2.5) var light_power: float = 1.0
+
+@export_group("Performance")
 
 @export_group("Performance")
 ## Velocidad máxima de la rueda motriz en px/s.

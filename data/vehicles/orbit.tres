@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="VehicleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VehicleData.gd" id="1_s047t"]
+
+[resource]
+script = ExtResource("1_s047t")
+id = &"orbit"
+display_name = "Orbit"
+description = "Moon bike. Very light, with huge air control for low gravity."
+price = 9000
+requires_vehicle = &"ghoul"
+displacement_cc = 400
+podiums_needed = 27
+light_power = 1.4
+max_speed = 1200.0
+torque = 153000.0
+acceleration = 0.8
+weight = 7.5
+grip = 1.05
+stability = 0.45
+air_control = 17.5
+color_primary = Color(0.4, 0.9, 0.95, 1)
+color_rider = Color(0.95, 0.95, 1, 1)

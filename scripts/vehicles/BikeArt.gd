@@ -27,6 +27,9 @@ const LIMB := 0.82           ## Grosor relativo de tubos y extremidades.
 static func draw(ci: CanvasItem, data: VehicleData, cx: Transform2D, rear_pos: Vector2, rear_rot: float,
 		front_pos: Vector2, front_rot: float, radius: float, lean: float = 0.0, shadow_y: float = INF,
 		shadow_angle: float = 0.0, crouch: float = 0.0, with_rider: bool = true, cond: Dictionary = {}) -> void:
+	if SpriteArt.enabled:
+		SpriteArt.draw(ci, data, cx, rear_pos, rear_rot, front_pos, front_rot, radius, lean, shadow_y, shadow_angle, crouch, with_rider)
+		return
 	var st := _style(data)
 	var lost: Dictionary = cond.get("lost", {})
 	st["lost"] = lost
@@ -61,7 +64,9 @@ static func draw_static(ci: CanvasItem, data: VehicleData, origin: Vector2, scal
 	var rear := cx * Vector2(-half, drop)
 	var front := cx * Vector2(half, drop)
 	var ground := origin.y + (drop + stats.wheel_radius) * scale_factor
+	SpriteArt.in_menu = true
 	draw(ci, data, cx, rear, wheel_rot, front, wheel_rot - 0.2, stats.wheel_radius * scale_factor, 0.0, ground if show_shadow else INF, 0.0, 0.0, true, cond)
+	SpriteArt.in_menu = false
 
 
 ## Rasgos que distinguen cada moto (silueta, no solo color).
