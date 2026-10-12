@@ -44,10 +44,12 @@ func _draw_hero() -> void:
 	var base := Vector2(size.x * 0.7, size.y * 0.56)
 	var bob := sin(_t * 2.2) * 2.0
 	var scale_f := minf(size.x / 1280.0, size.y / 720.0)
-	var ground_y := base.y + 105.0 * scale_f
-	# Foco cenital cálido y suelo con degradado hacia los lados.
-	for i in 5:
-		draw_circle(Vector2(base.x, ground_y - 120.0 * scale_f), (330.0 - i * 45.0) * scale_f, Color(UITheme.ACCENT.r, UITheme.ACCENT.g, UITheme.ACCENT.b, 0.03 + i * 0.012))
+	# La línea del suelo toca la parte baja de las ruedas de esta moto (misma cuenta que BikeArt.draw_static).
+	var stats := VehicleStats.from_data(vehicle)
+	var drop := stats.wheel_radius + 14.0 - stats.susp_travel * 0.4 * 0.95
+	var hero_scale := 1.7 * scale_f
+	var ground_y := base.y + (drop + stats.wheel_radius) * hero_scale
+	_draw_ground(ground_y)
 	draw_line(Vector2(base.x - 380.0 * scale_f, ground_y), Vector2(base.x + 320.0 * scale_f, ground_y), Color(1, 1, 1, 0.5), 2.0)
 	draw_line(Vector2(base.x - 380.0 * scale_f, ground_y + 5), Vector2(base.x + 320.0 * scale_f, ground_y + 5), Color(UITheme.ACCENT.r, UITheme.ACCENT.g, UITheme.ACCENT.b, 0.25), 6.0)
 	for i in 7:
@@ -55,4 +57,17 @@ func _draw_hero() -> void:
 		var y := base.y - 70.0 * scale_f + i * 26.0 * scale_f
 		var x1 := base.x - 150.0 * scale_f - phase * 280.0 * scale_f
 		draw_line(Vector2(x1, y), Vector2(x1 - (50.0 + i * 12.0) * scale_f, y), Color(1, 1, 1, 0.18 * (1.0 - phase)), 2.0, true)
-	BikeArt.draw_static(self, vehicle, base + Vector2(0.0, bob), 1.7 * scale_f)
+	BikeArt.draw_static(self, vehicle, base + Vector2(0.0, bob), hero_scale, _t * 3.2)
+
+
+## Suelo sólido de lado a lado: tapa el fondo por debajo de la línea donde apoya la moto.
+func _draw_ground(ground_y: float) -> void:
+	var h := size.y - ground_y
+	if h <= 0.0:
+		return
+	var top := Color(0.36, 0.17, 0.11, 0.97)
+	var bottom := Color(0.10, 0.05, 0.04, 1.0)
+	draw_polygon(PackedVector2Array([Vector2(0, ground_y), Vector2(size.x, ground_y), Vector2(size.x, size.y), Vector2(0, size.y)]),
+		PackedColorArray([top, top, bottom, bottom]))
+	draw_rect(Rect2(0.0, ground_y, size.x, 4.0), Color(0.80, 0.42, 0.24, 0.9))
+	draw_rect(Rect2(0.0, ground_y + 4.0, size.x, 6.0), Color(0.0, 0.0, 0.0, 0.25))

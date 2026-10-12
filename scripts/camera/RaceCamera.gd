@@ -9,8 +9,8 @@ extends Camera2D
 @export var vertical_offset: float = -60.0     ## Desplazamiento fijo (negativo = ver más arriba).
 @export var follow_rate: float = 5.0           ## Rapidez de seguimiento (1/s).
 @export var look_rate: float = 2.2             ## Rapidez con que cambia la anticipación.
-@export var zoom_near: float = 0.74
-@export var zoom_far: float = 0.56
+@export var zoom_near: float = 0.95
+@export var zoom_far: float = 0.74
 @export var zoom_speed_ref: float = 1200.0     ## Velocidad a la que se alcanza zoom_far.
 @export var zoom_rate: float = 1.5
 
@@ -20,7 +20,7 @@ var max_x: float = INF   ## Tope horizontal: la cámara se queda aquí (la meta)
 var render_source: MotorcycleVisual
 var _look: Vector2 = Vector2.ZERO
 var _frozen: bool = false
-var _zoom_now: float = 0.74
+var _zoom_now: float = 0.95
 var _shake: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -63,8 +63,8 @@ func _process(delta: float) -> void:
 	if target == null or _frozen:
 		return
 	var vel := Vector2.ZERO
-	if target is RigidBody2D:
-		vel = (target as RigidBody2D).linear_velocity
+	if "linear_velocity" in target:
+		vel = target.linear_velocity
 	var want_look := Vector2(
 		clampf(vel.x * look_ahead_time, -max_look_ahead, max_look_ahead),
 		clampf(vel.y * look_ahead_time * 0.4, -140.0, 140.0))
