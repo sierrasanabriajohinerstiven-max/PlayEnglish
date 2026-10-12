@@ -52,6 +52,7 @@ func run() -> void:
 	var cps: Array[int] = []
 	race.checkpoint_passed.connect(func(i: int, _t: float) -> void: cps.append(i))
 	check(race.is_racing(), "la carrera arranca (skip_countdown)")
+	_scene.english.collected.fill(true)
 	check(race.checkpoint_total >= 4, "la carrera conoce sus checkpoints (%d)" % race.checkpoint_total)
 
 	var max_time := 520.0
