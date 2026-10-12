@@ -14,6 +14,20 @@ func run() -> void:
 	var got: Array[bool] = [true, true, true, false, true]
 	screen.open("apple", "manzana", got, 30)
 	screen.finished.connect(func(ok: bool) -> void: res.append(ok))
+	check(screen._tile_letters.size() == 4, "solo salen las letras recogidas")
+	for i in screen._tile_letters.size():
+		screen._pick(i)
+	screen._submit()
+	check(res.is_empty(), "con una letra perdida no se puede completar la palabra")
+	screen.cancel()
+	check(res == [false], "saltar la palabra no da acierto")
+	screen.queue_free()
+
+	res.clear()
+	screen = OrderScreen.new()
+	add_child(screen)
+	screen.open("apple", "manzana", [true, true, true, true, true] as Array[bool], 30)
+	screen.finished.connect(func(ok: bool) -> void: res.append(ok))
 	screen._submit()
 	check(res.is_empty(), "no se puede confirmar con huecos vacíos")
 	for ch in "APPLE":

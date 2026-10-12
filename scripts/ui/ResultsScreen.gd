@@ -60,7 +60,9 @@ func hide_screen() -> void:
 func show_result(result: RaceResult, breakdown: Dictionary, standings: Array, track_name: String) -> void:
 	for c in _content.get_children():
 		c.queue_free()
-	_content.add_child(UITheme.title("RACE FINISHED", 44, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	_content.add_child(UITheme.title("DEFEAT" if result.lost else "RACE FINISHED", 44, UITheme.BAD if result.lost else UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	if result.lost:
+		_content.add_child(UITheme.label("You crossed the line without every letter", 20, UITheme.BAD, HORIZONTAL_ALIGNMENT_CENTER))
 	_content.add_child(UITheme.label(track_name, 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 
 	for e: Dictionary in standings:

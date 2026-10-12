@@ -5,7 +5,8 @@ extends CanvasLayer
 signal finished(correct: bool)
 
 const TILE := Vector2(96, 96)
-const NOTE_NORMAL := "The dim letters were not picked up on the track"
+const NOTE_NORMAL := "Put every letter in its place"
+const NOTE_MISSING := "You missed letters on the track. The word cannot be completed: no rewards"
 const NOTE_LATE := "Time is up: you can still order it, but with no bonus"
 
 var _word: String = ""
@@ -19,6 +20,7 @@ var _left: float = 0.0
 var _total: float = 1.0
 var _done: bool = false
 var _timed_out: bool = false
+var _missing: bool = false
 var _note: Label
 
 
@@ -63,19 +65,18 @@ func open(word: String, meaning: String, collected: Array[bool], seconds: int) -
 		slots.add_child(s)
 		_slot_btns.append(s)
 
-	_tile_letters = _shuffled(_word)
+	_tile_letters = _shuffled(_got(collected))
+	_missing = _tile_letters.size() < _word.length()
 	var tiles := HBoxContainer.new()
 	tiles.alignment = BoxContainer.ALIGNMENT_CENTER
 	tiles.add_theme_constant_override("separation", 12)
 	box.add_child(tiles)
-	var tile_hint := _tile_collected(collected)
 	for i in _tile_letters.size():
 		var t := UITheme.button(_tile_letters[i], _pick.bind(i), false, 56)
 		t.custom_minimum_size = TILE
-		t.modulate.a = 1.0 if tile_hint[i] else 0.55
 		tiles.add_child(t)
 		_tile_btns.append(t)
-	_note = UITheme.label(NOTE_NORMAL, 18, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	_note = UITheme.label(NOTE_MISSING if _missing else NOTE_NORMAL, 18, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	box.add_child(_note)
 
 	var row := HBoxContainer.new()
@@ -84,25 +85,22 @@ func open(word: String, meaning: String, collected: Array[bool], seconds: int) -
 	var clear_btn := UITheme.button("CLEAR", _remove_last, false, 28)
 	clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(clear_btn)
-	_confirm = UITheme.button("CONFIRM", _submit, true, 28)
+	_confirm = UITheme.button("SKIP" if _missing else "CONFIRM", cancel if _missing else _submit, true, 28)
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_confirm)
 	_refresh()
-	_tile_btns[0].grab_focus()
+	if _tile_btns.is_empty():
+		_confirm.grab_focus()
+	else:
+		_tile_btns[0].grab_focus()
 
 
-## Marca qué fichas corresponden a letras recogidas (por conteo de cada letra).
-func _tile_collected(collected: Array[bool]) -> Array[bool]:
-	var pool := {}
+## Solo las letras que se recogieron en la pista.
+func _got(collected: Array[bool]) -> String:
+	var out := ""
 	for i in _word.length():
 		if collected[i]:
-			pool[_word[i]] = int(pool.get(_word[i], 0)) + 1
-	var out: Array[bool] = []
-	for ch in _tile_letters:
-		var n := int(pool.get(ch, 0))
-		out.append(n > 0)
-		if n > 0:
-			pool[ch] = n - 1
+			out += _word[i]
 	return out
 
 
@@ -163,7 +161,7 @@ func _refresh() -> void:
 	for i in _tile_btns.size():
 		_tile_btns[i].disabled = i in _placed
 		_tile_btns[i].queue_redraw()
-	_confirm.disabled = _placed.size() != _word.length()
+	_confirm.disabled = not _missing and _placed.size() != _word.length()
 	_confirm.queue_redraw()
 
 
@@ -175,7 +173,8 @@ func _process(delta: float) -> void:
 	_timer_bar.queue_redraw()
 	if _left <= 0.0 and not _timed_out:
 		_timed_out = true
-		_note.text = NOTE_LATE
+		if not _missing:
+			_note.text = NOTE_LATE
 		_note.add_theme_color_override("font_color", UITheme.BAD)
 
 

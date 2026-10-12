@@ -14,6 +14,8 @@ var crashes: int = 0
 var coins_collected: int = 0
 var reward_coins: int = 0
 var new_record: bool = false
+## Cruzó la meta sin todas las letras: cuenta como derrota.
+var lost: bool = false
 var previous_record: float = 0.0
 
 ## Texto mm:ss.cc para mostrar tiempos.

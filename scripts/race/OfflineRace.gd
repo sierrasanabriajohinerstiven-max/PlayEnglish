@@ -19,12 +19,13 @@ func _ready() -> void:
 		Log.error("Race cancelled: missing data (bike=%s track=%s)" % [request.vehicle_id, request.track_id], "OfflineRace")
 		return
 	var stats := ProgressionManager.build_stats(SaveManager.data, vehicle)
-	build_race_world(vehicle, track_def, stats, "TUTORIAL" if _is_tutorial() else ("TRAINING" if _is_training() else "RACE"))
+	TrackData.active_level = _level_index()
+	build_race_world(vehicle, track_def if _is_training() else track_def.unrolled(), stats, "TUTORIAL" if _is_tutorial() else ("TRAINING" if _is_training() else "RACE"))
 	english = EnglishRace.new()
 	english.name = "English"
 	add_child(english)
 	english.setup(self)
-	if _is_tutorial():
+	if _is_tutorial() or track_def.id == &"practica":
 		var guide := TutorialGuide.new()
 		guide.name = "Tutorial"
 		add_child(guide)
@@ -42,6 +43,19 @@ func _ready() -> void:
 	_start_race()
 
 
+## Nivel de inglés elegido (0 = A1 ... 4 = C1): decide qué obstáculos tiene el mapa. `--level=N` lo fuerza (solo desarrollo).
+func _level_index() -> int:
+	if OS.is_debug_build():
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--level="):
+				return clampi(int(a.substr(8)), 0, 4)
+	return maxi(EnglishData.LEVELS.find(EnglishData.level()), 0)
+
+
+func _exit_tree() -> void:
+	TrackData.active_level = 4
+
+
 func _is_training() -> bool:
 	return request.mode == &"training" or _is_tutorial()
 
@@ -57,6 +71,7 @@ func _start_race() -> void:
 	track.reset_checkpoints()
 	english.begin()
 	race.reset()
+	race.laps_total = 1 if _is_training() else maxi(track_data.laps, 1)
 	moto.recover(track.spawn_transform(moto.ride_height()))
 	moto.set_drive_enabled(false)
 	camera.snap_to_target()
@@ -73,6 +88,10 @@ func on_restart_pressed() -> void:
 	restart()
 
 
+func on_nitro_collected(_index: int) -> void:
+	english.add_nitro(EnglishRace.NITRO_PICKUP_SECONDS)
+
+
 func _on_race_started() -> void:
 	moto.set_drive_enabled(true)
 
@@ -81,9 +100,15 @@ func _on_race_finished(result: RaceResult) -> void:
 	Log.info("Finish: %s | crashes %d | coins %d" % [RaceResult.format_time(result.time), result.crashes, result.coins_collected], "OfflineRace")
 	moto.set_drive_enabled(false)
 	moto.intent.clear()
-	result.players = 1
-	result.position = 1
-	last_breakdown = RewardCalculator.compute(track_data, true, result.time, result.coins_collected, 1, 1, _is_training())
+	var training := _is_training()
+	var cc := ProgressionManager.effective_cc(SaveManager.data, vehicle_data)
+	var bots: Array[Dictionary] = [] if training else BotField.build(track_data, cc, track_data.laps)
+	result.players = 1 if training else bots.size() + 1
+	result.lost = not training and not english.collected.all(func(c: bool) -> bool: return c)
+	if result.lost:
+		result.finished = false
+	result.position = 1 if training else (result.players if result.lost else BotField.position_for(bots, result.time))
+	last_breakdown = RewardCalculator.compute(track_data, not result.lost, result.time, result.coins_collected, result.position, result.players, training, cc, not training)
 	ProgressionManager.apply_race_result(SaveManager.data, track_data, result, last_breakdown, _is_training())
 	SaveManager.commit()
 	last_result = result
@@ -93,7 +118,7 @@ func _on_race_finished(result: RaceResult) -> void:
 		return
 	pause_menu.enabled = false
 	touch.release_all()
-	var extra: Dictionary = await english.ask_order(not _is_training())
+	var extra: Dictionary = await english.ask_order(not training and not result.lost)
 	if gen != _generation:
 		return
 	var bonus := int(extra.word) + int(extra.tricks)
@@ -105,9 +130,9 @@ func _on_race_finished(result: RaceResult) -> void:
 		SaveManager.data.stats["coins_earned"] = int(SaveManager.data.stats.get("coins_earned", 0)) + bonus
 		result.reward_coins += bonus
 		SaveManager.commit()
-	var standings := [{
+	var standings: Array = [{
 		"name": SaveManager.data.player_name, "position": 1, "time": result.time,
 		"finished": true, "is_local": true,
-	}]
+	}] if training else BotField.standings(bots, SaveManager.data.player_name, result.time, not result.lost)
 	touch.release_all()
 	results.show_result(result, last_breakdown, standings, track_data.display_name)

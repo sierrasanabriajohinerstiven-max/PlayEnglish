@@ -70,6 +70,62 @@ func set_word(level: String, length: int, meaning: String, picked: Array[String]
 	_mean_label.text = meaning
 
 
+## Centro de la casilla i del panel, en pantalla.
+func slot_center(i: int) -> Vector2:
+	var n := maxi(_slots.count, 1)
+	var gap := 6.0
+	var w := minf(46.0, (_slots.size.x - gap * float(n - 1)) / float(n))
+	return _slots.global_position + Vector2(float(i) * (w + gap) + w * 0.5, 27.0)
+
+
+## La letra aparece sobre el piloto, se queda un momento y vuela a su casilla del panel.
+func fly_letter(letter: String, kind: StringName, from: Callable, slot: int, on_done: Callable) -> void:
+	var f := FlyingLetter.new()
+	f.setup(letter, kind, from, slot_center(slot), on_done)
+	add_child(f)
+
+
+class FlyingLetter extends Node2D:
+	var letter: String = ""
+	var kind: StringName = &"moneda"
+	var follow: Callable
+	var target: Vector2
+	var done: Callable
+	var _t: float = 0.0
+
+	func setup(p_letter: String, p_kind: StringName, p_from: Callable, p_target: Vector2, p_done: Callable) -> void:
+		letter = p_letter
+		kind = p_kind
+		follow = p_from
+		target = p_target
+		done = p_done
+		z_index = 50
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var hold := 0.7
+		var fly := 0.55
+		var base: Vector2 = follow.call()
+		if _t < hold:
+			var k := minf(_t / 0.25, 1.0)
+			position = base + Vector2(0.0, -120.0 - 10.0 * sin(_t * 8.0))
+			scale = Vector2.ONE * (0.3 + 0.9 * sin(k * PI * 0.5))
+		else:
+			var k := clampf((_t - hold) / fly, 0.0, 1.0)
+			var e := k * k * (3.0 - 2.0 * k)
+			position = (base + Vector2(0.0, -120.0)).lerp(target, e) + Vector2(0.0, -60.0 * sin(e * PI))
+			scale = Vector2.ONE * lerpf(1.2, 0.8, e)
+			if k >= 1.0:
+				if done.is_valid():
+					done.call()
+				queue_free()
+				return
+		queue_redraw()
+
+	func _draw() -> void:
+		LetterPickup.draw_tile(self, kind, letter, _t)
+
+
 func set_nitro(fraction: float) -> void:
 	_nitro.value = fraction
 	_nitro.queue_redraw()

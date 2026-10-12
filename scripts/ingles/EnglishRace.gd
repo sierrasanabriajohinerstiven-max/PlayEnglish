@@ -3,6 +3,8 @@ extends Node
 ## Palabra por letras, piruetas con nitro y orden de la palabra en la meta.
 
 const NITRO_SECONDS := 3.0
+const NITRO_PICKUP_SECONDS := 2.5   ## Segundos de nitro que da cada bidón.
+const NITRO_MAX := 6.0              ## Tope acumulable.
 const NITRO_ACCEL := 700.0
 const NITRO_SPEED_CAP := 1.25
 
@@ -58,35 +60,76 @@ func _clear_letters() -> void:
 
 
 func _spawn_letters() -> void:
-	var coins := scene.track.coins
-	if coins.size() < word.length() + 2:
-		return
-	var step := float(coins.size()) / float(word.length() + 1)
+	var spots := _peaks()
+	if spots.size() < word.length():
+		spots = scene.track.geometry.coins
+		if spots.size() < word.length() + 2:
+			return
+	var step := float(spots.size()) / float(word.length())
 	var order := EnglishData.letter_order(word.length())
 	for k in word.length():
-		var coin := coins[int(step * float(k + 1))]
-		coin.taken = true
-		coin.hide()
-		coin.set_deferred("monitoring", false)
+		var spot := spots[mini(int(step * (float(k) + 0.5)), spots.size() - 1)]
 		var l := LetterPickup.new()
 		scene.track.add_child(l)
-		l.build(order[k], word[order[k]].to_upper(), coin.position)
+		l.style = LetterPickup.style_for(scene.track_data.biome)
+		l.build(order[k], word[order[k]].to_upper(), spot)
 		l.picked.connect(_on_letter)
 		_letters.append(l)
 
 
+## Cimas del relieve (máximos locales) fuera de la salida, la meta y las estructuras.
+func _peaks() -> Array[Vector2]:
+	var pts := scene.track.points
+	var td := scene.track_data
+	var lo := td.start_length + 1500.0
+	var hi := pts[pts.size() - 1].x - td.end_length - 2200.0
+	var found: Array[Vector2] = []
+	var win := 14
+	var i := win
+	while i < pts.size() - win:
+		var p := pts[i]
+		if p.x < lo or p.x > hi:
+			i += 1
+			continue
+		var top := true
+		for k in range(i - win, i + win + 1):
+			if pts[k].y < p.y:
+				top = false
+				break
+		if top and (found.is_empty() or p.x - found[found.size() - 1].x > 600.0):
+			found.append(p)
+			i += win
+		else:
+			i += 1
+	var out: Array[Vector2] = []
+	for f in found:
+		out.append(f + Vector2(0.0, -70.0))
+	return out
+
+
 func _on_letter(i: int) -> void:
 	collected[i] = true
-	picked.append(word[i].to_upper())
+	var letter := word[i].to_upper()
 	AudioManager.play_sfx(&"coin", -2.0, 1.25)
-	hud.set_word(level, word.length(), meaning, picked)
+	var slot := picked.size()
+	picked.append(letter)
+	var anchor := func() -> Vector2:
+		return scene.get_viewport().get_canvas_transform() * scene.moto.chassis.global_position
+	hud.fly_letter(letter, LetterPickup.style_for(scene.track_data.biome), anchor, slot, func() -> void:
+		hud.set_word(level, word.length(), meaning, picked))
+
+
+## Suma segundos de nitro (bidones de la pista). Se acumulan hasta NITRO_MAX.
+func add_nitro(seconds: float) -> void:
+	_nitro = minf(maxf(_nitro, 0.0) + seconds, NITRO_MAX)
+	hud.set_nitro(_nitro / NITRO_MAX)
 
 
 func _on_trick(flips: int, backward: bool) -> void:
 	tricks += flips
 	var coins := flips * (EnglishData.BACKFLIP_COINS if backward else EnglishData.FRONTFLIP_COINS)
 	trick_coins += coins
-	_nitro = NITRO_SECONDS
+	_nitro = minf(maxf(_nitro, 0.0) + NITRO_SECONDS, NITRO_MAX)
 	var kind := "BACKFLIP" if backward else "FRONTFLIP"
 	if flips > 1:
 		kind += "  x%d" % flips
@@ -106,8 +149,8 @@ func _physics_process(delta: float) -> void:
 	var ch := moto.chassis
 	if moto.state == Motorcycle.State.ACTIVE and moto.physics.drive_enabled \
 			and ch.linear_velocity.length() < moto.stats.max_speed * NITRO_SPEED_CAP:
-		ch.apply_central_force(Vector2.RIGHT.rotated(ch.rotation) * ch.mass * NITRO_ACCEL)
-	hud.set_nitro(maxf(_nitro, 0.0) / NITRO_SECONDS)
+		moto.rig.push_body(Vector2.RIGHT.rotated(ch.rotation) * moto.stats.chassis_mass * NITRO_ACCEL)
+	hud.set_nitro(maxf(_nitro, 0.0) / NITRO_MAX)
 
 
 func order_open() -> bool:
