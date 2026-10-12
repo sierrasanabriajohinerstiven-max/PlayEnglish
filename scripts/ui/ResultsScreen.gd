@@ -1,6 +1,6 @@
 class_name ResultsScreen
 extends CanvasLayer
-## Pantalla de "CARRERA TERMINADA": puestos, tiempo, récord, desglose de
+## Pantalla de "RACE FINISHED": puestos, tiempo, récord, desglose de
 ## monedas y botones. Es solo presentación: recibe los datos ya calculados
 ## (offline: por el cliente local; online: por el servidor).
 
@@ -60,23 +60,27 @@ func hide_screen() -> void:
 func show_result(result: RaceResult, breakdown: Dictionary, standings: Array, track_name: String) -> void:
 	for c in _content.get_children():
 		c.queue_free()
-	_content.add_child(UITheme.title("CARRERA TERMINADA", 44, UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	_content.add_child(UITheme.title("DEFEAT" if result.lost else "RACE FINISHED", 44, UITheme.BAD if result.lost else UITheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	if result.lost:
+		_content.add_child(UITheme.label("You crossed the line without every letter", 20, UITheme.BAD, HORIZONTAL_ALIGNMENT_CENTER))
 	_content.add_child(UITheme.label(track_name, 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 
 	for e: Dictionary in standings:
 		_content.add_child(_standing_row(e))
-	_content.add_child(UITheme.label("Tiempo", 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	_content.add_child(UITheme.label("Time", 20, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	_content.add_child(UITheme.title(RaceResult.format_time(result.time), 60, UITheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
 	if result.new_record:
-		_content.add_child(UITheme.label("¡NUEVO RÉCORD PERSONAL!", 28, UITheme.GOOD, HORIZONTAL_ALIGNMENT_CENTER))
+		_content.add_child(UITheme.label("NEW PERSONAL BEST!", 28, UITheme.GOOD, HORIZONTAL_ALIGNMENT_CENTER))
 	elif result.previous_record > 0.0:
-		_content.add_child(UITheme.label("Récord: " + RaceResult.format_time(result.previous_record), 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+		_content.add_child(UITheme.label("Best: " + RaceResult.format_time(result.previous_record), 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	_content.add_child(UITheme.spacer(2))
 	var lines := [
-		["Meta", breakdown.get("finish", 0)],
-		["Bonificación de tiempo", breakdown.get("time_bonus", 0)],
-		["Puesto", breakdown.get("position_bonus", 0)],
-		["Monedas recogidas", breakdown.get("pickups", 0)],
+		["Finish", breakdown.get("finish", 0)],
+		["Time bonus", breakdown.get("time_bonus", 0)],
+		["Position", breakdown.get("position_bonus", 0)],
+		["Coins collected", breakdown.get("pickups", 0)],
+		["Word", breakdown.get("word", 0)],
+		["Tricks", breakdown.get("tricks", 0)],
 	]
 	for l: Array in lines:
 		if int(l[1]) > 0:
@@ -85,10 +89,10 @@ func show_result(result: RaceResult, breakdown: Dictionary, standings: Array, tr
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 18)
-	_replay_btn = UITheme.button("VOLVER A JUGAR", func() -> void: replay_requested.emit(), true, 28)
+	_replay_btn = UITheme.button("PLAY AGAIN", func() -> void: replay_requested.emit(), true, 28)
 	_replay_btn.custom_minimum_size.y = 64
 	_replay_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_back_btn = UITheme.button("VOLVER AL LOBBY" if online else "MENÚ", func() -> void: back_requested.emit(), false, 28)
+	_back_btn = UITheme.button("BACK TO LOBBY" if online else "MENU", func() -> void: back_requested.emit(), false, 28)
 	_back_btn.custom_minimum_size.y = 64
 	_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_child(_replay_btn)
@@ -109,10 +113,10 @@ func _standing_row(e: Dictionary) -> Control:
 	badge.custom_minimum_size = Vector2(40, 40)
 	row.add_child(badge)
 	var name_col := UITheme.ACCENT if e.get("is_local", false) else UITheme.TEXT
-	var name_label := UITheme.label(str(e.get("name", "Jugador")), 26, name_col)
+	var name_label := UITheme.label(str(e.get("name", "Player")), 26, name_col)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
-	var t := "ABANDONÓ" if not e.get("finished", true) else RaceResult.format_time(float(e.get("time", 0.0)))
+	var t := "LEFT" if not e.get("finished", true) else RaceResult.format_time(float(e.get("time", 0.0)))
 	row.add_child(UITheme.label(t, 24, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT))
 	return row
 

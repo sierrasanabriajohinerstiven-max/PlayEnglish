@@ -12,6 +12,7 @@ signal countdown_tick(value: int)   ## 3, 2, 1, 0 (= GO)
 signal race_started
 signal checkpoint_passed(index: int, time: float)
 signal race_finished(result: RaceResult)
+signal lap_completed(lap: int, time: float)   ## Empieza la vuelta `lap` (2, 3...).
 
 enum State { PREPARING, COUNTDOWN, RACING, FINISHED }
 
@@ -24,6 +25,9 @@ var checkpoint_total: int = 0
 var last_checkpoint: int = -1
 var crashes: int = 0
 var coins_collected: int = 0
+var laps_total: int = 1
+var lap: int = 1
+var lap_times: Array[float] = []
 
 var _countdown_left: float = 0.0
 var _last_tick: int = -1
@@ -44,6 +48,8 @@ func reset() -> void:
 	last_checkpoint = -1
 	crashes = 0
 	coins_collected = 0
+	lap = 1
+	lap_times.clear()
 	_last_tick = -1
 	state_changed.emit(state)
 
@@ -135,6 +141,12 @@ func register_coin() -> void:
 ## Devuelve true si la meta fue válida (todos los checkpoints cruzados).
 func register_finish(track_id: StringName, vehicle_id: StringName) -> bool:
 	if state != State.RACING or last_checkpoint != checkpoint_total - 1:
+		return false
+	if lap < laps_total:
+		lap_times.append(elapsed)
+		lap += 1
+		last_checkpoint = -1
+		lap_completed.emit(lap, elapsed)
 		return false
 	state = State.FINISHED
 	state_changed.emit(state)

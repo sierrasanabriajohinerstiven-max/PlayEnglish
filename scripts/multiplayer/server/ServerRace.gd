@@ -188,7 +188,7 @@ func _disqualify(r: Racer, reason: String) -> void:
 	r.disqualified = true
 	r.dnf = true
 	r.dnf_reason = "descalificado:" + reason
-	Log.warn("Jugador %s (peer %d) descalificado: %s" % [r.player_name, r.peer_id, reason], "ServerRace")
+	Log.warn("Player %s (peer %d) disqualified: %s" % [r.player_name, r.peer_id, reason], "ServerRace")
 	event.emit(r.slot, "disqualified", {"reason": reason})
 	_check_over()
 

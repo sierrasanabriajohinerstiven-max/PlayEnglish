@@ -32,9 +32,9 @@ func _process(_delta: float) -> void:
 	if moto == null or not _label.visible:
 		return
 	var p := moto.physics
-	_label.text = "%d FPS | vel %4.0f px/s | rueda %5.1f rad/s | ángulo %4.0f° | %s%s\nsusp T %.2f D %.2f | terreno %s | aire=%s" % [
+	_label.text = "%d FPS | speed %4.0f px/s | wheel %5.1f rad/s | angle %4.0f° | %s%s\nsusp F %.2f R %.2f | terrain %s | air=%s" % [
 		Engine.get_frames_per_second(), moto.speed(), moto.rear_wheel.angular_velocity,
-		rad_to_deg(moto.chassis.rotation), "CAÍDA" if moto.state == Motorcycle.State.CRASHED else "OK",
+		rad_to_deg(moto.chassis.rotation), "CRASH" if moto.state == Motorcycle.State.CRASHED else "OK",
 		"" if p.drive_enabled else " (motor off)",
 		moto.rear_susp.compression, moto.front_susp.compression,
 		moto.rear_wheel.terrain_id, p.airborne]

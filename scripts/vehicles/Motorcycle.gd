@@ -32,6 +32,7 @@ var front_wheel: Wheel
 var rear_susp: Suspension
 var front_susp: Suspension
 var physics: VehiclePhysics
+var rig: VerletRig
 var controller: VehicleController
 var crash_detector: CrashDetector
 var visual: MotorcycleVisual
@@ -49,11 +50,6 @@ func build(p_data: VehicleData, p_stats: VehicleStats, terrains: Dictionary,
 		spawn_xform: Transform2D, local_player: bool = true, with_visual: bool = true) -> void:
 	data = p_data
 	stats = p_stats
-	var rear_axis := REAR_AXIS.normalized()
-	var front_axis := FRONT_AXIS.normalized()
-	var rear_anchor := rear_anchor_local(stats)
-	var front_anchor := front_anchor_local(stats)
-	var d0 := stats.susp_travel * START_TRAVEL_FRACTION
 	_rear_rest = rear_wheel_local(stats, 1.0 - START_TRAVEL_FRACTION)
 	_front_rest = front_wheel_local(stats, 1.0 - START_TRAVEL_FRACTION)
 
@@ -68,13 +64,8 @@ func build(p_data: VehicleData, p_stats: VehicleStats, terrains: Dictionary,
 	rear_wheel.touched_down.connect(_on_wheel_touched_down)
 	front_wheel.touched_down.connect(_on_wheel_touched_down)
 
-	_add_groove(rear_anchor, rear_axis, d0, rear_wheel, spawn_xform)
-	_add_groove(front_anchor, front_axis, d0, front_wheel, spawn_xform)
-
 	rear_susp = Suspension.new()
-	rear_susp.setup(chassis, rear_wheel, rear_anchor, rear_axis, stats)
 	front_susp = Suspension.new()
-	front_susp.setup(chassis, front_wheel, front_anchor, front_axis, stats)
 
 	if local_player:
 		controller = VehicleController.new()
@@ -85,7 +76,10 @@ func build(p_data: VehicleData, p_stats: VehicleStats, terrains: Dictionary,
 	physics = VehiclePhysics.new()
 	physics.name = "Physics"
 	add_child(physics)
-	physics.setup(stats, chassis, rear_wheel, front_wheel, rear_susp, front_susp, intent, terrains)
+	rig = VerletRig.new()
+	rig.setup(stats, chassis, rear_wheel, front_wheel, intent)
+	rig.place(spawn_xform)
+	physics.setup(stats, chassis, rear_wheel, front_wheel, rear_susp, front_susp, intent, terrains, rig)
 
 	crash_detector = CrashDetector.new()
 	crash_detector.setup(chassis, rear_wheel, front_wheel)
@@ -129,19 +123,6 @@ func _make_wheel(wheel_name: String, local_pos: Vector2, spawn_xform: Transform2
 	return w
 
 
-func _add_groove(anchor_local: Vector2, axis_local: Vector2, d_start: float, wheel: Wheel, spawn_xform: Transform2D) -> void:
-	var joint := GrooveJoint2D.new()
-	# +Y local del joint apunta a lo largo del eje de la suspensión.
-	var angle := axis_local.angle() - PI * 0.5
-	joint.global_transform = Transform2D(angle + spawn_xform.get_rotation(), spawn_xform * anchor_local)
-	joint.length = stats.susp_travel
-	joint.initial_offset = d_start
-	joint.disable_collision = true
-	joint.node_a = chassis.get_path()
-	joint.node_b = wheel.get_path()
-	add_child(joint)
-
-
 func _physics_process(delta: float) -> void:
 	_update_dirt(delta)
 	if state != State.ACTIVE or crash_detector == null:
@@ -154,6 +135,7 @@ func _physics_process(delta: float) -> void:
 func _crash(reason: StringName) -> void:
 	state = State.CRASHED
 	condition.hit(0.07)
+	rig.limit_spin(5.0)
 	_dismount()
 	physics.drive_enabled = false
 	if controller != null:
@@ -171,7 +153,7 @@ func _dismount() -> void:
 	# con la fuerza suficiente para separarse de la moto aunque esta quede boca abajo.
 	var heading := 1.0 if v.x >= 0.0 else -1.0
 	var up_dir := (Vector2.UP * 0.65 + Vector2.UP.rotated(chassis.rotation) * 0.35).normalized()
-	var eject := Vector2(heading, 0.0) * v.length() * 0.28 + up_dir * clampf(v.length() * 0.45, 140.0, 430.0)
+	var eject := Vector2(heading, 0.0) * v.length() * 0.14 + up_dir * clampf(v.length() * 0.3, 100.0, 300.0)
 	ragdoll = RiderRagdoll.spawn(self, visual.look if visual.look != null else data, chassis.global_transform,
 		visual.lean_value(), visual.crouch_value(), v, chassis.angular_velocity, eject)
 	ragdoll.condition = condition
@@ -181,6 +163,15 @@ func _dismount() -> void:
 
 
 ## Restaura la moto y al piloto (nueva carrera): sin daños, sin barro ni sangre.
+## Viento, gasolina y gravedad del mapa (TrackData).
+func apply_hazards(t: TrackData) -> void:
+	physics.wind = t.wind * (1.0 - data.wind_resist)
+	physics.fuel_drain = t.fuel_drain * data.fuel_economy
+	physics.gravity_scale = t.gravity_scale
+	rig.gravity_scale = t.gravity_scale
+	physics.refuel()
+
+
 func repair() -> void:
 	condition.reset()
 
@@ -205,7 +196,8 @@ func _on_part_lost(part: StringName) -> void:
 		&"exhaust": pos = xf * Vector2(-70.0, -6.0)
 		&"shroud": pos = xf * Vector2(34.0, -6.0)
 	var vel := chassis.linear_velocity * 0.6 + Vector2(randf_range(-90.0, 90.0), -randf_range(140.0, 300.0))
-	BikeDebris.spawn(self, part, visual.look if visual.look != null else data, Transform2D(chassis.global_rotation, pos), vel, randf_range(-8.0, 8.0))
+	# Diferido: el golpe llega durante el paso de física y no se puede crear un cuerpo ahí mismo.
+	BikeDebris.spawn.call_deferred(self, part, visual.look if visual.look != null else data, Transform2D(chassis.global_rotation, pos), vel, randf_range(-8.0, 8.0))
 
 
 ## Suciedad: el barro y los charcos ensucian la moto cuando las ruedas van deprisa.
@@ -245,12 +237,10 @@ func _on_wheel_touched_down(impact_speed: float) -> void:
 
 ## Coloca la moto (chasis en `xf`) sin velocidad y la deja lista para conducir.
 func teleport(xf: Transform2D) -> void:
-	_place(chassis, xf)
-	_place(rear_wheel, xf * Transform2D(0.0, _rear_rest))
-	_place(front_wheel, xf * Transform2D(0.0, _front_rest))
 	rear_wheel.reset_state()
 	front_wheel.reset_state()
 	chassis.reset_state()
+	rig.place(xf)
 	physics.reset_state()
 	crash_detector.reset()
 
@@ -283,11 +273,3 @@ func ride_height() -> float:
 
 func speed() -> float:
 	return chassis.linear_velocity.length()
-
-
-func _place(body: RigidBody2D, xf: Transform2D) -> void:
-	var rid := body.get_rid()
-	PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_TRANSFORM, xf)
-	PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, Vector2.ZERO)
-	PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_ANGULAR_VELOCITY, 0.0)
-	body.global_transform = xf

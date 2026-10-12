@@ -9,17 +9,18 @@ extends Camera2D
 @export var vertical_offset: float = -60.0     ## Desplazamiento fijo (negativo = ver más arriba).
 @export var follow_rate: float = 5.0           ## Rapidez de seguimiento (1/s).
 @export var look_rate: float = 2.2             ## Rapidez con que cambia la anticipación.
-@export var zoom_near: float = 0.74
-@export var zoom_far: float = 0.56
+@export var zoom_near: float = 0.95
+@export var zoom_far: float = 0.74
 @export var zoom_speed_ref: float = 1200.0     ## Velocidad a la que se alcanza zoom_far.
 @export var zoom_rate: float = 1.5
 
 var target: Node2D
+var max_x: float = INF   ## Tope horizontal: la cámara se queda aquí (la meta).
 ## Si existe, la posición del objetivo se toma de aquí (ya interpolada entre pasos de física).
 var render_source: MotorcycleVisual
 var _look: Vector2 = Vector2.ZERO
 var _frozen: bool = false
-var _zoom_now: float = 0.74
+var _zoom_now: float = 0.95
 var _shake: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -44,6 +45,7 @@ func snap_to_target() -> void:
 	_frozen = false
 	_look = Vector2.ZERO
 	global_position = _target_position() + Vector2(0.0, vertical_offset)
+	global_position.x = minf(global_position.x, max_x)
 	reset_smoothing()
 
 
@@ -61,14 +63,15 @@ func _process(delta: float) -> void:
 	if target == null or _frozen:
 		return
 	var vel := Vector2.ZERO
-	if target is RigidBody2D:
-		vel = (target as RigidBody2D).linear_velocity
+	if "linear_velocity" in target:
+		vel = target.linear_velocity
 	var want_look := Vector2(
 		clampf(vel.x * look_ahead_time, -max_look_ahead, max_look_ahead),
 		clampf(vel.y * look_ahead_time * 0.4, -140.0, 140.0))
 	_look = _look.lerp(want_look, 1.0 - exp(-look_rate * delta))
 
 	var desired := _target_position() + _look + Vector2(0.0, vertical_offset)
+	desired.x = minf(desired.x, max_x)
 	global_position = global_position.lerp(desired, 1.0 - exp(-follow_rate * delta))
 
 	var z_target := lerpf(zoom_near, zoom_far, clampf(vel.length() / zoom_speed_ref, 0.0, 1.0))

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_04t6s")
 id = &"suspension"
-display_name = "Suspensión"
-description = "Más recorrido y amortiguación para aterrizar mejor."
+display_name = "Suspension"
+description = "More travel and damping for better landings."
 order = 1
 costs = PackedInt32Array(200, 400, 700, 1100, 1600)
 mods = {

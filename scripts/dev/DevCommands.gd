@@ -7,8 +7,12 @@ extends Node
 ##   --screen=NOMBRE    abre una pantalla del menú (play, vehicles, upgrades, tracks, settings)
 ##   --skip-countdown   empieza la carrera sin cuenta atrás
 ##   --autodrive        mantiene el acelerador pulsado (prueba de humo)
+##   --bot              un piloto automatico juega la carrera a la vista (acelera, nivela y usa el nitro)
+##   --wheelie          con --autodrive, además se inclina atrás (caballito sostenido)
 ##   --shot=RUTA        guarda una captura PNG tras --shot-at segundos
 ##   --shot-at=S        segundo de la captura (por defecto 3)
+##   --shot-every=S     con --shot=ruta.png guarda ruta_01.png, ruta_02.png... cada S segundos
+##   --timescale=N      acelera el juego N veces
 ##   --quit-at=S        cierra el juego pasados S segundos (espera a la captura si hay)
 ##   --pause-at=S       abre el menú de pausa de la carrera en el segundo S
 ##   --near-finish      salta a 500 px de la meta con todos los checkpoints (ver resultados)
@@ -19,6 +23,8 @@ extends Node
 var _t: float = 0.0
 var _args: PackedStringArray
 var _autodrive: bool = false
+var _wheelie: bool = false
+var _bot: bool = false
 var _screen: String = ""
 var _shot_path: String = ""
 var _shot_at: float = 3.0
@@ -26,6 +32,8 @@ var _quit_at: float = -1.0
 var _pause_at: float = -1.0
 var _shot_requested: bool = false
 var _shot_saved: bool = false
+var _shot_every: float = 0.0
+var _shot_n: int = 0
 var _last_scene: Node = null
 var _stats: bool = false
 var _stats_accum: float = 0.0
@@ -56,6 +64,14 @@ func _ready() -> void:
 			_screen = a.substr(9)
 		elif a.begins_with("--shot="):
 			_shot_path = a.substr(7)
+		elif a == "--bot":
+			_bot = true
+		elif a == "--wheelie":
+			_wheelie = true
+		elif a.begins_with("--shot-every="):
+			_shot_every = float(a.substr(13))
+		elif a.begins_with("--timescale="):
+			Engine.time_scale = float(a.substr(12))
 		elif a.begins_with("--shot-at="):
 			_shot_at = float(a.substr(10))
 		elif a.begins_with("--quit-at="):
@@ -88,14 +104,21 @@ func _process(delta: float) -> void:
 	if scene != _last_scene and scene != null:
 		_last_scene = scene
 		_on_scene(scene)
+	if _bot:
+		_bot_drive()
 	if _autodrive:
 		Input.action_press(InputConfig.ACCELERATE)
+		if _wheelie:
+			Input.action_press(InputConfig.LEAN_BACK)
 	if _pause_at > 0.0 and _t >= _pause_at and _last_scene != null and _last_scene.get("pause_menu") != null:
 		_pause_at = -1.0
 		_last_scene.pause_menu.open()
-	if _shot_path != "" and not _shot_requested and _t >= _shot_at:
+	if _shot_every > 0.0 and _shot_path != "" and _t >= _shot_every * float(_shot_n + 1):
+		_shot_n += 1
+		_save_shot(_shot_path.get_basename() + "_%02d.png" % _shot_n)
+	elif _shot_every <= 0.0 and _shot_path != "" and not _shot_requested and _t >= _shot_at:
 		_shot_requested = true
-		_save_shot()
+		_save_shot(_shot_path)
 	if _quit_at > 0.0 and _t >= _quit_at and (_shot_path == "" or _shot_saved):
 		get_tree().quit()
 
@@ -142,11 +165,11 @@ func _on_scene(scene: Node) -> void:
 			scene._screens[&"vehicles"]._on_customize()  # solo desarrollo: abre el panel de personalización
 
 
-func _save_shot() -> void:
+func _save_shot(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	var err := img.save_png(_shot_path)
-	Log.info("Captura %s -> error %d" % [_shot_path, err], "DevCommands")
+	var err := img.save_png(path)
+	Log.info("Capture %s -> error %d" % [path, err], "DevCommands")
 	_shot_saved = true
 
 
@@ -177,7 +200,7 @@ func _online_bot(delta: float) -> void:
 			Customization.set_choice(p, StringName(vid), look[0], look[1])
 			p.player_name = name_
 			var err := NetworkManager.connect_to_server("127.0.0.1", NetProtocol.DEFAULT_PORT, name_, "dev-" + name_)
-			print("BOT %s conectando (%d)" % [name_, err])
+			print("BOT %s connecting (%d)" % [name_, err])
 			_bot_step = 1
 		1:
 			if not NetworkManager.is_welcomed:
@@ -195,16 +218,16 @@ func _online_bot(delta: float) -> void:
 				var f := FileAccess.open(_code_file, FileAccess.WRITE)
 				f.store_string(lobby.code())
 				f.close()
-				print("BOT host sala %s" % lobby.code())
+				print("BOT host room %s" % lobby.code())
 				_bot_step = 4
 		3:
 			if lobby.in_room:
 				lobby.set_ready(true)
-				print("BOT invitado listo en %s" % lobby.code())
+				print("BOT guest ready in %s" % lobby.code())
 				_bot_step = 5
 		4:  # anfitrión: espera al invitado listo y arranca
 			if lobby.in_room and lobby.can_start():
-				print("BOT host inicia carrera")
+				print("BOT host starts the race")
 				lobby.start_race()
 				_bot_step = 5
 
@@ -228,3 +251,32 @@ func _measure_jitter() -> void:
 		print("JITTER mean_accel=%.3f px/frame^2 (interp=%s, fps=%d)" % [sum / _jit_acc.size(), MotorcycleVisual.interpolate, Engine.get_frames_per_second()])
 		_jit_acc.clear()
 		_jit_next += 3.0
+
+
+## Piloto automatico a la vista: nivela la moto con el terreno y suelta el gas en el aire.
+func _bot_drive() -> void:
+	var scene := _last_scene
+	if scene == null or scene.get("moto") == null or scene.get("track") == null:
+		return
+	var moto: Motorcycle = scene.moto
+	if moto.state != Motorcycle.State.ACTIVE:
+		for a in InputConfig.DRIVE_ACTIONS:
+			Input.action_release(a)
+		return
+	var x := moto.chassis.global_position.x
+	var vx := moto.chassis.linear_velocity.x
+	var look := x + clampf(vx, 0.0, 900.0) * (0.3 if moto.physics.airborne else 0.05)
+	var target := TrackProfile.slope_angle_at(scene.track.points, look)
+	var err := wrapf(target - moto.chassis.rotation, -PI, PI)
+	var lean := clampf(err * 3.0 - moto.chassis.angular_velocity * 0.7, -1.0, 1.0)
+	_bot_axis(InputConfig.LEAN_FORWARD, maxf(lean, 0.0))
+	_bot_axis(InputConfig.LEAN_BACK, maxf(-lean, 0.0))
+	_bot_axis(InputConfig.ACCELERATE, 0.0 if moto.physics.airborne else 1.0)
+	_bot_axis(InputConfig.BRAKE, 0.0)
+
+
+func _bot_axis(action: StringName, strength: float) -> void:
+	if strength > 0.01:
+		Input.action_press(action, strength)
+	else:
+		Input.action_release(action)

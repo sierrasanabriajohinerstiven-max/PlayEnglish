@@ -6,7 +6,7 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 
 var player_id: String = ""
-var player_name: String = "Piloto"
+var player_name: String = "Rider"
 var coins: int = 0
 var unlocked_vehicles: Array[String] = []
 var selected_vehicle: String = "rookie"
@@ -16,7 +16,7 @@ var unlocked_tracks: Array[String] = []
 var selected_track: String = "valle_rojo"
 ## { track_id: { "time": float, "vehicle": String, "date": String } }
 var records: Dictionary = {}
-var stats: Dictionary = {"races": 0, "finished": 0, "crashes": 0, "coins_earned": 0, "wins": 0}
+var stats: Dictionary = {"races": 0, "finished": 0, "crashes": 0, "coins_earned": 0, "wins": 0, "podiums": 0}
 var settings: Dictionary = default_settings()
 ## { vehicle_id: { "paint": int, "suit": int } } índices de Customization.
 var customization: Dictionary = {}
@@ -27,7 +27,7 @@ static func default_settings() -> Dictionary:
 		"vol_master": 1.0, "vol_music": 0.7, "vol_sfx": 0.9,
 		"vol_engine": 0.7, "vol_ui": 0.9, "vol_env": 0.6,
 		"touch_opacity": 1.0, "blood": true, "fuel_enabled": false, "show_debug": false, "performance_mode": false,
-		"server_address": "127.0.0.1:%d" % NetProtocol.DEFAULT_PORT,
+		"server_address": "127.0.0.1:%d" % NetProtocol.DEFAULT_PORT, "english_level": "A1", "tutorial_done": false,
 	}
 
 
@@ -53,7 +53,7 @@ static func from_dict(d: Dictionary) -> PlayerData:
 	p.player_id = str(d.get("player_id", ""))
 	if p.player_id == "":
 		p.player_id = Crypto.new().generate_random_bytes(12).hex_encode()
-	p.player_name = str(d.get("player_name", "Piloto")).substr(0, 20)
+	p.player_name = str(d.get("player_name", "Rider")).substr(0, 20)
 	p.coins = maxi(0, int(d.get("coins", 0)))
 	p.unlocked_vehicles = _string_array(d.get("unlocked_vehicles", []))
 	p.selected_vehicle = str(d.get("selected_vehicle", "rookie"))

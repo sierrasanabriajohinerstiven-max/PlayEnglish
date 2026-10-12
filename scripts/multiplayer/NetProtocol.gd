@@ -41,19 +41,19 @@ static var _code_regex: RegEx = null
 
 static func error_text(code: String) -> String:
 	match code:
-		ERR_VERSION: return "Versión del juego incompatible con el servidor"
-		ERR_NOT_HELLO: return "Conexión no identificada"
-		ERR_BAD_REQUEST: return "Solicitud no válida"
-		ERR_ROOM_NOT_FOUND: return "No existe ninguna sala con ese código"
-		ERR_ROOM_FULL: return "La sala está llena"
-		ERR_ROOM_BUSY: return "La sala ya está en carrera"
-		ERR_NOT_HOST: return "Solo el anfitrión puede hacer eso"
-		ERR_NOT_ALL_READY: return "Todos los jugadores deben estar listos"
-		ERR_NOT_ENOUGH_PLAYERS: return "Faltan jugadores para empezar"
-		ERR_ALREADY_IN_ROOM: return "Ya estás en una sala"
-		ERR_RATE_LIMIT: return "Demasiados mensajes, espera un momento"
-		ERR_SERVER_FULL: return "El servidor está lleno"
-	return "Error de red (%s)" % code
+		ERR_VERSION: return "Game version not compatible with the server"
+		ERR_NOT_HELLO: return "Connection not identified"
+		ERR_BAD_REQUEST: return "Invalid request"
+		ERR_ROOM_NOT_FOUND: return "No room with that code"
+		ERR_ROOM_FULL: return "The room is full"
+		ERR_ROOM_BUSY: return "The room is already racing"
+		ERR_NOT_HOST: return "Only the host can do that"
+		ERR_NOT_ALL_READY: return "All players must be ready"
+		ERR_NOT_ENOUGH_PLAYERS: return "More players are needed to start"
+		ERR_ALREADY_IN_ROOM: return "You are already in a room"
+		ERR_RATE_LIMIT: return "Too many messages, wait a moment"
+		ERR_SERVER_FULL: return "The server is full"
+	return "Network error (%s)" % code
 
 
 ## Nombre seguro: sin caracteres de control, recortado y no vacío.
@@ -64,7 +64,7 @@ static func sanitize_name(raw: String) -> String:
 		if c >= 32 and c != 127:
 			out += raw[i]
 	out = out.strip_edges().substr(0, NAME_MAX)
-	return out if out != "" else "Piloto"
+	return out if out != "" else "Rider"
 
 
 static func normalize_code(raw: String) -> String:

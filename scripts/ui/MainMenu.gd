@@ -17,6 +17,7 @@ var _decor: HomeDecor
 var _vignette_tex: GradientTexture2D
 var _play: PlayScreen
 var _home_box: Control
+var _level_btn: Button
 
 
 func _ready() -> void:
@@ -38,6 +39,9 @@ func _ready() -> void:
 	_register(&"upgrades", UpgradeScreen.new())
 	_register(&"tracks", TrackScreen.new())
 	_register(&"settings", SettingsScreen.new())
+	var level_screen := LevelScreen.new()
+	_register(&"level", level_screen)
+	level_screen.tutorial_requested.connect(_start_tutorial)
 	var mp_screen := MultiplayerScreen.new()
 	var lobby_screen := LobbyScreen.new()
 	_register(&"multiplayer", mp_screen)
@@ -51,6 +55,8 @@ func _ready() -> void:
 	_play.change_track_requested.connect(func() -> void: _show(&"tracks"))
 	SaveManager.changed.connect(_refresh_coins)
 	_show_home()
+	if not bool(SaveManager.data.settings.get("tutorial_done", false)):
+		_offer_tutorial.call_deferred()
 	# Al volver de una carrera online se regresa directamente al lobby de la sala.
 	if NetworkManager.is_client_connected() and NetworkManager.lobby.in_room:
 		_open(&"lobby")
@@ -66,7 +72,7 @@ func _draw_bg() -> void:
 	if _bg_track != null:
 		Backdrop.paint(_bg, sz, Vector2(_bg_time * 120.0, 0.0), _bg_track, false)
 	# Velo oscuro azulado + líneas de velocidad + viñeta: ambiente "videojuego moderno".
-	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.03, 0.04, 0.62))
+	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.03, 0.04, 0.34))
 	for i in 14:
 		var ph := fmod(_bg_time * (0.25 + (i % 5) * 0.08) + i * 0.173, 1.0)
 		var y := sz.y * (0.1 + 0.8 * fmod(i * 0.381, 1.0))
@@ -104,13 +110,15 @@ func _build_home() -> void:
 	box.position = Vector2(86, 200)
 	box.custom_minimum_size = Vector2(420, 0)
 	_home.add_child(box)
-	box.add_child(_hb("JUGAR", func() -> void: _show(&"play"), true, 36))
-	box.add_child(_hb("MULTIJUGADOR", func() -> void: _show(&"multiplayer"), false, 30))
+	box.add_child(_hb("PLAY", func() -> void: _show(&"play"), true, 36))
+	box.add_child(_hb("MULTIPLAYER", func() -> void: _show(&"multiplayer"), false, 30))
 	box.add_child(_hb("GARAGE", func() -> void: _show(&"vehicles"), false, 30))
-	box.add_child(_hb("PISTAS", func() -> void: _show(&"tracks"), false, 30))
-	box.add_child(_hb("AJUSTES", func() -> void: _show(&"settings"), false, 30))
+	box.add_child(_hb("TRACKS", func() -> void: _show(&"tracks"), false, 30))
+	_level_btn = _hb("", func() -> void: _show(&"level"), false, 30)
+	box.add_child(_level_btn)
+	box.add_child(_hb("SETTINGS", func() -> void: _show(&"settings"), false, 30))
 	if not GameManager.is_mobile:
-		box.add_child(_hb("SALIR", func() -> void: get_tree().quit(), false, 26))
+		box.add_child(_hb("QUIT", func() -> void: get_tree().quit(), false, 26))
 	_home_box = box
 
 	var badge := UITheme.panel(UITheme.PANEL)
@@ -140,6 +148,9 @@ func _hb(text: String, on_press: Callable, accent: bool, font_size: int) -> Butt
 
 func _refresh_coins() -> void:
 	_coins_label.text = "%d" % SaveManager.data.coins
+	if _level_btn != null:
+		_level_btn.text = "LEVEL  " + EnglishData.level()
+		_level_btn.queue_redraw()
 	if _decor != null:
 		_decor.vehicle = Customization.apply(SaveManager.data, GameData.vehicle(StringName(SaveManager.data.selected_vehicle)))
 
@@ -245,3 +256,20 @@ func make_request(mode: StringName) -> RaceRequest:
 
 func _start_race(mode: StringName) -> void:
 	GameManager.start_offline_race(make_request(mode))
+
+
+func _start_tutorial() -> void:
+	var req := make_request(&"tutorial")
+	req.track_id = &"practica"
+	GameManager.start_offline_race(req)
+
+
+## La primera vez se ofrece el tutorial apenas se abre el menú.
+func _offer_tutorial() -> void:
+	var story := TutorialStory.new()
+	add_child(story)
+	story.accepted.connect(_start_tutorial)
+	story.skipped.connect(func() -> void:
+		SaveManager.data.settings["tutorial_done"] = true
+		SaveManager.commit()
+		story.queue_free())

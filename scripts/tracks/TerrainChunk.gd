@@ -15,6 +15,8 @@ const BLEND_LENGTH := 260.0               ## Tramo (px) donde un terreno se fund
 const FADE_LENGTH := 130.0                ## Las franjas de estratos se desvanecen en este tramo a cada lado del cambio.
 
 static var _grain: NoiseTexture2D = null
+## Subsuelo de la pista que se está construyendo (lo pone TrackManager antes de crear los trozos).
+static var underground_style: StringName = &"stones"
 
 
 ## Textura de grano de tierra, sin costuras y compartida por todos los trozos.
@@ -142,6 +144,10 @@ func _build_visual(points: PackedVector2Array, terrain: TerrainData, bottom_y: f
 			decor.z_index = 2
 			add_child(decor)
 			decor.generate(points.slice(cell_start, i + 1), terrain)
+			var under := Underground.new()
+			under.z_index = 0
+			add_child(under)
+			under.generate(points.slice(cell_start, i + 1), underground_style, terrain.color_fill)
 			cell_start = i
 			cell_x = points[i].x
 

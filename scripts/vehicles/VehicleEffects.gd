@@ -21,6 +21,29 @@ var _low_quality: bool = false
 static var _puff: GradientTexture2D = null
 
 
+static var _smoke_tex: ImageTexture = null
+
+
+## Humo: nube irregular con ruido y bordes que se funden (no una bola lisa).
+static func smoke_texture() -> ImageTexture:
+	if _smoke_tex == null:
+		var n := 96
+		var noise := FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.fractal_octaves = 4
+		noise.frequency = 0.045
+		noise.seed = 7
+		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		for y in n:
+			for x in n:
+				var d := Vector2(x - n * 0.5 + 0.5, y - n * 0.5 + 0.5).length() / (n * 0.5)
+				var fall := pow(clampf(1.0 - d, 0.0, 1.0), 1.4)
+				var v := noise.get_noise_2d(x, y) * 0.5 + 0.5
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(fall * (0.25 + 1.1 * v * v), 0.0, 1.0)))
+		_smoke_tex = ImageTexture.create_from_image(img)
+	return _smoke_tex
+
+
 ## Textura circular suave compartida por todas las partículas.
 static func puff_texture() -> GradientTexture2D:
 	if _puff == null:
@@ -54,14 +77,25 @@ func setup(p_moto: Motorcycle, p_terrains: Dictionary) -> void:
 	_burst.spread = 70.0
 	_burst.emitting = false
 	# Humo azulado del escape: sale hacia atrás y sube; más denso al acelerar.
-	_smoke = _make_particles(5 if _low_quality else 10, 0.8)
+	_smoke = _make_particles(8 if _low_quality else 18, 1.3)
+	_smoke.texture = smoke_texture()
 	_smoke.direction = Vector2(-1.0, -0.25)
-	_smoke.spread = 18.0
-	_smoke.initial_velocity_min = 30.0
-	_smoke.initial_velocity_max = 70.0
-	_smoke.gravity = Vector2(0.0, -45.0)
-	_smoke.scale_amount_min = 0.5
-	_smoke.scale_amount_max = 1.3
+	_smoke.spread = 14.0
+	_smoke.initial_velocity_min = 25.0
+	_smoke.initial_velocity_max = 75.0
+	_smoke.gravity = Vector2(0.0, -38.0)
+	_smoke.damping_min = 20.0
+	_smoke.damping_max = 45.0
+	_smoke.angle_min = 0.0
+	_smoke.angle_max = 360.0
+	_smoke.angular_velocity_min = -35.0
+	_smoke.angular_velocity_max = 35.0
+	_smoke.scale_amount_min = 0.35
+	_smoke.scale_amount_max = 0.7
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.25))
+	grow.add_point(Vector2(1.0, 1.0))
+	_smoke.scale_amount_curve = grow
 	_smoke.color = Color(0.72, 0.76, 0.85, 0.5)
 	_smoke.emitting = false
 	# Terrones que salen despedidos de la rueda trasera al patinar o acelerar fuerte.
@@ -190,12 +224,20 @@ func _process(delta: float) -> void:
 			d.spread = 60.0
 			d.global_position = w.global_position + Vector2(0.0, w.radius * 0.2)
 			continue
-		d.gravity = Vector2(0.0, -30.0)
-		d.spread = 45.0
-		d.emitting = active
+		var t: TerrainData = terrains.get(w.terrain_id)
+		var weight := t.spray_weight if t != null else 0.0
+		var lift := t.spray_lift if t != null else 1.0
+		var size := t.spray_size if t != null else 1.0
+		# Al arrancar a fondo la rueda trasera lanza más y más fuerte.
+		var push := moto.intent.throttle * (1.0 - clampf(speed / 700.0, 0.0, 1.0)) if i == 0 else 0.0
+		d.gravity = Vector2(0.0, -30.0 + weight)
+		d.spread = 45.0 + 25.0 * push
+		d.emitting = active or (i == 0 and w.grounded and push > 0.5 and moto.state == Motorcycle.State.ACTIVE)
 		d.global_position = w.global_position - w.ground_normal * (w.radius - 4.0)
 		d.color = _terrain_color(w)
-		d.initial_velocity_max = clampf(60.0 + speed * 0.08 + slip * 0.1, 60.0, 200.0)
+		d.scale_amount_min = 1.2 * size * (1.0 + 0.5 * push)
+		d.scale_amount_max = 2.6 * size * (1.0 + 0.5 * push)
+		d.initial_velocity_max = clampf((60.0 + speed * 0.08 + slip * 0.1) * lift * (1.0 + 0.6 * push), 60.0, 320.0)
 
 
 func _on_touched_down(impact: float) -> void:
@@ -243,14 +285,24 @@ func _update_exhaust() -> void:
 		_clods.emitting = false
 		return
 	var cx := moto.chassis.global_transform
-	_smoke.global_position = moto.chassis.global_position + cx.basis_xform(Vector2(-92.0, -4.0))
+	if SpriteArt.enabled:
+		_smoke.global_position = SpriteArt.exhaust_world(cx, moto.rear_wheel.global_position, moto.front_wheel.global_position, moto.stats.wheelbase)
+		_smoke.direction = Vector2(-1.0, -0.3).rotated(cx.get_rotation())
+	else:
+		_smoke.global_position = moto.chassis.global_position + cx.basis_xform(Vector2(-92.0, -4.0))
 	_smoke.emitting = true
 	_smoke.color = Color(0.72, 0.76, 0.85, 0.22 + 0.4 * moto.intent.throttle)
 	var rear := moto.rear_wheel
 	var slip := absf(rear.angular_velocity * rear.radius - moto.physics.forward_speed)
 	_clods.emitting = rear.grounded and not rear.in_water and (slip > 160.0 or (moto.intent.throttle > 0.6 and moto.speed() < 450.0))
 	_clods.global_position = rear.global_position - rear.ground_normal * (rear.radius - 2.0)
+	var terrain: TerrainData = terrains.get(rear.terrain_id)
+	var amount := terrain.spray_amount if terrain != null else 1.0
+	var clod_size := terrain.spray_size if terrain != null else 1.0
 	_clods.color = _terrain_color(rear).darkened(0.25)
+	_clods.scale_amount_min = 0.25 * clod_size * clampf(amount, 0.6, 1.6)
+	_clods.scale_amount_max = 0.55 * clod_size * clampf(amount, 0.6, 1.6)
+	_clods.initial_velocity_max = 320.0 * (0.8 + 0.4 * moto.intent.throttle) * (terrain.spray_lift if terrain != null else 1.0)
 
 
 func _blood_enabled() -> bool:

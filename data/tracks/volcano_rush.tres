@@ -1,0 +1,233 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TrackData.gd" id="1_r0xkn"]
+[ext_resource type="Script" path="res://scripts/data/TrackSegment.gd" id="2_002uy"]
+[ext_resource type="Script" path="res://scripts/data/SurfaceZone.gd" id="3_octme"]
+
+[sub_resource type="Resource" id="Resource_6pgsk"]
+script = ExtResource("2_002uy")
+length = 700.0
+
+[sub_resource type="Resource" id="Resource_phykr"]
+script = ExtResource("2_002uy")
+kind = 1
+length = 1400.0
+amount = 360.0
+
+[sub_resource type="Resource" id="Resource_gqt87"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 1100.0
+amount = -360.0
+
+[sub_resource type="Resource" id="Resource_ncyaa"]
+script = ExtResource("2_002uy")
+kind = 1
+length = 1400.0
+amount = 420.0
+
+[sub_resource type="Resource" id="Resource_32sfm"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 1100.0
+amount = -420.0
+
+[sub_resource type="Resource" id="Resource_25q2q"]
+script = ExtResource("2_002uy")
+kind = 3
+length = 1200.0
+amount = 24.0
+count = 7
+
+[sub_resource type="Resource" id="Resource_5dgue"]
+script = ExtResource("2_002uy")
+length = 500.0
+
+[sub_resource type="Resource" id="Resource_stxsd"]
+script = ExtResource("2_002uy")
+kind = 7
+length = 1100.0
+amount = 540.0
+
+[sub_resource type="Resource" id="Resource_qlwrd"]
+script = ExtResource("2_002uy")
+length = 700.0
+
+[sub_resource type="Resource" id="Resource_7hxht"]
+script = ExtResource("2_002uy")
+kind = 1
+length = 1600.0
+amount = 520.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_st5qw"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 1300.0
+amount = -520.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_icpw4"]
+script = ExtResource("2_002uy")
+kind = 1
+length = 1600.0
+amount = 560.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_cmi8e"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 1300.0
+amount = -560.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_1bpp5"]
+script = ExtResource("2_002uy")
+kind = 3
+length = 1400.0
+amount = 30.0
+count = 8
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_iixcj"]
+script = ExtResource("2_002uy")
+length = 500.0
+min_level = 1
+
+[sub_resource type="Resource" id="Resource_6x13q"]
+script = ExtResource("2_002uy")
+kind = 5
+length = 640.0
+amount = 260.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_pvsmm"]
+script = ExtResource("2_002uy")
+kind = 7
+length = 1000.0
+amount = 560.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_drggc"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 900.0
+amount = -260.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_thylx"]
+script = ExtResource("2_002uy")
+length = 600.0
+min_level = 2
+
+[sub_resource type="Resource" id="Resource_e7fwi"]
+script = ExtResource("2_002uy")
+kind = 1
+length = 3000.0
+amount = 900.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_r4cdt"]
+script = ExtResource("2_002uy")
+length = 800.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_lmy6a"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 2600.0
+amount = -900.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_4ve7q"]
+script = ExtResource("2_002uy")
+length = 500.0
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_e0ab3"]
+script = ExtResource("2_002uy")
+kind = 5
+length = 700.0
+amount = 300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_4gqm6"]
+script = ExtResource("2_002uy")
+kind = 7
+length = 1200.0
+amount = 600.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_whs8e"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 1000.0
+amount = -300.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_q3awq"]
+script = ExtResource("2_002uy")
+length = 500.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_s6g14"]
+script = ExtResource("2_002uy")
+kind = 5
+length = 700.0
+amount = 320.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_h3y5c"]
+script = ExtResource("2_002uy")
+kind = 7
+length = 1300.0
+amount = 620.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_2g0w3"]
+script = ExtResource("2_002uy")
+kind = 6
+length = 1100.0
+amount = -320.0
+min_level = 4
+
+[sub_resource type="Resource" id="Resource_wmghf"]
+script = ExtResource("2_002uy")
+length = 1100.0
+
+[sub_resource type="Resource" id="Resource_0n3sa"]
+script = ExtResource("3_octme")
+terrain_id = &"ash"
+
+[resource]
+script = ExtResource("1_r0xkn")
+id = &"volcano_rush"
+display_name = "Volcano Rush"
+description = "A jagged volcanic ridge with lava rivers and a smoking crater. Cross the bridges, then jump the lava."
+difficulty = 4
+unlock_cost = 2200
+requires_track = &"sky_islands"
+order = 17
+reward_coins = 260
+par_time = 105.0
+biome = &"volcan"
+mountain = 416.0
+lap_marks = PackedFloat32Array()
+required_cc = 500
+laps = 3
+underground = &"lava"
+segments = Array[ExtResource("2_002uy")]([SubResource("Resource_6pgsk"), SubResource("Resource_phykr"), SubResource("Resource_gqt87"), SubResource("Resource_ncyaa"), SubResource("Resource_32sfm"), SubResource("Resource_25q2q"), SubResource("Resource_5dgue"), SubResource("Resource_stxsd"), SubResource("Resource_qlwrd"), SubResource("Resource_7hxht"), SubResource("Resource_st5qw"), SubResource("Resource_icpw4"), SubResource("Resource_cmi8e"), SubResource("Resource_1bpp5"), SubResource("Resource_iixcj"), SubResource("Resource_6x13q"), SubResource("Resource_pvsmm"), SubResource("Resource_drggc"), SubResource("Resource_thylx"), SubResource("Resource_e7fwi"), SubResource("Resource_r4cdt"), SubResource("Resource_lmy6a"), SubResource("Resource_4ve7q"), SubResource("Resource_e0ab3"), SubResource("Resource_4gqm6"), SubResource("Resource_whs8e"), SubResource("Resource_q3awq"), SubResource("Resource_s6g14"), SubResource("Resource_h3y5c"), SubResource("Resource_2g0w3"), SubResource("Resource_wmghf")])
+zones = Array[ExtResource("3_octme")]([SubResource("Resource_0n3sa")])
+end_length = 4200.0
+checkpoint_spacing = 3800.0
+coin_groups = PackedFloat32Array(1700, 3500, 5300, 7100, 8900, 10700, 12500, 14300, 16100, 17900, 19700, 21500, 23300, 25100, 26900, 28700, 30500, 32300)
+nitro_xs = PackedFloat32Array(7640, 17140, 27180, 30580)
+shortcuts = PackedFloat32Array()
+bridges = PackedFloat32Array(7900, 1100, 0)
+tunnels = PackedFloat32Array()
+props = PackedFloat32Array(16, 3500, 0, 2.2, 0, 0, 16, 22500, 0, 1.6, 0, 0)
+prop_tint = Color(1, 0.7, 0.55, 1)
+sky_top = Color(0.12, 0.04, 0.06, 1)
+sky_bottom = Color(0.75, 0.25, 0.08, 1)
+far_color = Color(0.3, 0.1, 0.1, 1)
+near_color = Color(0.2, 0.08, 0.08, 1)

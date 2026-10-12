@@ -4,7 +4,7 @@ extends Resource
 ## estadísticas físicas (VehicleStats): `mods` multiplica y `adds` suma, por nivel.
 
 @export var id: StringName = &"engine"
-@export var display_name: String = "Motor"
+@export var display_name: String = "Engine"
 @export_multiline var description: String = ""
 @export var order: int = 0
 @export var max_level: int = 5

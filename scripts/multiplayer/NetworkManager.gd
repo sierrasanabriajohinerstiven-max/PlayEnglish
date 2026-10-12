@@ -76,7 +76,7 @@ func start_server(port: int, max_clients: int = 128, config: Dictionary = {}) ->
 	_peer = ENetMultiplayerPeer.new()
 	var err := _peer.create_server(port, max_clients)
 	if err != OK:
-		Log.error("No se pudo abrir el servidor en el puerto %d (error %d)" % [port, err], "Network")
+		Log.error("Could not open the server on port %d (error %d)" % [port, err], "Network")
 		_peer = null
 		return err
 	_attach_peer()
@@ -85,7 +85,7 @@ func start_server(port: int, max_clients: int = 128, config: Dictionary = {}) ->
 	server.name = "GameServer"
 	add_child(server)
 	server.setup(self, config)
-	Log.info("Servidor escuchando en el puerto %d" % port, "Network")
+	Log.info("Server listening on port %d" % port, "Network")
 	return OK
 
 
@@ -96,12 +96,12 @@ func connect_to_server(address: String, port: int, player_name: String, player_i
 	_peer = ENetMultiplayerPeer.new()
 	var err := _peer.create_client(address, port)
 	if err != OK:
-		Log.error("No se pudo iniciar la conexión a %s:%d (error %d)" % [address, port, err], "Network")
+		Log.error("Could not start the connection to %s:%d (error %d)" % [address, port, err], "Network")
 		_peer = null
 		return err
 	_attach_peer()
 	role = Role.CLIENT
-	Log.info("Conectando a %s:%d..." % [address, port], "Network")
+	Log.info("Connecting to %s:%d..." % [address, port], "Network")
 	return OK
 
 
@@ -167,13 +167,13 @@ func _on_connected_to_server() -> void:
 
 
 func _on_connection_failed() -> void:
-	Log.warn("Falló la conexión con el servidor", "Network")
+	Log.warn("The connection to the server failed", "Network")
 	role = Role.NONE
 	connection_failed.emit()
 
 
 func _on_server_disconnected() -> void:
-	Log.warn("Desconectado del servidor", "Network")
+	Log.warn("Disconnected from the server", "Network")
 	is_welcomed = false
 	role = Role.NONE
 	disconnected.emit()

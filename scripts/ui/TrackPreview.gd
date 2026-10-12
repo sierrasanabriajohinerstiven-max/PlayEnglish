@@ -7,6 +7,8 @@ var _colors: Array[Color] = []
 var _cp_x: Array[float] = []
 var _finish_x: float = 0.0
 
+const TAIL_SHOWN := 700.0   ## Del tramo posterior a la meta solo se dibuja un trozo.
+
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(560, 190)
@@ -37,7 +39,7 @@ func _draw() -> void:
 	if _points.size() < 2:
 		return
 	var min_x := _points[0].x
-	var max_x := _points[_points.size() - 1].x
+	var max_x := minf(_points[_points.size() - 1].x, _finish_x + TAIL_SHOWN)
 	var lo := INF
 	var hi := -INF
 	for p in _points:
@@ -52,6 +54,8 @@ func _draw() -> void:
 	var sx := w / (max_x - min_x)
 	var screen := PackedVector2Array()
 	for p in _points:
+		if p.x > max_x:
+			break
 		screen.append(Vector2(pad + (p.x - min_x) * sx, base_y - p.y * scale_y))
 	for i in range(screen.size() - 1):
 		draw_line(screen[i], screen[i + 1], _colors[i], 4.0, true)

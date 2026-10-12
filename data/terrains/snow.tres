@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_3owu2"]
+
+[resource]
+script = ExtResource("1_3owu2")
+id = &"snow"
+display_name = "Snow"
+grip = 0.55
+rolling_resistance = 0.52
+drive_efficiency = 0.78
+roughness = 1.0
+color_top = Color(0.94, 0.97, 1, 1)
+color_fill = Color(0.62, 0.74, 0.88, 1)
+dust_color = Color(0.95, 0.98, 1, 0.7)
+spray_amount = 1.6
+spray_size = 1.1
+spray_weight = 120.0
+spray_lift = 1.2

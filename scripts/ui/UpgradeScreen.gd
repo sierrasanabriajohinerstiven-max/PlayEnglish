@@ -10,7 +10,7 @@ var _bars: StatBars
 
 
 func _ready() -> void:
-	setup_screen("MEJORAS")
+	setup_screen("UPGRADES")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_bars = StatBars.new()
 	_bars.gap = 3
 	right.add_child(_bars)
-	right.add_child(UITheme.label("Verde = mejora sobre la moto base", 17, UITheme.TEXT_DIM))
+	right.add_child(UITheme.label("Green = better than the base bike", 17, UITheme.TEXT_DIM))
 
 
 func on_shown() -> void:
@@ -111,10 +111,10 @@ func _make_row(u: UpgradeData, v: VehicleData) -> Control:
 	hb.add_child(info)
 
 	var cost := u.cost_for(lvl)
-	var lvl_label := UITheme.title("NV %d/%d" % [lvl, u.max_level], 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	var lvl_label := UITheme.title("LV %d/%d" % [lvl, u.max_level], 22, UITheme.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	lvl_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(lvl_label)
-	var btn := UITheme.button("MÁXIMO" if cost < 0 else "MEJORAR  %d" % cost, func() -> void: _buy(u), cost >= 0, 24)
+	var btn := UITheme.button("MAX" if cost < 0 else "UPGRADE  %d" % cost, func() -> void: _buy(u), cost >= 0, 24)
 	btn.custom_minimum_size = Vector2(210, 70)
 	btn.disabled = cost < 0 or p.coins < cost
 	hb.add_child(btn)
@@ -149,7 +149,7 @@ func _buy(u: UpgradeData) -> void:
 	var res := ProgressionManager.buy_upgrade(SaveManager.data, _vehicle_id, u)
 	if res.ok:
 		SaveManager.commit()
-		toast("%s mejorado" % u.display_name, UITheme.GOOD)
+		toast("%s upgraded" % u.display_name, UITheme.GOOD)
 	else:
 		toast(res.error, UITheme.BAD)
 

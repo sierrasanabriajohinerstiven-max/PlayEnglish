@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TerrainData.gd" id="1_skjbp"]
+
+[resource]
+script = ExtResource("1_skjbp")
+id = &"savanna"
+display_name = "Dry savanna"
+grip = 0.62
+rolling_resistance = 0.45
+drive_efficiency = 0.88
+roughness = 2.5
+color_top = Color(0.88, 0.72, 0.3, 1)
+color_fill = Color(0.58, 0.38, 0.17, 1)
+dust_color = Color(0.92, 0.78, 0.4, 0.6)
+spray_amount = 1.8
+spray_size = 1.4
+spray_lift = 1.1

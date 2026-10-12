@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="VehicleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VehicleData.gd" id="1_i3mno"]
+
+[resource]
+script = ExtResource("1_i3mno")
+id = &"neon"
+display_name = "Neon"
+description = "City bike. Quick, grippy and with very strong brakes."
+price = 11200
+requires_vehicle = &"orbit"
+displacement_cc = 450
+podiums_needed = 35
+light_power = 1.5
+max_speed = 1250.0
+torque = 156000.0
+acceleration = 0.85
+weight = 9.5
+grip = 1.15
+brake_power = 125000.0
+color_primary = Color(0.95, 0.25, 0.75, 1)
+color_rider = Color(0.12, 0.1, 0.18, 1)

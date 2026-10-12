@@ -18,6 +18,7 @@ var _streams: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next: int = 0
 var _ui_player: AudioStreamPlayer
+const MUSIC_ENABLED := false   ## La música sintética no gustó: apagada hasta tener pistas reales.
 var _music_player: AudioStreamPlayer
 var _music_wanted: bool = false
 
@@ -42,7 +43,8 @@ func _ready() -> void:
 	_music_player = _make_player(&"Music")
 	_music_player.volume_db = -9.0
 	# La pista musical es larga de sintetizar: se genera en un hilo y entra cuando está lista.
-	WorkerThreadPool.add_task(_generate_music)
+	if MUSIC_ENABLED:
+		WorkerThreadPool.add_task(_generate_music)
 
 
 func _generate_music() -> void:
@@ -109,7 +111,7 @@ func apply_settings() -> void:
 func set_bus_volume(bus_name: StringName, linear: float) -> void:
 	var idx := AudioServer.get_bus_index(bus_name)
 	if idx == -1:
-		Log.error("Bus de audio inexistente: %s" % bus_name, "AudioManager")
+		Log.error("Audio bus does not exist: %s" % bus_name, "AudioManager")
 		return
 	AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(linear, 0.0, 1.0)))
 	AudioServer.set_bus_mute(idx, linear <= 0.001)

@@ -20,8 +20,8 @@ func _ready() -> void:
 	Engine.max_fps = 30
 	var err := NetworkManager.start_server(port, int(config.get("max_connections", 256)) + 8, config)
 	if err != OK:
-		Log.error("El servidor no pudo arrancar (puerto %d). Saliendo." % port, "ServerMain")
+		Log.error("The server could not start (port %d). Exiting." % port, "ServerMain")
 		get_tree().quit(1)
 		return
-	Log.info("MotoStith dedicated server v%s (protocolo %d) listo en el puerto %d" % [
+	Log.info("MotoStith dedicated server v%s (protocol %d) ready on port %d" % [
 		NetProtocol.GAME_VERSION, NetProtocol.PROTOCOL_VERSION, port], "ServerMain")

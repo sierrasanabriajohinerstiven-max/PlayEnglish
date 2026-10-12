@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_ae8sf")
 id = &"tires"
-display_name = "Neumáticos"
-description = "Más agarre en cualquier superficie."
+display_name = "Tires"
+description = "More grip on any surface."
 order = 2
 costs = PackedInt32Array(200, 400, 700, 1100, 1600)
 mods = {

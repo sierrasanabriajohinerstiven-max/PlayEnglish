@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ydjxj")
 id = &"sand"
-display_name = "Arena"
+display_name = "Sand"
 grip = 0.5
 rolling_resistance = 0.7
 drive_efficiency = 0.8
@@ -13,3 +13,7 @@ roughness = 2.0
 color_top = Color(0.93, 0.78, 0.46, 1)
 color_fill = Color(0.82, 0.62, 0.34, 1)
 dust_color = Color(0.95, 0.84, 0.55, 0.7)
+spray_amount = 1.9
+spray_size = 1.6
+spray_weight = -10.0
+spray_lift = 1.3

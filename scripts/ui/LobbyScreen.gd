@@ -16,7 +16,7 @@ var _track_label: Label
 
 
 func _ready() -> void:
-	setup_screen("SALA", "SALIR")
+	setup_screen("ROOM", "LEAVE")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -30,7 +30,7 @@ func _ready() -> void:
 	code_row.add_theme_constant_override("separation", 14)
 	_code_label = UITheme.title("", 44, UITheme.TEXT)
 	code_row.add_child(_code_label)
-	var copy := UITheme.button("COPIAR CÓDIGO", _copy_code, false, 22)
+	var copy := UITheme.button("COPY CODE", _copy_code, false, 22)
 	copy.custom_minimum_size = Vector2(220, 56)
 	code_row.add_child(copy)
 	left.add_child(code_row)
@@ -47,7 +47,7 @@ func _ready() -> void:
 	right.custom_minimum_size = Vector2(430, 0)
 	right.add_theme_constant_override("separation", 12)
 	row.add_child(right)
-	right.add_child(UITheme.label("TU MOTO", 20, UITheme.TEXT_DIM))
+	right.add_child(UITheme.label("YOUR BIKE", 20, UITheme.TEXT_DIM))
 	_stage = GarageStage.new()
 	_stage.custom_minimum_size = Vector2(0, 190)
 	right.add_child(_stage)
@@ -63,13 +63,13 @@ func _ready() -> void:
 	switcher.add_child(_vehicle_label)
 	switcher.add_child(next)
 	right.add_child(switcher)
-	right.add_child(UITheme.label("PISTA", 20, UITheme.TEXT_DIM))
+	right.add_child(UITheme.label("TRACK", 20, UITheme.TEXT_DIM))
 	_track_label = UITheme.label("", 30, UITheme.TEXT)
 	right.add_child(_track_label)
 	right.add_child(UITheme.spacer(6))
-	_ready_btn = UITheme.button("LISTO", _toggle_ready, false, 32)
+	_ready_btn = UITheme.button("READY", _toggle_ready, false, 32)
 	right.add_child(_ready_btn)
-	_start_btn = UITheme.button("INICIAR CARRERA", func() -> void: NetworkManager.lobby.start_race(), true, 32)
+	_start_btn = UITheme.button("START RACE", func() -> void: NetworkManager.lobby.start_race(), true, 32)
 	right.add_child(_start_btn)
 	_hint = UITheme.label("", 20, UITheme.TEXT_DIM)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -90,7 +90,7 @@ func refresh() -> void:
 	var lobby := NetworkManager.lobby
 	if _list == null or not lobby.in_room:
 		return
-	_code_label.text = "SALA: %s" % lobby.code()
+	_code_label.text = "ROOM: %s" % lobby.code()
 	clear(_list)
 	for p: Dictionary in lobby.players():
 		_list.add_child(_player_row(p))
@@ -103,7 +103,7 @@ func refresh() -> void:
 	_track_label.text = t.display_name if t != null else "?"
 	var host := lobby.is_host()
 	_ready_btn.visible = not host
-	_ready_btn.text = "NO ESTOY LISTO" if me.get("ready", false) else "LISTO"
+	_ready_btn.text = "NOT READY" if me.get("ready", false) else "READY"
 	UITheme.style_button(_ready_btn, not me.get("ready", false), 32)
 	_start_btn.visible = host
 	_start_btn.disabled = not lobby.can_start()
@@ -114,13 +114,13 @@ func refresh() -> void:
 				connected += 1
 		var need := int(lobby.room.get("min_players", NetProtocol.MIN_PLAYERS_TO_START))
 		if connected < need:
-			_hint.text = "Faltan jugadores: se necesitan al menos %d. Comparte el código." % need
+			_hint.text = "Not enough players: at least %d are needed. Share the code." % need
 		elif not lobby.all_ready():
-			_hint.text = "Esperando a que todos estén listos."
+			_hint.text = "Waiting for everyone to be ready."
 		else:
-			_hint.text = "¡Todo listo! Pulsa INICIAR CARRERA."
+			_hint.text = "All set! Press START RACE."
 	else:
-		_hint.text = "Marca LISTO cuando quieras. El anfitrión inicia la carrera."
+		_hint.text = "Press READY when you want. The host starts the race."
 
 
 func _player_row(p: Dictionary) -> Control:
@@ -139,11 +139,11 @@ func _player_row(p: Dictionary) -> Control:
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var name_text := str(p.name) + ("   ★ ANFITRIÓN" if p.host else "")
+	var name_text := str(p.name) + ("   ★ HOST" if p.host else "")
 	info.add_child(UITheme.title(name_text, 26, UITheme.ACCENT if mine else UITheme.TEXT))
 	info.add_child(UITheme.label((v.display_name.to_upper() if v != null else "?"), 19, UITheme.TEXT_DIM))
 	hb.add_child(info)
-	var state_text := "DESCONECTADO" if not p.connected else ("LISTO" if p.ready else "ESPERANDO")
+	var state_text := "DISCONNECTED" if not p.connected else ("READY" if p.ready else "WAITING")
 	var state_col := UITheme.BAD if not p.connected else (UITheme.GOOD if p.ready else UITheme.TEXT_DIM)
 	var st := UITheme.title(state_text, 22, state_col, HORIZONTAL_ALIGNMENT_RIGHT)
 	st.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -168,7 +168,7 @@ func _cycle_vehicle(dir: int) -> void:
 
 func _copy_code() -> void:
 	DisplayServer.clipboard_set(NetworkManager.lobby.code())
-	toast("Código copiado: %s" % NetworkManager.lobby.code(), UITheme.GOOD)
+	toast("Code copied: %s" % NetworkManager.lobby.code(), UITheme.GOOD)
 
 
 ## Moto pequeña para las tarjetas de jugador.

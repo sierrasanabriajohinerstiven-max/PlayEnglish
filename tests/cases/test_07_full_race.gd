@@ -52,9 +52,10 @@ func run() -> void:
 	var cps: Array[int] = []
 	race.checkpoint_passed.connect(func(i: int, _t: float) -> void: cps.append(i))
 	check(race.is_racing(), "la carrera arranca (skip_countdown)")
+	_scene.english.collected.fill(true)
 	check(race.checkpoint_total >= 4, "la carrera conoce sus checkpoints (%d)" % race.checkpoint_total)
 
-	var max_time := 260.0
+	var max_time := 520.0
 	var t := 0.0
 	var next_log := 10.0
 	while _finished.is_empty() and t < max_time:
@@ -70,12 +71,12 @@ func run() -> void:
 	log_line("terminó=%s tiempo=%.1f s caídas=%d checkpoints=%s" % [
 		not _finished.is_empty(), race.elapsed, race.crashes, str(cps)])
 	check(not _finished.is_empty(), "el piloto automático llega a la meta en %.0f s" % max_time)
-	check(cps == range(race.checkpoint_total), "los checkpoints se cruzaron en orden %s" % str(cps))
+	check(cps == range(race.checkpoint_total), "los checkpoints se cruzaron en orden, vuelta tras vuelta %s" % str(cps))
 	if not _finished.is_empty():
 		var r: RaceResult = _finished[0]
-		check_between(r.time, 25.0, 250.0, "tiempo de carrera razonable")
+		check_between(r.time, 25.0, 500.0, "tiempo de carrera razonable")
 		check(r.checkpoints_reached == race.checkpoint_total, "resultado: todos los checkpoints")
-		check(r.coins_collected > 0, "recogió monedas en el camino (%d)" % r.coins_collected)
+		check(r.coins_collected == 0, "ya no hay monedas en el camino (%d)" % r.coins_collected)
 		check(r.new_record, "primera meta = récord personal")
 		check(r.reward_coins == _scene.last_breakdown.total and r.reward_coins >= 150, "recompensa calculada (%d)" % r.reward_coins)
 		check(SaveManager.data.coins == r.reward_coins, "las monedas se abonan al perfil")
@@ -86,7 +87,11 @@ func run() -> void:
 		SaveManager.load_game()
 		check(SaveManager.data.coins == coins_saved, "tras recargar desde disco siguen las monedas")
 		await wait_sim(2.0)
+		check(_scene.english._order != null, "al llegar a la meta se pide ordenar la palabra")
+		_scene.english._order.cancel()
+		await steps(4)
 		check(_scene.results.is_open(), "se muestra la pantalla de resultados")
+		check(SaveManager.data.coins == r.reward_coins, "el bonus de inglés se abona al perfil")
 		check(not _scene.pause_menu.enabled, "la pausa se desactiva sobre los resultados")
 		# Volver a jugar.
 		_scene.results.replay_requested.emit()

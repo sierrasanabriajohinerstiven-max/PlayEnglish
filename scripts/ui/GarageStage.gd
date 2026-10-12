@@ -42,9 +42,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var c := Vector2(size.x * 0.5, size.y * 0.58)
 	var k := minf(size.x / 760.0, size.y / 480.0)
-	# Foco: halo cálido y suelo oscuro.
-	for i in 6:
-		draw_circle(Vector2(c.x, c.y + 40.0 * k), (300.0 - i * 38.0) * k, Color(UITheme.ACCENT.r, UITheme.ACCENT.g, UITheme.ACCENT.b, 0.025 + i * 0.01))
 	# Plataforma: elipse con anillo de marcas que gira (efecto "mesa giratoria").
 	var plat := Vector2(c.x, c.y + 118.0 * k)
 	_ellipse(plat, Vector2(330.0, 36.0) * k, Color(0.1, 0.1, 0.12, 0.95), true)

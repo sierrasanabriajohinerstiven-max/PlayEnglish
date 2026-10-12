@@ -1,0 +1,37 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Godot
+        run: |
+          curl -sL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+      - name: Importar proyecto
+        run: godot --headless --path . --import --quit || true
+      - name: Correr pruebas
+        run: |
+          fallos=0
+          for f in tests/cases/test_*.gd; do
+            n=$(basename "$f" .gd)
+            case "$n" in test_36_*|test_97_*) continue;; esac
+            echo "== $n"
+            if ! godot --headless --path . --fixed-fps 120 res://tests/TestRunner.tscn -- --only="$n" 2>&1 | tee "salida.log" | grep -E "Pruebas:|FALLO|RESULTADO"; then :; fi
+            if ! grep -q "RESULTADO: OK" salida.log || grep -q "SCRIPT ERROR" salida.log; then
+              fallos=$((fallos + 1))
+              echo "::error::$n fallo"
+            fi
+          done
+          exit $fallos

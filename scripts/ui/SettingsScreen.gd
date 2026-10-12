@@ -4,9 +4,9 @@ extends MenuScreen
 ## nombre de jugador, panel de depuración y reinicio de progreso.
 
 const SLIDERS := [
-	["vol_master", "Volumen general"], ["vol_music", "Música"], ["vol_sfx", "Efectos"],
-	["vol_engine", "Motor"], ["vol_ui", "Interfaz"], ["vol_env", "Ambiente"],
-	["touch_opacity", "Opacidad de controles táctiles"],
+	["vol_master", "Master volume"], ["vol_music", "Music"], ["vol_sfx", "Effects"],
+	["vol_engine", "Engine"], ["vol_ui", "Interface"], ["vol_env", "Ambience"],
+	["touch_opacity", "Touch controls opacity"],
 ]
 
 var _name_edit: LineEdit
@@ -15,7 +15,7 @@ var _reset_armed: bool = false
 
 
 func _ready() -> void:
-	setup_screen("AJUSTES")
+	setup_screen("SETTINGS")
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -26,7 +26,7 @@ func _ready() -> void:
 	scroll.add_child(box)
 
 	var name_row := HBoxContainer.new()
-	var nl := UITheme.label("Nombre de jugador", 26, UITheme.TEXT)
+	var nl := UITheme.label("Player name", 26, UITheme.TEXT)
 	nl.custom_minimum_size.x = 420
 	name_row.add_child(nl)
 	_name_edit = LineEdit.new()
@@ -42,7 +42,7 @@ func _ready() -> void:
 		box.add_child(_slider_row(entry[0], entry[1]))
 
 	var blood := CheckButton.new()
-	blood.text = "Efectos de sangre en las caídas"
+	blood.text = "Blood effects on crashes"
 	blood.add_theme_font_size_override("font_size", 24)
 	blood.button_pressed = bool(SaveManager.data.settings.get("blood", true))
 	blood.toggled.connect(func(on: bool) -> void:
@@ -51,7 +51,7 @@ func _ready() -> void:
 	box.add_child(blood)
 
 	var debug := CheckButton.new()
-	debug.text = "Mostrar panel de depuración (FPS, física)"
+	debug.text = "Show debug panel (FPS, physics)"
 	debug.add_theme_font_size_override("font_size", 24)
 	debug.button_pressed = bool(SaveManager.data.settings.get("show_debug", false))
 	debug.toggled.connect(func(on: bool) -> void:
@@ -60,7 +60,7 @@ func _ready() -> void:
 	box.add_child(debug)
 
 	var perf := CheckButton.new()
-	perf.text = "Modo rendimiento (física a 60 Hz, para móviles lentos)"
+	perf.text = "Performance mode (60 Hz physics, for slow phones)"
 	perf.add_theme_font_size_override("font_size", 24)
 	perf.button_pressed = bool(SaveManager.data.settings.get("performance_mode", false))
 	perf.toggled.connect(func(on: bool) -> void:
@@ -69,14 +69,14 @@ func _ready() -> void:
 		SaveManager.commit())
 	box.add_child(perf)
 
-	_reset_btn = UITheme.button("REINICIAR TODO EL PROGRESO", _on_reset, false, 24)
+	_reset_btn = UITheme.button("RESET ALL PROGRESS", _on_reset, false, 24)
 	_reset_btn.custom_minimum_size.y = 64
 	box.add_child(_reset_btn)
 
 
 func on_shown() -> void:
 	_reset_armed = false
-	_reset_btn.text = "REINICIAR TODO EL PROGRESO"
+	_reset_btn.text = "RESET ALL PROGRESS"
 	_name_edit.text = SaveManager.data.player_name
 	super.on_shown()
 
@@ -110,7 +110,7 @@ func _slider_row(key: String, label_text: String) -> Control:
 func _commit_name() -> void:
 	var n := _name_edit.text.strip_edges()
 	if n == "":
-		n = "Piloto"
+		n = "Rider"
 	if n != SaveManager.data.player_name:
 		SaveManager.data.player_name = n
 		SaveManager.commit()
@@ -119,7 +119,7 @@ func _commit_name() -> void:
 func _on_reset() -> void:
 	if not _reset_armed:
 		_reset_armed = true
-		_reset_btn.text = "¿SEGURO? PULSA DE NUEVO PARA BORRAR"
+		_reset_btn.text = "SURE? PRESS AGAIN TO DELETE"
 		return
 	var keep_settings := SaveManager.data.settings.duplicate()
 	var keep_name := SaveManager.data.player_name
@@ -129,8 +129,8 @@ func _on_reset() -> void:
 	SaveManager._ensure_defaults()
 	SaveManager.commit()
 	_reset_armed = false
-	_reset_btn.text = "REINICIAR TODO EL PROGRESO"
-	toast("Progreso reiniciado", UITheme.BAD)
+	_reset_btn.text = "RESET ALL PROGRESS"
+	toast("Progress reset", UITheme.BAD)
 
 
 func back_pressed_commit() -> void:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="VehicleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VehicleData.gd" id="1_sig5n"]
+
+[resource]
+script = ExtResource("1_sig5n")
+id = &"arena"
+display_name = "Champion"
+description = "Stadium bike. The fastest and most powerful: built to win."
+price = 16200
+requires_vehicle = &"wave"
+displacement_cc = 600
+podiums_needed = 55
+max_speed = 1400.0
+torque = 160000.0
+acceleration = 0.95
+weight = 9.0
+grip = 1.25
+brake_power = 110000.0
+air_control = 17.0
+color_primary = Color(0.2, 0.85, 0.35, 1)
+color_rider = Color(0.95, 0.95, 0.95, 1)

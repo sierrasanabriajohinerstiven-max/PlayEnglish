@@ -102,7 +102,7 @@ func _new_body(pos: Vector2, rot: float, mass_kg: float, center: Vector2, v: Vec
 	body.collision_mask = PhysLayers.TERRAIN
 	body.continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 	body.linear_damp = 0.04
-	body.angular_damp = 0.7
+	body.angular_damp = 2.4
 	body.contact_monitor = true
 	body.max_contacts_reported = 3
 	var mat := PhysicsMaterial.new()
@@ -114,8 +114,8 @@ func _new_body(pos: Vector2, rot: float, mass_kg: float, center: Vector2, v: Vec
 	body.global_rotation = rot
 	# Velocidad de ese punto del chasis (traslación + giro) más el empujón de salida.
 	var r := pos - center
-	body.linear_velocity = v + Vector2(-r.y, r.x) * w + eject
-	body.angular_velocity = w + randf_range(-4.0, 4.0)   # cada pieza gira distinto: el cuerpo se descoyunta al caer
+	body.linear_velocity = v + Vector2(-r.y, r.x) * clampf(w, -5.0, 5.0) + eject
+	body.angular_velocity = clampf(w, -5.0, 5.0) + randf_range(-1.2, 1.2)
 	body.body_entered.connect(_on_body_entered.bind(body))
 	_bodies.append(body)
 	return body
@@ -183,6 +183,9 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if torso == null or data == null:
 		return
+	if SpriteArt.enabled:
+		_draw_sprites()
+		return
 	var id := Transform2D.IDENTITY
 	var t := _segment_ends(torso)
 	var au := _segment_ends(arm_u)
@@ -198,6 +201,20 @@ func _draw() -> void:
 	BikeArt._arm(self, id, au[0], au[1], al[1], data.color_rider.lightened(0.1), data.color_primary, false)
 	BikeArt._helmet(self, Transform2D(head.global_rotation, head.global_position), Vector2.ZERO, data)
 	_draw_stains(t, au, al, lu, ll)
+
+
+## El mismo piloto de la moto, partido en torso con casco, muslo y pantorrilla.
+func _draw_sprites() -> void:
+	if texture_filter != CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	SpriteArt.current_id = data.id
+	var t := _segment_ends(torso)
+	var lu := _segment_ends(leg_u)
+	var ll := _segment_ends(leg_l)
+	SpriteArt.limb(self, SpriteArt.tex("piernas_muslo"), lu[0], lu[1], SpriteArt.LEGS_HIP, SpriteArt.KNEE_CUT)
+	SpriteArt.limb(self, SpriteArt.tex("piernas_pantorrilla"), ll[0], ll[1], SpriteArt.KNEE_CUT, SpriteArt.BOOT)
+	SpriteArt.limb(self, SpriteArt.tex("torso"), t[0], t[1], SpriteArt.TORSO_HIP, SpriteArt.TORSO_NECK)
+	_draw_stains(t, _segment_ends(arm_u), _segment_ends(arm_l), lu, ll)
 
 
 ## Sangre y barro acumulados, repartidos sobre las piezas del muñeco.

@@ -117,10 +117,11 @@ func _test_corruption_recovery() -> void:
 
 func _test_rewards() -> void:
 	var t := GameData.track(&"valle_rojo")
-	var normal := RewardCalculator.compute(t, true, t.par_time + 20.0, 4)
+	var par := t.par_time * float(t.laps)
+	var normal := RewardCalculator.compute(t, true, par + 20.0, 4)
 	check(normal.finish == t.reward_coins and normal.time_bonus == 0, "sin bonificación si no se mejora el tiempo de referencia")
 	check(normal.pickups == 4 * RewardCalculator.COIN_VALUE, "monedas recogidas valen %d c/u" % RewardCalculator.COIN_VALUE)
-	var fast := RewardCalculator.compute(t, true, t.par_time * 0.7, 0)
+	var fast := RewardCalculator.compute(t, true, par * 0.7, 0)
 	check(fast.time_bonus > 0, "tiempo mejor que la referencia da bonificación (%d)" % fast.time_bonus)
 	var dnf := RewardCalculator.compute(t, false, 0.0, 6)
 	check(dnf.finish == 0 and dnf.total == dnf.pickups, "no terminar: solo monedas recogidas")
@@ -138,31 +139,34 @@ func _test_progression() -> void:
 	var p := PlayerData.new()
 	p.unlocked_vehicles = ["rookie"]
 	p.unlocked_tracks = ["valle_rojo"]
-	var storm := GameData.vehicle(&"storm")
-	var r := ProgressionManager.buy_vehicle(p, storm)
+	var falcon := GameData.vehicle(&"falcon")
+	var r := ProgressionManager.buy_vehicle(p, falcon)
 	check(not r.ok, "comprar sin monedas falla: %s" % r.error)
-	check(not ProgressionManager.owns_vehicle(p, &"storm"), "la moto no se desbloquea si falla")
-	p.coins = storm.price + 500
-	r = ProgressionManager.buy_vehicle(p, storm)
-	check(r.ok and ProgressionManager.owns_vehicle(p, &"storm"), "comprar con monedas suficientes funciona")
+	check(not ProgressionManager.owns_vehicle(p, &"falcon"), "la moto no se desbloquea si falla")
+	p.coins = falcon.price + 500
+	r = ProgressionManager.buy_vehicle(p, falcon)
+	check(not r.ok, "sin podios no se compra: %s" % r.error)
+	p.stats["podiums"] = falcon.podiums_needed
+	r = ProgressionManager.buy_vehicle(p, falcon)
+	check(r.ok and ProgressionManager.owns_vehicle(p, &"falcon"), "comprar con monedas suficientes funciona")
 	check(p.coins == 500, "se descuenta el precio (%d)" % p.coins)
-	check(not ProgressionManager.buy_vehicle(p, storm).ok, "no se puede comprar dos veces")
-	check(ProgressionManager.select_vehicle(p, &"storm").ok and p.selected_vehicle == "storm", "se puede elegir una moto propia")
+	check(not ProgressionManager.buy_vehicle(p, falcon).ok, "no se puede comprar dos veces")
+	check(ProgressionManager.select_vehicle(p, &"falcon").ok and p.selected_vehicle == "falcon", "se puede elegir una moto propia")
 	check(not ProgressionManager.select_vehicle(p, &"titan").ok, "no se puede elegir una moto bloqueada")
 
 	var engine := GameData.upgrades()[&"engine"] as UpgradeData
 	p.coins = 100
-	check(not ProgressionManager.buy_upgrade(p, &"storm", engine).ok, "mejora sin monedas falla")
+	check(not ProgressionManager.buy_upgrade(p, &"falcon", engine).ok, "mejora sin monedas falla")
 	p.coins = 100000
 	var costs := 0
 	for lvl in engine.max_level:
 		var c := engine.cost_for(lvl)
-		var rr := ProgressionManager.buy_upgrade(p, &"storm", engine)
+		var rr := ProgressionManager.buy_upgrade(p, &"falcon", engine)
 		check(rr.ok, "mejora de motor nivel %d comprada" % (lvl + 1))
 		costs += c
 	check(100000 - p.coins == costs, "el coste total coincide con la tabla (%d)" % costs)
-	check(ProgressionManager.upgrade_level(p, &"storm", &"engine") == engine.max_level, "nivel máximo alcanzado")
-	check(not ProgressionManager.buy_upgrade(p, &"storm", engine).ok, "más allá del nivel máximo falla")
+	check(ProgressionManager.upgrade_level(p, &"falcon", &"engine") == engine.max_level, "nivel máximo alcanzado")
+	check(not ProgressionManager.buy_upgrade(p, &"falcon", engine).ok, "más allá del nivel máximo falla")
 	check(ProgressionManager.upgrade_level(p, &"rookie", &"engine") == 0, "las mejoras son por moto")
 	check(not ProgressionManager.buy_upgrade(p, &"titan", engine).ok, "no se mejora una moto que no se tiene")
 
