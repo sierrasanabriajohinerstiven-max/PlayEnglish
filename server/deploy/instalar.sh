@@ -19,11 +19,13 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 8088/tcp >/dev/null
 fi
 
-# Página de descargas: nginx en un contenedor Docker (ya hay Docker por Coolify) en el puerto 8088.
+# Página de descargas: nginx en un contenedor Docker publicado por el Traefik de Coolify con HTTPS
+# (Let's Encrypt) en DOMINIO, y también en el puerto 8088 como respaldo.
 # No se instala nginx en el sistema porque chocaría con Traefik en los puertos 80 y 443.
+DOMINIO=motostith.newonline.digital
 cp -r "$SRC/web/." /var/www/motostith/
 docker rm -f motostith-web >/dev/null 2>&1 || true
-docker run -d --name motostith-web --restart unless-stopped -p 8088:80   -v /var/www/motostith:/usr/share/nginx/html:ro nginx:alpine >/dev/null
+docker run -d --name motostith-web --restart unless-stopped --network coolify -p 8088:80   -v /var/www/motostith:/usr/share/nginx/html:ro   -l traefik.enable=true   -l traefik.http.middlewares.mx-https.redirectscheme.scheme=https   -l "traefik.http.routers.mx-http.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-http.entrypoints=http   -l traefik.http.routers.mx-http.middlewares=mx-https   -l "traefik.http.routers.mx-https.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-https.entrypoints=https   -l traefik.http.routers.mx-https.tls=true   -l traefik.http.routers.mx-https.tls.certresolver=letsencrypt   -l traefik.http.services.mx-web.loadbalancer.server.port=80   nginx:alpine >/dev/null
 
 sleep 2
 systemctl is-active motostith-server
