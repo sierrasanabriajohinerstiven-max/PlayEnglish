@@ -1,0 +1,120 @@
+name: Desplegar
+
+# Se ejecuta solo cuando el workflow "Pruebas" termina bien en main: empaqueta Windows, Android,
+# servidor Linux y la versión web, y lo publica en el servidor por SSH.
+# También se puede lanzar a mano desde la pestaña Actions (Run workflow).
+on:
+  workflow_run:
+    workflows: [Pruebas]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desplegar
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES_DIR: 4.7.2.stable
+
+jobs:
+  desplegar:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmake;3.10.2.4988404" "ndk;28.1.13356709" >/dev/null
+          echo "ANDROID_SDK=$SDK" >> "$GITHUB_ENV"
+
+      - name: Plantillas de exportación en caché
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-templates-${{ env.GODOT_VERSION }}
+
+      - name: Instalar Godot y plantillas
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          curl -sL -o godot.zip "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATES_DIR}"
+          if [ ! -f "$dest/version.txt" ]; then
+            curl -sL -o templates.zip "$base/Godot_v${GODOT_VERSION}_export_templates.tpz"
+            unzip -q templates.zip
+            mkdir -p "$dest"
+            mv templates/* "$dest/"
+          fi
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK"
+          EOF
+
+      - name: Keystore de Android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/motostith-release.keystore"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/motostith-release.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=motostith" >> "$GITHUB_ENV"
+
+      - name: Empaquetar
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GODOT: godot
+        run: |
+          # versionCode de Android: debe crecer en cada publicación (la primera instalada usa 1).
+          VERSION_CODE=$((GITHUB_RUN_NUMBER + 100)) bash tools/publicar_ci.sh
+
+      - name: Configurar SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Subir e instalar en el servidor
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          opts="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          dest="root@$HOST"
+          ssh $opts "$dest" "rm -rf /tmp/motostith-subida && mkdir -p /tmp/motostith-subida"
+          scp $opts -r build/web build/server/motostith_server.x86_64 \
+            server/deploy/motostith-server.service server/deploy/instalar.sh server/deploy/nginx-motostith.conf \
+            "$dest:/tmp/motostith-subida/"
+          ssh $opts "$dest" "bash /tmp/motostith-subida/instalar.sh"
+
+      - name: Comprobar lo publicado
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          for p in / /jugar/ /downloads/info.json /downloads/MotoStith.apk; do
+            code=$(curl -s -o /dev/null -I -w '%{http_code}' "https://$HOST$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
