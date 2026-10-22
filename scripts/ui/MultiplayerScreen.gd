@@ -80,7 +80,11 @@ func _ready() -> void:
 
 
 func on_shown() -> void:
-	_address_edit.text = str(SaveManager.data.settings.get("server_address", ""))
+	var saved := str(SaveManager.data.settings.get("server_address", ""))
+	# Perfiles creados antes de publicar guardaron localhost: en la versión pública pasan al servidor real.
+	if saved == "" or (not OS.is_debug_build() and saved.begins_with("127.0.0.1")):
+		saved = NetProtocol.default_server_address()
+	_address_edit.text = saved
 	_busy(false)
 	_set_status("You play as “%s”. Share the room code with your friends." % SaveManager.data.player_name, UITheme.TEXT_DIM)
 	super.on_shown()

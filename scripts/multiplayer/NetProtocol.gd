@@ -6,6 +6,12 @@ extends RefCounted
 const PROTOCOL_VERSION := 1
 const GAME_VERSION := "0.1.0"
 const DEFAULT_PORT := 24680
+const PUBLIC_SERVER_HOST := "194.163.142.34"   ## Servidor de producción al que se conectan las versiones publicadas.
+
+
+## Dirección que se propone al jugador: el servidor público en las versiones exportadas y localhost al desarrollar.
+static func default_server_address() -> String:
+	return "%s:%d" % ["127.0.0.1" if OS.is_debug_build() else PUBLIC_SERVER_HOST, DEFAULT_PORT]
 
 const MAX_PLAYERS_PER_ROOM := 8
 const MIN_PLAYERS_TO_START := 2
