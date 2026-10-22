@@ -9,7 +9,7 @@
 param(
     [switch]$Subir,
     [string]$Usuario = "root",
-    [string]$Servidor = "194.163.142.34",
+    [string]$Servidor = "motostith.newonline.digital",
     [string]$Clave = "$env:USERPROFILE\.ssh\johiner_ed25519",
     [switch]$SinAndroid
 )

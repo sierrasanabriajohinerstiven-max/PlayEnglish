@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Se ejecuta EN el servidor (Ubuntu) como root, después de subir los archivos a /tmp/motostith-subida.
-# Instala el servicio del juego (UDP 24680) y la página de descargas (TCP 8088).
+# Instala el servicio del juego (UDP 24680) y la página de descargas (HTTPS por Traefik).
 set -euo pipefail
 SRC=/tmp/motostith-subida
 
@@ -16,16 +16,15 @@ systemctl restart motostith-server
 # Firewall: solo si ufw está activo.
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 24680/udp >/dev/null
-  ufw allow 8088/tcp >/dev/null
 fi
 
 # Página de descargas: nginx en un contenedor Docker publicado por el Traefik de Coolify con HTTPS
-# (Let's Encrypt) en DOMINIO, y también en el puerto 8088 como respaldo.
+# (Let's Encrypt) en DOMINIO.
 # No se instala nginx en el sistema porque chocaría con Traefik en los puertos 80 y 443.
 DOMINIO=motostith.newonline.digital
 cp -r "$SRC/web/." /var/www/motostith/
 docker rm -f motostith-web >/dev/null 2>&1 || true
-docker run -d --name motostith-web --restart unless-stopped --network coolify -p 8088:80   -v /var/www/motostith:/usr/share/nginx/html:ro   -l traefik.enable=true   -l traefik.http.middlewares.mx-https.redirectscheme.scheme=https   -l "traefik.http.routers.mx-http.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-http.entrypoints=http   -l traefik.http.routers.mx-http.middlewares=mx-https   -l "traefik.http.routers.mx-https.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-https.entrypoints=https   -l traefik.http.routers.mx-https.tls=true   -l traefik.http.routers.mx-https.tls.certresolver=letsencrypt   -l traefik.http.services.mx-web.loadbalancer.server.port=80   nginx:alpine >/dev/null
+docker run -d --name motostith-web --restart unless-stopped --network coolify   -v /var/www/motostith:/usr/share/nginx/html:ro   -l traefik.enable=true   -l traefik.http.middlewares.mx-https.redirectscheme.scheme=https   -l "traefik.http.routers.mx-http.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-http.entrypoints=http   -l traefik.http.routers.mx-http.middlewares=mx-https   -l "traefik.http.routers.mx-https.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-https.entrypoints=https   -l traefik.http.routers.mx-https.tls=true   -l traefik.http.routers.mx-https.tls.certresolver=letsencrypt   -l traefik.http.services.mx-web.loadbalancer.server.port=80   nginx:alpine >/dev/null
 
 sleep 2
 systemctl is-active motostith-server
