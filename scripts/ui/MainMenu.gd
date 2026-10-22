@@ -119,7 +119,7 @@ func _build_home() -> void:
 	_level_btn = _hb("", func() -> void: _show(&"level"), false, 30)
 	box.add_child(_level_btn)
 	box.add_child(_hb("SETTINGS", func() -> void: _show(&"settings"), false, 30))
-	if not GameManager.is_mobile:
+	if not GameManager.is_mobile and not OS.has_feature("web"):   # en el navegador salir no hace nada
 		box.add_child(_hb("QUIT", func() -> void: get_tree().quit(), false, 26))
 	_home_box = box
 

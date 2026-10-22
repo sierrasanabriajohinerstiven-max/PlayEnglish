@@ -33,6 +33,11 @@ function Exportar($preset, $ruta) {
 Exportar "Windows Desktop" "$build\windows\MotoStith.exe"
 Exportar "Servidor dedicado (Linux)" "$build\server\motostith_server.x86_64"
 
+# Versión web (modo individual): se publica en /jugar/.
+if (Test-Path "$build\web\jugar") { Remove-Item -Recurse -Force "$build\web\jugar" }
+New-Item -ItemType Directory -Force "$build\web\jugar" | Out-Null
+Exportar "Web" "$build\web\jugar\index.html"
+
 $info = [ordered]@{ version = $version }
 $zip = "$build\web\downloads\MotoStith-Windows.zip"
 if (Test-Path $zip) { Remove-Item $zip }
@@ -63,6 +68,6 @@ if ($Subir) {
     $ssh = @("-i", $Clave, "-o", "StrictHostKeyChecking=yes")
     Write-Host "== Subiendo a $dest"
     & ssh @ssh $dest "rm -rf /tmp/motostith-subida && mkdir -p /tmp/motostith-subida"
-    & scp @ssh -r "$build\web" "$build\server\motostith_server.x86_64" "$root\server\deploy\motostith-server.service" "$root\server\deploy\instalar.sh" "${dest}:/tmp/motostith-subida/"
+    & scp @ssh -r "$build\web" "$build\server\motostith_server.x86_64" "$root\server\deploy\motostith-server.service" "$root\server\deploy\instalar.sh" "$root\server\deploy\nginx-motostith.conf" "${dest}:/tmp/motostith-subida/"
     & ssh @ssh $dest "bash /tmp/motostith-subida/instalar.sh"
 }

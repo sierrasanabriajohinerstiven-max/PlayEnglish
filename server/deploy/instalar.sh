@@ -23,8 +23,11 @@ fi
 # No se instala nginx en el sistema porque chocaría con Traefik en los puertos 80 y 443.
 DOMINIO=motostith.newonline.digital
 cp -r "$SRC/web/." /var/www/motostith/
+install -m 644 "$SRC/nginx-motostith.conf" /var/www/motostith.conf
+find /var/www/motostith -name "*.import" -delete
+chmod -R a+rX /var/www/motostith   # scp desde Windows deja carpetas en 700 y nginx no podría leerlas
 docker rm -f motostith-web >/dev/null 2>&1 || true
-docker run -d --name motostith-web --restart unless-stopped --network coolify   -v /var/www/motostith:/usr/share/nginx/html:ro   -l traefik.enable=true   -l traefik.http.middlewares.mx-https.redirectscheme.scheme=https   -l "traefik.http.routers.mx-http.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-http.entrypoints=http   -l traefik.http.routers.mx-http.middlewares=mx-https   -l "traefik.http.routers.mx-https.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-https.entrypoints=https   -l traefik.http.routers.mx-https.tls=true   -l traefik.http.routers.mx-https.tls.certresolver=letsencrypt   -l traefik.http.services.mx-web.loadbalancer.server.port=80   nginx:alpine >/dev/null
+docker run -d --name motostith-web --restart unless-stopped --network coolify   -v /var/www/motostith:/usr/share/nginx/html:ro -v /var/www/motostith.conf:/etc/nginx/conf.d/default.conf:ro   -l traefik.enable=true   -l traefik.http.middlewares.mx-https.redirectscheme.scheme=https   -l "traefik.http.routers.mx-http.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-http.entrypoints=http   -l traefik.http.routers.mx-http.middlewares=mx-https   -l "traefik.http.routers.mx-https.rule=Host(\`$DOMINIO\`)"   -l traefik.http.routers.mx-https.entrypoints=https   -l traefik.http.routers.mx-https.tls=true   -l traefik.http.routers.mx-https.tls.certresolver=letsencrypt   -l traefik.http.services.mx-web.loadbalancer.server.port=80   nginx:alpine >/dev/null
 
 sleep 2
 systemctl is-active motostith-server

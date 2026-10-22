@@ -20,27 +20,39 @@ const BRONZE := Color(0.85, 0.55, 0.3)
 
 const BUTTON_HEIGHT := 76.0
 
-static var _heading: SystemFont = null
-static var _body: SystemFont = null
+static var _heading: Font = null
+static var _body: Font = null
 
 
 ## Fuente de títulos y cifras: gruesa e inclinada (sensación de velocidad).
 static func heading_font() -> Font:
+	if _heading == null and OS.has_feature("web"):
+		_heading = _bundled("res://assets/fonts/BarlowCondensed-BoldItalic.ttf")
 	if _heading == null:
-		_heading = SystemFont.new()
-		_heading.font_names = PackedStringArray(["Bahnschrift", "Eurostile", "Impact", "Arial Black", "sans-serif-condensed", "sans-serif"])
-		_heading.font_weight = 700
-		_heading.font_italic = true
-		_heading.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		var sf := SystemFont.new()
+		sf.font_names = PackedStringArray(["Bahnschrift", "Eurostile", "Impact", "Arial Black", "sans-serif-condensed", "sans-serif"])
+		sf.font_weight = 700
+		sf.font_italic = true
+		sf.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		_heading = sf
 	return _heading
 
 
 static func body_font() -> Font:
+	if _body == null and OS.has_feature("web"):
+		_body = _bundled("res://assets/fonts/Barlow-Medium.ttf")
 	if _body == null:
-		_body = SystemFont.new()
-		_body.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Roboto", "sans-serif"])
-		_body.font_weight = 500
+		var sf := SystemFont.new()
+		sf.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Roboto", "sans-serif"])
+		sf.font_weight = 500
+		_body = sf
 	return _body
+
+
+## En el navegador no hay fuentes del sistema (todo saldría como cuadros): se usa Barlow (licencia OFL), incluida en el juego.
+static func _bundled(path: String) -> Font:
+	# Al exportar, la fuente importada solo existe como recurso: se carga con load(), no como archivo.
+	return load(path) as Font
 
 
 ## Instala la tipografía como predeterminada de toda la interfaz.
