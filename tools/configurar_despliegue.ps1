@@ -44,7 +44,12 @@ function Guardar-Secreto($nombre, $valor) {
 Write-Host "== Guardando secrets en $Repo"
 Guardar-Secreto "DEPLOY_SSH_KEY" ((Get-Content $deploy -Raw).Replace("`r`n", "`n"))
 Guardar-Secreto "DEPLOY_HOST" $Servidor
-Guardar-Secreto "DEPLOY_KNOWN_HOSTS" ((ssh-keyscan -t ed25519 $Servidor 2>$null) -join "`n")
+# La huella se pide al propio servidor por tu conexión de siempre (más fiable que ssh-keyscan en PowerShell 5.1).
+$clavePublica = (ssh -i $ClaveAdmin "$Usuario@$Servidor" "cat /etc/ssh/ssh_host_ed25519_key.pub") -join " "
+$partes = $clavePublica.Trim() -split "\s+"
+if ($partes.Count -lt 2 -or $partes[0] -ne "ssh-ed25519") { throw "No se pudo leer la huella del servidor" }
+$huella = "$Servidor $($partes[0]) $($partes[1])"
+Guardar-Secreto "DEPLOY_KNOWN_HOSTS" $huella
 Guardar-Secreto "ANDROID_KEYSTORE_B64" ([Convert]::ToBase64String([IO.File]::ReadAllBytes($Keystore)))
 $pass = (Get-Content $KeystoreLeeme | Where-Object { $_ -like "password=*" }).Substring(9)
 Guardar-Secreto "ANDROID_KEYSTORE_PASSWORD" $pass
