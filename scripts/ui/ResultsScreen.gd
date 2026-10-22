@@ -10,6 +10,8 @@ signal back_requested   ## Menú principal (offline) o lobby (online).
 var _root: Control
 var _panel: Control
 var _content: VBoxContainer
+var _scroll: ScrollContainer
+var _buttons: HBoxContainer
 var _replay_btn: Button
 var _back_btn: Button
 var online: bool = false
@@ -33,9 +35,27 @@ func _ready() -> void:
 	panel.custom_minimum_size = Vector2(780, 0)
 	center.add_child(panel)
 	_panel = panel
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	# El contenido se desplaza si no cabe; los botones quedan fijos debajo y siempre se ven.
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 6)
-	panel.add_child(_content)
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_content)
+	_buttons = HBoxContainer.new()
+	_buttons.add_theme_constant_override("separation", 18)
+	column.add_child(_buttons)
+	get_viewport().size_changed.connect(_fit_scroll)
+
+
+## Altura del área desplazable: lo que quede de pantalla menos márgenes, botones y rótulo.
+func _fit_scroll() -> void:
+	var avail := get_viewport().get_visible_rect().size.y - 220.0
+	_scroll.custom_minimum_size.y = clampf(minf(_content.get_combined_minimum_size().y, avail), 120.0, avail)
 
 
 func _pop_in(c: Control) -> void:
@@ -87,19 +107,19 @@ func show_result(result: RaceResult, breakdown: Dictionary, standings: Array, tr
 			_content.add_child(_money_row(l[0], int(l[1])))
 	_content.add_child(UITheme.label("+%d" % int(breakdown.get("total", 0)), 48, UITheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 18)
+	for c in _buttons.get_children():
+		c.queue_free()
 	_replay_btn = UITheme.button("PLAY AGAIN", func() -> void: replay_requested.emit(), true, 28)
 	_replay_btn.custom_minimum_size.y = 64
 	_replay_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back_btn = UITheme.button("BACK TO LOBBY" if online else "MENU", func() -> void: back_requested.emit(), false, 28)
 	_back_btn.custom_minimum_size.y = 64
 	_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buttons.add_child(_replay_btn)
-	buttons.add_child(_back_btn)
-	_content.add_child(buttons)
+	_buttons.add_child(_replay_btn)
+	_buttons.add_child(_back_btn)
 
 	_root.visible = true
+	_fit_scroll.call_deferred()
 	_pop_in(_panel)
 	_replay_btn.grab_focus()
 

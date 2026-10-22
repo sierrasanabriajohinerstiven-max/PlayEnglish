@@ -48,7 +48,9 @@ func _ready() -> void:
 	_register(&"lobby", lobby_screen)
 	mp_screen.entered_room.connect(func() -> void: _open(&"lobby"))
 	lobby_screen.room_left.connect(func() -> void: _open(&"multiplayer"))
-	NetworkManager.lobby.race_starting.connect(GameManager.start_online_race)
+	# NetworkManager y GameManager son autoloads: la conexión sobrevive al menú y se repetiría al volver a él.
+	if not NetworkManager.lobby.race_starting.is_connected(GameManager.start_online_race):
+		NetworkManager.lobby.race_starting.connect(GameManager.start_online_race)
 
 	_play.start_requested.connect(_start_race)
 	_play.change_vehicle_requested.connect(func() -> void: _show(&"vehicles"))
