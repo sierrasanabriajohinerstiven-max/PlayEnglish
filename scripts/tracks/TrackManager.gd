@@ -49,6 +49,7 @@ func build(p_track: TrackData, p_terrains: Dictionary, p_with_visual: bool = tru
 	_build_shortcuts()
 	_build_bridges()
 	_find_abysses()
+	_build_spikes()
 	_build_wood_ramps()
 	_build_tunnels()
 	_build_props()
@@ -178,7 +179,7 @@ func _find_abysses() -> void:
 	for seg in track.segments:
 		if seg.kind == TrackSegment.Kind.VALLEY and seg.amount >= 500.0 and seg.min_level <= TrackData.active_level:
 			var rim := TrackProfile.height_at(points, x - 5.0)
-			abysses.append({"x0": x, "x1": x + seg.length, "y": rim + seg.amount * 0.55})
+			abysses.append({"x0": x, "x1": x + seg.length, "y": rim + seg.amount * 0.55, "rim": rim, "depth": seg.amount})
 		x += seg.length
 
 
@@ -187,6 +188,27 @@ func is_hitting_ceiling(p: Vector2) -> bool:
 	for r in tunnel_ranges:
 		if p.x > r.x and p.x < r.y and TunnelPass.headroom(points, p.x, r.x, r.y) > 200.0:
 			return p.y < TunnelPass.ceiling_y(points, p.x, r.x, r.y) + CEILING_MARGIN
+	return false
+
+
+## Cuchillas en el fondo de cada hueco mortal (solo dibujo; el servidor no las necesita).
+func _build_spikes() -> void:
+	if not with_visual:
+		return
+	for a in abysses:
+		var field := SpikeField.new()
+		field.name = "Spikes%d" % int(a.x0)
+		add_child(field)
+		field.build(points, a.x0, a.x1, a.rim, a.depth)
+
+
+## ¿La moto ha caído sobre las cuchillas? Zona del hueco donde el suelo ya es profundo y la moto roza el fondo.
+func is_on_spikes(p: Vector2) -> bool:
+	for a in abysses:
+		if p.x > a.x0 and p.x < a.x1:
+			var gy := TrackProfile.height_at(points, p.x)
+			if gy >= a.rim + a.depth * SpikeField.MIN_DEPTH_FRACTION and p.y > gy - 52.0:
+				return true
 	return false
 
 

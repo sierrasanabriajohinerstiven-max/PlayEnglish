@@ -722,22 +722,3 @@ static func _rider_stains(ci: CanvasItem, cx: Transform2D, pose: Dictionary, con
 		for i in n:
 			var a: Vector2 = (anchors[i % anchors.size()] as Vector2) + Vector2(sin(i * 1.9) * 4.0, cos(i * 2.7) * 4.0)
 			_splat(ci, cx, &"blood", i, a, 13.0 + float(i % 3) * 4.0, 0.92)
-
-
-## Pieza suelta (centrada en el origen del nodo que la dibuja).
-static func draw_debris(ci: CanvasItem, kind: StringName, data: VehicleData) -> void:
-	var id := Transform2D.IDENTITY
-	var main := data.color_primary
-	match kind:
-		&"front_fender":
-			_blob(ci, id, [Vector2(-24, -6), Vector2(-4, -14), Vector2(18, -12), Vector2(34, 3), Vector2(28, 8), Vector2(10, -3), Vector2(-14, 2)], main, 0.35, 0.3)
-		&"rear_fender":
-			_blob(ci, id, [Vector2(-22, 2), Vector2(-8, -2), Vector2(8, -8), Vector2(24, -11), Vector2(26, -5), Vector2(12, 0), Vector2(-6, 8)], main)
-		&"front_plate", &"side_plate":
-			_blob(ci, id, [Vector2(-12, -8), Vector2(0, -10), Vector2(12, -7), Vector2(12, 7), Vector2(0, 10), Vector2(-12, 6)], Color(0.97, 0.97, 0.99), 0.05, 0.1, false)
-			ci.draw_string(UITheme.heading_font(), Vector2(-9.0, 5.0), str(race_number(data)), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 13, BLACK)
-		&"exhaust":
-			_capsule(ci, id, Vector2(-16, 0), Vector2(16, -3), 16.0, Color(0.74, 0.77, 0.84))
-			_dot(ci, id, Vector2(17, -3), 4.0, BLACK)
-		_:
-			_blob(ci, id, [Vector2(-10, -6), Vector2(6, -10), Vector2(14, 0), Vector2(8, 10), Vector2(-6, 9)], main.lightened(0.08))

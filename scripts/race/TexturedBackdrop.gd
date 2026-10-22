@@ -67,6 +67,8 @@ static func paint(canvas: Control, size: Vector2, cam: Vector2, t: TrackData) ->
 	var biome: Dictionary = BIOMES.get(t.biome, BIOMES[&"valle"])
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var tint: Color = biome.get("tint", Color.WHITE)
+	# Las capas quedan fijas en vertical (solo se desplazan en horizontal con el parallax): si siguieran la altura
+	# de la cámara o del suelo, el fondo subiría y bajaría con cada bache.
 	_layer(canvas, size, cam, _tex(biome.far), float(biome.far_par), float(biome.far_h), float(biome.far_base), Color(1, 1, 1, 0.95) * tint)
 	if biome.has("near"):
 		_layer(canvas, size, cam, _tex(biome.near), float(biome.near_par), float(biome.near_h), float(biome.near_base), tint)
@@ -76,7 +78,7 @@ static func paint(canvas: Control, size: Vector2, cam: Vector2, t: TrackData) ->
 ## Difumina el borde inferior de las capas: en cañones se ve niebla con fondo, no un recorte.
 static func _mist(canvas: Control, size: Vector2, cam: Vector2, biome: Dictionary, t: TrackData) -> void:
 	var base: float = float(biome.far_base)
-	var top := size.y * base - size.y * 0.13 - cam.y * 0.02
+	var top := size.y * base - size.y * 0.13
 	var col := t.sky_bottom.lerp(t.far_color, 0.5).darkened(0.35)
 	var mid := top + size.y * 0.14
 	canvas.draw_polygon(PackedVector2Array([Vector2(0, top), Vector2(size.x, top), Vector2(size.x, mid), Vector2(0, mid)]),
@@ -89,7 +91,9 @@ static func _layer(canvas: Control, size: Vector2, cam: Vector2, tx: Texture2D, 
 		return
 	var h := size.y * height_frac
 	var w := tx.get_width() * h / tx.get_height()
-	var y := size.y * base_frac - h - cam.y * par * 0.4
+	# El fondo casi no sube ni baja con la altura de la cámara: si lo hiciera, al bajar una cuesta la franja de
+	# rocas y cactus se despegaría del suelo y parecería "terreno volando".
+	var y := size.y * base_frac - h - clampf(cam.y * par * 0.01, -10.0, 10.0)
 	var x := -fposmod(cam.x * par, w)
 	while x < size.x:
 		canvas.draw_texture_rect(tx, Rect2(x, y, w, h), false, tint)

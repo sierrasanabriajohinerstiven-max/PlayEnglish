@@ -23,7 +23,7 @@ Headless con tiempo acelerado: física, pistas, guardado, progresión, menús, s
 ## Realismo (caídas, daños y agua)
 
 - **Piloto con física** (`RiderRagdoll`): al caerse sale despedido y rueda por el suelo; la moto sigue por su cuenta.
-- **Daño por piezas** (`BikeCondition`, `BikeDebris`): los golpes sueltan guardabarros, placas, escape y carenado; la moto sigue funcionando.
+- **Daño** (`BikeCondition`): los golpes acumulan daño, suciedad y sangre; la moto sigue funcionando. (Las piezas ya no se desprenden: eso solo pasaba con el dibujo antiguo.)
 - **Barro y sangre**: la moto y el piloto se ensucian; la sangre se puede desactivar en Ajustes ("Efectos de sangre").
 - **Agua** (`WaterPool`, `VehiclePhysics`): olas simuladas, estela, arrastre cuadrático, golpe de entrada y aquaplaning.
 - **Meta**: tras cruzarla la cámara se queda quieta y la moto sigue rodando y frena sola (sin muro cercano).

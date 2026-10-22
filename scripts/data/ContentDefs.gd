@@ -377,10 +377,11 @@ static func valle_rojo() -> TrackData:
 	b.add(K.WOOD, 440.0, 120.0, 1, 1)
 	b.add(K.DROP, 700.0, -120.0, 1, 1)
 	b.add(K.FLAT, 400.0)
-	# B. Primer salto.
+	# B. Primer salto con hueco: rampa, cuchillas abajo y el otro lado. Si no llegas, caes sobre ellas.
 	nit.append(b.x - 260.0)
-	b.add(K.RAMP, 460.0, 160.0)
-	b.add(K.DROP, 700.0, -300.0)
+	b.add(K.RAMP, 480.0, 170.0)
+	b.add(K.VALLEY, 480.0, 500.0)
+	b.add(K.DROP, 600.0, -180.0)
 	b.add(K.FLAT, 500.0)
 	b.add(K.HILL, 900.0, 85.0)
 	b.add(K.ROLLERS, 1000.0, 12.0, 4)
@@ -406,9 +407,11 @@ static func valle_rojo() -> TrackData:
 	b.add(K.RAMP, 500.0, 170.0)
 	b.add(K.DROP, 750.0, -320.0)
 	b.add(K.FLAT, 600.0)
+	# Segundo salto del doble: hueco más ancho con cuchillas.
 	nit.append(b.x - 260.0)
-	b.add(K.RAMP, 460.0, 160.0)
-	b.add(K.DROP, 700.0, -280.0)
+	b.add(K.RAMP, 440.0, 220.0)
+	b.add(K.VALLEY, 580.0, 500.0)
+	b.add(K.DROP, 700.0, -200.0)
 	b.add(K.FLAT, 700.0)
 	# A2: segunda rampa de madera.
 	nit.append(b.x - 260.0)
@@ -1199,7 +1202,7 @@ static func sky_islands() -> TrackData:
 	t.underground = &"stones"
 	t.card_image = "res://assets/art/mapas/sky_islands.jpg"
 	t.gravity_scale = 0.8
-	t.wind = -40.0
+	t.wind = -30.0
 	t.sky_top = Color(0.35, 0.65, 0.95)
 	t.sky_bottom = Color(0.85, 0.95, 1.0)
 	t.far_color = Color(0.6, 0.75, 0.9)
@@ -1225,7 +1228,7 @@ static func sky_islands() -> TrackData:
 	b.add(K.HILL, 700.0, 100.0)
 	nit.append(b.x - 260.0)
 	b.add(K.RAMP, 500.0, 200.0)
-	b.add(K.VALLEY, 1200.0, 700.0)
+	b.add(K.VALLEY, 980.0, 700.0)
 	b.add(K.FLAT, 700.0)
 	pr.append_array([0.0, b.x + 100.0, 0.0, 1.20, 0.0, 0.0])
 	pr.append_array([12.0, b.x + 1200.0, 0.0, 0.65, 0.0, 0.0])
@@ -1233,17 +1236,17 @@ static func sky_islands() -> TrackData:
 	b.add(K.FLAT, 700.0)
 	nit.append(b.x - 260.0)
 	b.add(K.RAMP, 520.0, 230.0)
-	b.add(K.VALLEY, 1250.0, 760.0)
+	b.add(K.VALLEY, 1020.0, 760.0)
 	b.add(K.FLAT, 800.0)
 	b.add(K.ROLLERS, 900.0, 14.0, 4)
 	# A2: puente de cuerdas entre islas y rampa de madera.
 	b.add(K.FLAT, 300.0, 0.0, 1, 1)
-	br.append_array([b.x, 1700.0, 1.0])
-	b.add(K.VALLEY, 1700.0, 760.0, 1, 1)
+	br.append_array([b.x, 1390.0, 1.0])
+	b.add(K.VALLEY, 1390.0, 760.0, 1, 1)
 	b.add(K.FLAT, 600.0, 0.0, 1, 1)
 	nit.append(b.x - 260.0)
 	b.add(K.WOOD, 600.0, 280.0, 1, 1)
-	b.add(K.VALLEY, 1250.0, 780.0, 1, 1)
+	b.add(K.VALLEY, 1020.0, 780.0, 1, 1)
 	b.add(K.FLAT, 700.0, 0.0, 1, 1)
 	# B1: rieles flotantes.
 	nit.append(b.x - 120.0)
@@ -1265,12 +1268,12 @@ static func sky_islands() -> TrackData:
 	b.add(K.FLAT, 500.0, 0.0, 1, 3)
 	nit.append(b.x - 260.0)
 	b.add(K.RAMP, 580.0, 280.0, 1, 3)
-	b.add(K.VALLEY, 1150.0, 800.0, 1, 3)
+	b.add(K.VALLEY, 940.0, 800.0, 1, 3)
 	b.add(K.FLAT, 700.0, 0.0, 1, 3)
 	# C1: salto enorme entre las dos islas finales.
 	nit.append(b.x - 260.0)
 	b.add(K.WOOD, 700.0, 320.0, 1, 4)
-	b.add(K.VALLEY, 1500.0, 860.0, 1, 4)
+	b.add(K.VALLEY, 1230.0, 860.0, 1, 4)
 	b.add(K.DROP, 1000.0, -320.0, 1, 4)
 	b.add(K.FLAT, 1000.0)
 	

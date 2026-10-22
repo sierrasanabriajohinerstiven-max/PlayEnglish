@@ -68,8 +68,8 @@ func setup(p_moto: Motorcycle, p_race: RaceManager, p_track: TrackManager, mobil
 	_progress = ProgressStrip.new()
 	_progress.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_progress.custom_minimum_size = Vector2(440, 34)
-	_progress.size = Vector2(440, 34)
-	_progress.position = Vector2(-220, 20)
+	_progress.size = Vector2(480, 44)
+	_progress.position = Vector2(-240, 16)
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_progress.set_checkpoints(track.checkpoints.size(), _checkpoint_fractions())
 	root.add_child(_progress)
@@ -247,24 +247,62 @@ class SpeedGauge extends Control:
 		draw_string(font, Vector2(0, c.y + 8.0), "KM/H", HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, UITheme.TEXT_DIM)
 
 
-## Barra de progreso con marcas de checkpoint y el marcador del jugador.
+## Barra de progreso: pista fina con relleno de degradado, rombos de checkpoint (se iluminan al pasarlos),
+## bandera de meta y un marcador en forma de gota con el icono de moto.
 class ProgressStrip extends Control:
 	var local_progress: float = 0.0
 	var remote_progress: Array = []
 	var _cp_fractions: Array[float] = []
+	var _shown: float = 0.0
 
 	func set_checkpoints(_count: int, fractions: Array[float]) -> void:
 		_cp_fractions = fractions
 
+	func _process(delta: float) -> void:
+		_shown = lerpf(_shown, local_progress, 1.0 - exp(-10.0 * delta))
+
 	func _draw() -> void:
-		var r := Rect2(0, size.y * 0.5 - 6.0, size.x, 12.0)
-		draw_rect(r.grow(2.0), Color(0.05, 0.05, 0.06, 0.75))
-		draw_rect(Rect2(r.position, Vector2(r.size.x * local_progress, r.size.y)), UITheme.ACCENT)
-		draw_rect(Rect2(r.position, Vector2(r.size.x * local_progress, r.size.y * 0.4)), Color(1, 1, 1, 0.3))
+		var pad := 18.0
+		var w := size.x - pad * 2.0
+		var cy := size.y * 0.5
+		var h := 8.0
+		var left := pad
+		# Pista: cápsula translúcida con borde.
+		var track_r := Rect2(left, cy - h * 0.5, w, h)
+		_pill(track_r.grow(3.0), Color(0.05, 0.05, 0.06, 0.8))
+		_pill(track_r, Color(1, 1, 1, 0.12))
+		# Relleno naranja con brillo.
+		var fw := maxf(w * clampf(_shown, 0.0, 1.0), h)
+		var fill := Rect2(left, cy - h * 0.5, fw, h)
+		_pill(fill, UITheme.ACCENT)
+		draw_rect(Rect2(left + h * 0.5, cy - h * 0.5 + 1.0, maxf(fw - h, 0.0), 2.0), Color(1, 1, 1, 0.35))
+		# Checkpoints: rombos que se encienden al pasar.
 		for f in _cp_fractions:
-			draw_rect(Rect2(r.size.x * f - 2.0, r.position.y - 6.0, 4.0, r.size.y + 12.0), Color(1, 1, 1, 0.75))
-		draw_rect(Rect2(r.size.x - 4.0, r.position.y - 9.0, 6.0, r.size.y + 18.0), UITheme.ACCENT)
+			var x := left + w * f
+			var passed := _shown >= f
+			var c := UITheme.ACCENT if passed else Color(1, 1, 1, 0.55)
+			var d := 3.4
+			draw_colored_polygon(PackedVector2Array([Vector2(x, cy - d - 7.0), Vector2(x + d, cy - 7.0), Vector2(x, cy + d - 7.0), Vector2(x - d, cy - 7.0)]), c)
+		# Meta: bandera a cuadros.
+		var fx := left + w
+		draw_line(Vector2(fx, cy - 16.0), Vector2(fx, cy + 4.0), Color.WHITE, 2.0)
+		for r in 2:
+			for c in 3:
+				draw_rect(Rect2(fx + 1.0 + c * 4.0, cy - 16.0 + r * 4.0, 4.0, 4.0), Color.WHITE if (r + c) % 2 == 0 else Color(0.08, 0.08, 0.1))
+		# Rivales: puntos pequeños.
 		for f: float in remote_progress:
-			draw_circle(Vector2(r.size.x * f, size.y * 0.5), 8.0, Color(0.75, 0.78, 0.85))
-		draw_circle(Vector2(r.size.x * local_progress, size.y * 0.5), 12.0, Color.WHITE)
-		draw_circle(Vector2(r.size.x * local_progress, size.y * 0.5), 8.0, UITheme.ACCENT_DARK)
+			var rp := Vector2(left + w * f, cy)
+			draw_circle(rp, 6.0, Color(0.05, 0.05, 0.06, 0.9))
+			draw_circle(rp, 4.0, Color(0.75, 0.78, 0.85))
+		# Jugador: gota con anillo.
+		var p := Vector2(left + fw, cy)
+		draw_circle(p, 13.0, Color(UITheme.ACCENT.r, UITheme.ACCENT.g, UITheme.ACCENT.b, 0.25))
+		draw_circle(p, 10.0, Color.WHITE)
+		draw_circle(p, 7.0, UITheme.ACCENT)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-2.5, -2.0), p + Vector2(3.0, -2.0), p + Vector2(5.0, 1.0), p + Vector2(-4.5, 1.0)]), Color.WHITE)
+
+	func _pill(r: Rect2, c: Color) -> void:
+		var rad := r.size.y * 0.5
+		draw_rect(Rect2(r.position.x + rad, r.position.y, maxf(r.size.x - rad * 2.0, 0.0), r.size.y), c)
+		draw_circle(Vector2(r.position.x + rad, r.position.y + rad), rad, c)
+		draw_circle(Vector2(r.end.x - rad, r.position.y + rad), rad, c)

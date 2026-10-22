@@ -14,7 +14,7 @@ const WHEELIE_SPEED_FRACTION := 0.8   ## Fracción de la velocidad máxima donde
 const SLOPE_GRIP_BONUS := 0.3         ## Empuje extra con el morro arriba subiendo o abajo bajando.
 const SLOPE_MIN := 0.12               ## rad: pendiente mínima para que cuente.
 const WHEELIE_SLOPE_BOOST := 1.6      ## El caballito sube más rápido en una cuesta.
-const AIR_FLIP_BOOST := 1.6           ## Acelerar en el aire hace girar el chasis con más fuerza.
+const AIR_FLIP_BOOST := 1.0           ## Acelerar en el aire hace girar el chasis con más fuerza.
 const ACCEL_LOW_BOOST := 1.1          ## Empuje extra al arrancar (a pocas vueltas); la velocidad máxima no cambia.
 const LAUNCH_PUSH := 650.0            ## px/s² de empuje directo al arrancar: no levanta el morro como el torque de la rueda.
 const LAUNCH_PUSH_END := 0.92         ## Fracción de la velocidad máxima a la que el empuje directo se apaga.
@@ -157,6 +157,8 @@ func _physics_process(delta: float) -> void:
 	elif coasting:
 		_coast_brake(delta)
 	_drag()
+	if flying:
+		rig.limit_spin(AIR_SPIN_CAP)
 	_step_rig(delta)
 
 
@@ -421,9 +423,10 @@ func _brake_wheel(wheel: Wheel, share: float, delta: float) -> void:
 
 
 ## Piruetas: en el aire la moto gira con más fuerza, hasta más velocidad y casi sin frenarse sola.
-const AIR_LEAN_BOOST := 1.8
+const AIR_LEAN_BOOST := 1.1
 const AIR_SPIN_BOOST := 1.1
-const AIR_ANGULAR_DAMP := 0.04
+const AIR_ANGULAR_DAMP := 0.3     ## Resistencia al giro en el aire (el aire y el peso del piloto lo frenan).
+const AIR_SPIN_CAP := 4.2         ## rad/s máximos de giro en el aire (≈0,7 vueltas/s): una vuelta completa pide un salto grande.
 const AIR_RELEASE_DRAG := 3.0     ## Al soltar la inclinación en el aire el giro se frena rápido.
 const AIR_RELEASE_GRACE := 0.35  ## s tras despegar en que el giro de la rampa se conserva.
 const PUMP_ACCEL := 1100.0       ## px/s² hacia abajo al bombear (freno) en el aire.

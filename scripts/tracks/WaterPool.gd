@@ -24,6 +24,8 @@ var _acc: float = 0.0
 var _h: PackedFloat32Array = PackedFloat32Array()
 var _v: PackedFloat32Array = PackedFloat32Array()
 var _ripples: Array[Dictionary] = []
+var _col_x: PackedFloat32Array = PackedFloat32Array()
+var _col_gy: PackedFloat32Array = PackedFloat32Array()
 
 
 func build(p_x0: float, p_x1: float, p_level_y: float, ground_points: PackedVector2Array, p_color: Color) -> void:
@@ -38,6 +40,7 @@ func build(p_x0: float, p_x1: float, p_level_y: float, ground_points: PackedVect
 	var n := int((x1 - x0) / COLUMN) + 2
 	_h.resize(n)
 	_v.resize(n)
+	_build_columns()
 	add_to_group(&"water_pool")
 	set_process(false)
 	var vis := VisibleOnScreenNotifier2D.new()
@@ -122,45 +125,76 @@ func _depth() -> float:
 	return maxf(deepest - level_y, 20.0)
 
 
-func _draw() -> void:
-	if _ground.size() < 2:
-		return
-	var top := PackedVector2Array()
+## Columnas de dibujo: x fija y altura del suelo bajo cada una (el suelo no cambia, se calcula una vez).
+func _build_columns() -> void:
+	_col_x.clear()
+	_col_gy.clear()
 	var x := x0
 	while x < x1:
-		top.append(Vector2(x, _surface_y(x)))
+		_col_x.append(x)
+		_col_gy.append(_ground_at(x))
 		x += COLUMN
-	top.append(Vector2(x1, _surface_y(x1)))
+	_col_x.append(x1)
+	_col_gy.append(_ground_at(x1))
+
+
+func _ground_at(x: float) -> float:
+	var n := _ground.size()
+	if n == 0:
+		return level_y
+	if x <= _ground[0].x:
+		return _ground[0].y
+	if x >= _ground[n - 1].x:
+		return _ground[n - 1].y
+	var lo := 0
+	var hi := n - 1
+	while hi - lo > 1:
+		var mid := (lo + hi) >> 1
+		if _ground[mid].x <= x:
+			lo = mid
+		else:
+			hi = mid
+	var a := _ground[lo]
+	var b := _ground[hi]
+	return lerpf(a.y, b.y, (x - a.x) / maxf(b.x - a.x, 0.001))
+
+
+func _draw() -> void:
+	if _ground.size() < 2 or _col_x.size() < 2:
+		return
+	var n := _col_x.size()
+	# Superficie siempre por encima del suelo (una ola nunca lo atraviesa): así no hay polígonos rotos.
+	var top := PackedVector2Array()
+	for i in n:
+		top.append(Vector2(_col_x[i], minf(_surface_y(_col_x[i]), _col_gy[i] - 1.0)))
 	var depth := _depth()
 	var light := Color(minf(color.r * 1.35 + 0.18, 1.0), minf(color.g * 1.35 + 0.2, 1.0), minf(color.b * 1.35 + 0.2, 1.0))
 	var deep := Color(color.r * 0.42, color.g * 0.45, color.b * 0.5)
-	# Cuerpo: transparente y luminoso arriba, turbio y oscuro en el fondo (degradado vertical real).
-	var body := PackedVector2Array(top)
-	var cols := PackedColorArray()
-	for i in top.size():
-		cols.append(Color(light.r, light.g, light.b, 0.30))
-	for i in range(_ground.size() - 1, -1, -1):
-		body.append(_ground[i] + Vector2(0.0, 4.0))
-		cols.append(Color(deep.r, deep.g, deep.b, 0.93))
-	if body.size() >= 3 and Geometry2D.triangulate_polygon(body).size() > 0:
-		draw_polygon(body, cols)
-	# Franja luminosa bajo la superficie (la luz atraviesa la capa de agua).
-	var sheen := PackedVector2Array(top)
-	var sheen_cols := PackedColorArray()
-	for p in top:
-		sheen_cols.append(Color(1, 1, 1, 0.2))
-	for i in range(top.size() - 1, -1, -1):
-		sheen.append(top[i] + Vector2(0.0, minf(depth * 0.35, 26.0)))
-		sheen_cols.append(Color(1, 1, 1, 0.0))
-	draw_polygon(sheen, sheen_cols)
-	# Rayos de luz que bajan en diagonal y se mueven.
+	var c_top := Color(light.r, light.g, light.b, 0.30)
+	var c_bot := Color(deep.r, deep.g, deep.b, 0.93)
+	var no_uv := PackedVector2Array()
+	var sheen_h := minf(depth * 0.35, 26.0)
+	var s_top := Color(1, 1, 1, 0.2)
+	var s_bot := Color(1, 1, 1, 0.0)
+	# Cuerpo y franja luminosa: tiras de cuadriláteros (sin triangulación, nunca fallan ni parpadean).
+	for i in n - 1:
+		var a := top[i]
+		var b := top[i + 1]
+		var ga := Vector2(_col_x[i], _col_gy[i] + 4.0)
+		var gb := Vector2(_col_x[i + 1], _col_gy[i + 1] + 4.0)
+		draw_primitive(PackedVector2Array([a, b, gb, ga]), PackedColorArray([c_top, c_top, c_bot, c_bot]), no_uv)
+		var sa := Vector2(a.x, minf(a.y + sheen_h, ga.y))
+		var sb := Vector2(b.x, minf(b.y + sheen_h, gb.y))
+		draw_primitive(PackedVector2Array([a, b, sb, sa]), PackedColorArray([s_top, s_top, s_bot, s_bot]), no_uv)
+	# Rayos de luz que bajan en diagonal y se mueven despacio.
 	for k in 7:
 		var sx := x0 + (x1 - x0) * (0.08 + 0.13 * k) + sin(_time * 0.6 + k * 2.1) * 18.0
 		var sy := _surface_y(sx) + 2.0
 		var len := depth * (0.55 + 0.25 * fposmod(k * 0.37, 1.0))
-		var shaft := PackedVector2Array([Vector2(sx, sy), Vector2(sx + 12.0, sy), Vector2(sx + 12.0 + len * 0.45 + 10.0, sy + len), Vector2(sx + len * 0.45 - 4.0, sy + len)])
-		var a0 := 0.13 + 0.05 * sin(_time * 1.4 + k)
-		draw_polygon(shaft, PackedColorArray([Color(1, 1, 1, a0), Color(1, 1, 1, a0), Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0)]))
+		var a0 := 0.12 + 0.03 * sin(_time * 0.9 + k)
+		var c0 := Color(1, 1, 1, a0)
+		var c1 := Color(1, 1, 1, 0.0)
+		draw_primitive(PackedVector2Array([Vector2(sx, sy), Vector2(sx + 12.0, sy), Vector2(sx + 12.0 + len * 0.45 + 10.0, sy + len), Vector2(sx + len * 0.45 - 4.0, sy + len)]), PackedColorArray([c0, c0, c1, c1]), no_uv)
 	# Sedimento en suspensión: motas que flotan despacio.
 	for i in 18:
 		var f := fposmod(float(i) * 0.3819 + _time * 0.012 * (1.0 + float(i % 3)), 1.0)
@@ -173,11 +207,11 @@ func _draw() -> void:
 		wet.append(p + Vector2(0.0, -1.0))
 	draw_polyline(wet, Color(0.08, 0.05, 0.03, 0.5), 9.0, true)
 	draw_polyline(wet, Color(0.2, 0.13, 0.08, 0.35), 4.0, true)
-	# Reflejos del cielo sobre la superficie.
+	# Reflejos del cielo sobre la superficie (fijos respecto a la ola: se desplazan con suavidad).
 	for k in 6:
-		var rx := x0 + (x1 - x0) * (0.12 + 0.15 * k) + sin(_time * 1.3 + k) * 10.0
+		var rx := x0 + (x1 - x0) * (0.12 + 0.15 * k) + sin(_time * 0.7 + k) * 8.0
 		var o := 5.0 + (k % 3) * 5.0
-		draw_line(Vector2(rx, _surface_y(rx) + o), Vector2(rx + 26.0, _surface_y(rx + 26.0) + o), Color(1, 1, 1, 0.3), 2.0, true)
+		draw_line(Vector2(rx, _surface_y(rx) + o), Vector2(rx + 26.0, _surface_y(rx + 26.0) + o), Color(1, 1, 1, 0.26), 2.0, true)
 	# Borde de la superficie, brillo y espuma donde la ola es fuerte.
 	draw_polyline(top, Color(1, 1, 1, 0.55), 2.2, true)
 	var shine := PackedVector2Array()
@@ -187,14 +221,14 @@ func _draw() -> void:
 	for i in range(1, top.size() - 1):
 		var steep := absf(top[i + 1].y - top[i - 1].y)
 		var foam := clampf((steep - 3.0) / 10.0 + absf(_height_at(top[i].x)) / 22.0 - 0.15, 0.0, 1.0)
-		if foam > 0.05:
+		if foam > 0.02:
 			draw_circle(top[i] + Vector2(0.0, -1.0), 2.4 + foam * 2.6, Color(1, 1, 1, 0.6 * foam))
-	# Destellos puntuales que titilan.
+	# Destellos que se encienden y se apagan con suavidad (sin saltos de aparecer y desaparecer).
 	for i in 10:
-		var tw := sin(_time * 3.0 + float(i) * 1.9)
-		if tw > 0.55:
+		var tw := smoothstep(0.35, 1.0, sin(_time * 1.6 + float(i) * 1.9))
+		if tw > 0.01:
 			var sxp := x0 + (x1 - x0) * fposmod(float(i) * 0.31 + 0.07, 1.0)
-			draw_circle(Vector2(sxp, _surface_y(sxp) - 1.0), 1.8 * tw, Color(1, 1, 1, 0.85))
+			draw_circle(Vector2(sxp, _surface_y(sxp) - 1.0), 1.8 * tw, Color(1, 1, 1, 0.8 * tw))
 	# Ondas circulares (vistas de canto = elipses planas).
 	for r in _ripples:
 		var age: float = r.age

@@ -260,9 +260,20 @@ func _on_entered_water(speed: float) -> void:
 	_emit_burst(pos, Color(0.88, 0.96, 1.0, 0.92), clampf(speed / 420.0, 0.7, 2.3))
 
 
-func _on_crashed(_reason: StringName) -> void:
+func _on_crashed(reason: StringName) -> void:
 	_burst.gravity = Vector2(0.0, -30.0)
 	_emit_burst(moto.chassis.global_position, Color(0.75, 0.7, 0.65, 0.8), 1.6)
+	if reason == &"spikes":
+		# Cuchillas: chispas de metal y, si la opción está activa, sangre.
+		_sparks.global_position = moto.chassis.global_position + Vector2(0.0, 30.0)
+		_sparks.initial_velocity_max = 520.0
+		_sparks.restart()
+		AudioManager.play_sfx(&"crash", -2.0, 0.75)
+		if _blood_enabled():
+			_blood.global_position = moto.chassis.global_position
+			_blood.initial_velocity_max = 520.0
+			_blood.restart()
+			moto.condition.add_blood(0.5)
 
 
 func _emit_burst(pos: Vector2, color: Color, strength: float) -> void:

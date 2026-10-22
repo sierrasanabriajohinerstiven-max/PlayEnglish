@@ -2,6 +2,16 @@ extends TestCase
 ## Perfil de pista (determinista y continuo) y reglas de carrera (checkpoints en orden, meta válida).
 
 
+## ¿x cae dentro de un hueco mortal (VALLEY profundo)?
+func _in_pit(track: TrackData, x: float) -> bool:
+	var sx := track.start_length
+	for seg in track.segments:
+		if seg.kind == TrackSegment.Kind.VALLEY and seg.amount >= 500.0 and x >= sx - 1.0 and x <= sx + seg.length + 1.0:
+			return true
+		sx += seg.length
+	return false
+
+
 func run() -> void:
 	_test_profile()
 	await _test_race_manager()
@@ -23,7 +33,9 @@ func _test_profile() -> void:
 	for i in range(1, pts.size()):
 		if pts[i].x <= pts[i - 1].x:
 			monotonic = false
-		max_step = maxf(max_step, absf(pts[i].y - pts[i - 1].y) / (pts[i].x - pts[i - 1].x))
+		# Las paredes de un foso (hueco con cuchillas) son verticales a propósito: no se suben, se saltan.
+		if not _in_pit(track, pts[i].x):
+			max_step = maxf(max_step, absf(pts[i].y - pts[i - 1].y) / (pts[i].x - pts[i - 1].x))
 		min_y = minf(min_y, pts[i].y)
 		max_y = maxf(max_y, pts[i].y)
 	check(monotonic, "x estrictamente creciente")

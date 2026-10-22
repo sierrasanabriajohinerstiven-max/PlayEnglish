@@ -233,7 +233,9 @@ func _check_warnings() -> void:
 func _physics_process(_delta: float) -> void:
 	_check_warnings()
 	_check_laps()
-	if moto != null and track != null and moto.state == Motorcycle.State.ACTIVE and track.is_in_abyss(moto.chassis.global_position):
+	if moto != null and track != null and moto.state == Motorcycle.State.ACTIVE and track.is_on_spikes(moto.chassis.global_position):
+		moto._crash(&"spikes")
+	elif moto != null and track != null and moto.state == Motorcycle.State.ACTIVE and track.is_in_abyss(moto.chassis.global_position):
 		moto._crash(&"fall")
 	elif moto != null and track != null and moto.state == Motorcycle.State.ACTIVE and track.is_hitting_ceiling(moto.chassis.global_position):
 		moto._crash(&"ceiling")

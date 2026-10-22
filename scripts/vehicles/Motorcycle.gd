@@ -84,7 +84,6 @@ func build(p_data: VehicleData, p_stats: VehicleStats, terrains: Dictionary,
 	crash_detector = CrashDetector.new()
 	crash_detector.setup(chassis, rear_wheel, front_wheel)
 	chassis.impacted.connect(_on_chassis_impact)
-	condition.part_lost.connect(_on_part_lost)
 
 	if with_visual:
 		visual = MotorcycleVisual.new()
@@ -179,25 +178,6 @@ func repair() -> void:
 func _on_chassis_impact(strength: float, world_pos: Vector2) -> void:
 	condition.hit(clampf((strength - 240.0) / 2600.0, 0.0, 0.3))
 	impact_hit.emit(strength, world_pos)
-
-
-## La pieza se suelta: cae al suelo como un trozo con física y se oye el golpe metálico.
-func _on_part_lost(part: StringName) -> void:
-	AudioManager.play_sfx(&"crash", -9.0, 1.6)
-	if visual == null:
-		return
-	var xf := chassis.global_transform
-	var pos := xf * Vector2(0.0, 0.0)
-	match part:
-		&"front_fender": pos = front_wheel.global_position + xf.basis_xform(Vector2(10.0, -34.0))
-		&"rear_fender": pos = xf * Vector2(-62.0, -20.0)
-		&"front_plate": pos = xf * Vector2(48.0, -40.0)
-		&"side_plate": pos = xf * Vector2(-39.0, -10.0)
-		&"exhaust": pos = xf * Vector2(-70.0, -6.0)
-		&"shroud": pos = xf * Vector2(34.0, -6.0)
-	var vel := chassis.linear_velocity * 0.6 + Vector2(randf_range(-90.0, 90.0), -randf_range(140.0, 300.0))
-	# Diferido: el golpe llega durante el paso de física y no se puede crear un cuerpo ahí mismo.
-	BikeDebris.spawn.call_deferred(self, part, visual.look if visual.look != null else data, Transform2D(chassis.global_rotation, pos), vel, randf_range(-8.0, 8.0))
 
 
 ## Suciedad: el barro y los charcos ensucian la moto cuando las ruedas van deprisa.
