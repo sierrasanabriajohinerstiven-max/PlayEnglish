@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Se ejecuta EN el servidor (Ubuntu) como root, después de subir los archivos a /tmp/motostith-subida.
+# Instala el servicio del juego (UDP 24680) y la página de descargas (TCP 8088).
+set -euo pipefail
+SRC=/tmp/motostith-subida
+
+id -u motostith >/dev/null 2>&1 || useradd --system --home /opt/motostith --shell /usr/sbin/nologin motostith
+mkdir -p /opt/motostith /var/www/motostith/downloads
+
+install -o motostith -g motostith -m 755 "$SRC/motostith_server.x86_64" /opt/motostith/motostith_server.x86_64
+install -m 644 "$SRC/motostith-server.service" /etc/systemd/system/motostith-server.service
+systemctl daemon-reload
+systemctl enable motostith-server >/dev/null
+systemctl restart motostith-server
+
+# Firewall: solo si ufw está activo.
+if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
+  ufw allow 24680/udp >/dev/null
+  ufw allow 8088/tcp >/dev/null
+fi
+
+# Página de descargas: nginx en un contenedor Docker (ya hay Docker por Coolify) en el puerto 8088.
+# No se instala nginx en el sistema porque chocaría con Traefik en los puertos 80 y 443.
+cp -r "$SRC/web/." /var/www/motostith/
+docker rm -f motostith-web >/dev/null 2>&1 || true
+docker run -d --name motostith-web --restart unless-stopped -p 8088:80   -v /var/www/motostith:/usr/share/nginx/html:ro nginx:alpine >/dev/null
+
+sleep 2
+systemctl is-active motostith-server
+ss -ulpn | grep 24680 || echo "AVISO: nada escucha en UDP 24680"

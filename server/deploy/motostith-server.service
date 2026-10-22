@@ -1,0 +1,22 @@
+[Unit]
+Description=MotoStith servidor dedicado
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=motostith
+Group=motostith
+WorkingDirectory=/opt/motostith
+Environment=XDG_DATA_HOME=/opt/motostith/data
+ExecStart=/opt/motostith/motostith_server.x86_64 --headless -- --server --port=24680 --min-players=2 --max-rooms=100
+Restart=always
+RestartSec=3
+# Endurecimiento básico: el servidor solo necesita red y su propia carpeta.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/motostith
+
+[Install]
+WantedBy=multi-user.target
