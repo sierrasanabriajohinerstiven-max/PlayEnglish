@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/tijera.png-e8d6221081713a7d075c1f5bc824e5bf.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
