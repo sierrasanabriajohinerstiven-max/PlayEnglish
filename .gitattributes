@@ -1,0 +1,11 @@
+# Saltos de linea estables: LF en el repositorio, sin ruido entre Windows y Linux.
+* text=auto eol=lf
+*.sh text eol=lf
+*.service text eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.apk binary
+*.exe binary
+*.keystore binary
