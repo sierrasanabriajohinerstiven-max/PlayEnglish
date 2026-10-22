@@ -7,6 +7,7 @@ const NITRO_PICKUP_SECONDS := 2.5   ## Segundos de nitro que da cada bidón.
 const NITRO_MAX := 6.0              ## Tope acumulable.
 const NITRO_ACCEL := 700.0
 const NITRO_SPEED_CAP := 1.25
+const NITRO_MAX_ANGLE := 0.5       ## rad: inclinación máxima hacia la que empuja (no apunta al cielo).
 
 var scene: RaceScene
 var level: String = "A1"
@@ -149,8 +150,18 @@ func _physics_process(delta: float) -> void:
 	var ch := moto.chassis
 	if moto.state == Motorcycle.State.ACTIVE and moto.physics.drive_enabled \
 			and ch.linear_velocity.length() < moto.stats.max_speed * NITRO_SPEED_CAP:
-		moto.rig.push_body(Vector2.RIGHT.rotated(ch.rotation) * moto.stats.chassis_mass * NITRO_ACCEL)
+		moto.rig.push_body(nitro_force(moto))
 	hud.set_nitro(maxf(_nitro, 0.0) / NITRO_MAX)
+
+
+## Fuerza del nitro: solo con una rueda en el suelo y siguiendo la línea de las ruedas (el terreno).
+## Empujar según el chasis, o en el aire, lanzaba la moto al cielo con el morro arriba o en una rampa.
+static func nitro_force(moto: Motorcycle) -> Vector2:
+	if moto.physics.airborne:
+		return Vector2.ZERO
+	var along: Vector2 = moto.front_wheel.global_position - moto.rear_wheel.global_position
+	var angle := clampf(along.angle(), -NITRO_MAX_ANGLE, NITRO_MAX_ANGLE)
+	return Vector2.RIGHT.rotated(angle) * moto.stats.chassis_mass * NITRO_ACCEL
 
 
 func order_open() -> bool:
