@@ -219,6 +219,13 @@ func _build_environment() -> void:
 	env.fog_light_color = cols[1]
 	env.fog_density = 0.0012
 	env.fog_sky_affect = 0.0
+	# Brillo suave en letras, nitro y arcos; colores un poco más vivos.
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	env.glow_bloom = 0.05
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.15
+	env.adjustment_contrast = 1.08
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
