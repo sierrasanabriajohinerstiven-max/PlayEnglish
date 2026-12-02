@@ -15,9 +15,9 @@ const SIDE_WIDTH := 70.0    ## ancho del terreno a cada lado (m).
 const SIDE_STEPS := 6
 
 const GROUND_COLORS := {
-	&"valle": Color(0.36, 0.62, 0.28), &"desierto": Color(0.86, 0.72, 0.45),
-	&"nieve": Color(0.92, 0.95, 1.0), &"noche": Color(0.16, 0.3, 0.2),
-	&"halloween": Color(0.3, 0.25, 0.2), &"navidad": Color(0.9, 0.94, 1.0),
+	&"valle": Color(0.3, 0.55, 0.22), &"desierto": Color(0.86, 0.72, 0.45),
+	&"nieve": Color(0.86, 0.9, 0.97), &"noche": Color(0.16, 0.3, 0.2),
+	&"halloween": Color(0.3, 0.25, 0.2), &"navidad": Color(0.86, 0.9, 0.97),
 	&"playa": Color(0.93, 0.83, 0.58), &"selva": Color(0.18, 0.48, 0.2),
 	&"cavernas": Color(0.3, 0.28, 0.36), &"cielo": Color(0.6, 0.82, 0.5),
 	&"piramide": Color(0.84, 0.68, 0.4), &"ciudad": Color(0.3, 0.32, 0.36),
@@ -55,6 +55,8 @@ func build(p_track: TrackData, p_terrains: Dictionary) -> void:
 	_build_road_mesh()
 	_build_posts()
 	_build_trees()
+	_build_clouds()
+	_build_flags()
 	_build_mountains()
 	_build_gates()
 
@@ -201,16 +203,59 @@ func _mat(vertex_colors: bool, rough: float = 0.9) -> StandardMaterial3D:
 	return m
 
 
+## Textura de detalle (grano de tierra, hierba...) hecha con ruido: no hacen falta imágenes.
+static func _noise_tex(freq: float, lo: float, hi: float, normal: bool = false, seed_v: int = 1) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = freq
+	n.fractal_octaves = 4
+	n.seed = seed_v
+	var tex := NoiseTexture2D.new()
+	tex.width = 512
+	tex.height = 512
+	tex.seamless = true
+	tex.noise = n
+	if normal:
+		tex.as_normal_map = true
+		tex.bump_strength = 6.0
+	else:
+		var g := Gradient.new()
+		g.set_color(0, Color(lo, lo, lo))
+		g.set_color(1, Color(hi, hi, hi))
+		tex.color_ramp = g
+	return tex
+
+
+## Material con color por vértice × textura de detalle en coordenadas del mundo (no se estira en curvas).
+func _detail_mat(freq: float, lo: float, scale_uv: float, bump: bool, seed_v: int) -> StandardMaterial3D:
+	var m := _mat(true, 0.95)
+	m.albedo_texture = _noise_tex(freq, lo, 1.0, false, seed_v)
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * scale_uv
+	if bump:
+		m.normal_enabled = true
+		m.normal_texture = _noise_tex(freq * 1.6, 0.0, 1.0, true, seed_v + 3)
+		m.normal_scale = 0.8
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+## Camino con 6 franjas: bordes de hierba pisada, surcos de las ruedas y centro.
+const ROAD_LANES := [-1.0, -0.78, -0.3, 0.3, 0.78, 1.0]
+
+
 func _build_road_mesh() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var step := 0.5
 	var rows := int(length / step)
-	var prev_l := Vector3.ZERO
-	var prev_r := Vector3.ZERO
+	var prev := PackedVector3Array()
+	var prev_cols := PackedColorArray()
 	var prev_lb := Vector3.ZERO
 	var prev_rb := Vector3.ZERO
-	var prev_c := Color.WHITE
+	var start_s := track.start_length * SC
+	var edge := ground_color().darkened(0.15)
 	for i in rows + 1:
 		var s := float(i) * step
 		var hd := heading(s)
@@ -218,32 +263,63 @@ func _build_road_mesh() -> void:
 		var r := right_of(hd)
 		var y := height(s)
 		var sh := side_height(s) - 0.6
-		var l := c - r * ROAD_HALF + Vector3.UP * y
-		var rr := c + r * ROAD_HALF + Vector3.UP * y
+		var t := terrain_at(s)
+		var base := t.color_top if t != null else Color(0.6, 0.4, 0.25)
+		# En nieve o hielo el camino es casi blanco: se oscurece y se tiñe de azul para que se vea el trazado.
+		var light := base.get_luminance() > 0.75
+		if light:
+			base = base.darkened(0.12).lerp(Color(0.6, 0.7, 0.85), 0.25)
+		var row := PackedVector3Array()
+		var cols := PackedColorArray()
+		for lane in ROAD_LANES:
+			var w: float = lane
+			row.append(c + r * ROAD_HALF * w + Vector3.UP * y)
+			var col := base
+			var aw := absf(w)
+			if aw > 0.9:
+				col = base.lerp(edge, 0.45)          # borde con hierba
+			elif aw > 0.5:
+				col = base.darkened(0.38 if light else 0.22)   # surcos de las ruedas
+			else:
+				col = base.lightened(0.04)
+			col = col.darkened(0.05 * (0.5 + 0.5 * sin(s * 0.9 + w * 3.0)))
+			if absf(s - finish_s) < 2.0 or absf(s - start_s) < 1.0:
+				var checker := (int(s * 2.0) + int((w + 1.0) * 3.0)) % 2 == 0
+				col = Color.WHITE if checker else Color(0.08, 0.08, 0.08)
+			cols.append(col)
 		var lb := c - r * (ROAD_HALF + 0.3) + Vector3.UP * minf(sh, y - 0.3)
 		var rb := c + r * (ROAD_HALF + 0.3) + Vector3.UP * minf(sh, y - 0.3)
-		var t := terrain_at(s)
-		var col := t.color_top if t != null else Color(0.6, 0.4, 0.25)
-		# Bandas claras y oscuras para sentir la velocidad.
-		col = col.darkened(0.08 if int(s / 4.0) % 2 == 0 else 0.0)
-		if absf(s - finish_s) < 2.0 or absf(s - track.start_length * SC) < 1.0:
-			col = Color.WHITE if int((s) * 2.0) % 2 == 0 else Color(0.1, 0.1, 0.1)
 		if i > 0:
-			_quad(st, prev_l, prev_r, rr, l, prev_c)
-			var skirt := col.darkened(0.35)
-			_quad(st, prev_lb, prev_l, l, lb, skirt)
-			_quad(st, prev_r, prev_rb, rb, rr, skirt)
-		prev_l = l
-		prev_r = rr
+			for k in ROAD_LANES.size() - 1:
+				_quad_c(st, prev[k], prev[k + 1], row[k + 1], row[k], prev_cols[k], prev_cols[k + 1], cols[k + 1], cols[k])
+			var skirt := base.darkened(0.4)
+			_quad(st, prev_lb, prev[0], row[0], lb, skirt)
+			_quad(st, prev[prev.size() - 1], prev_rb, rb, row[row.size() - 1], skirt)
+		prev = row
+		prev_cols = cols
 		prev_lb = lb
 		prev_rb = rb
-		prev_c = col
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.name = "Road"
 	mi.mesh = st.commit()
-	mi.material_override = _mat(true, 0.95)
+	mi.material_override = _detail_mat(0.04, 0.72, 0.35, true, 11)
 	add_child(mi)
+
+
+func _quad_c(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
+	st.set_color(ca)
+	st.add_vertex(a)
+	st.set_color(cd)
+	st.add_vertex(d)
+	st.set_color(cb)
+	st.add_vertex(b)
+	st.set_color(cb)
+	st.add_vertex(b)
+	st.set_color(cd)
+	st.add_vertex(d)
+	st.set_color(cc)
+	st.add_vertex(c)
 
 
 func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
@@ -286,8 +362,12 @@ func _build_ground_mesh() -> void:
 				bump = (sin(p.x * 0.05) * cos(p.z * 0.043) + 0.5 * sin(p.x * 0.13 + p.z * 0.11)) * float(k - 1) * 0.9
 			p.y = sh + bump
 			row.append(p)
-			var v := 0.06 * sin(p.x * 0.3 + p.z * 0.21)
-			crow.append(base.lightened(maxf(v, 0.0)).darkened(maxf(-v, 0.0)))
+			# Manchas grandes de color (prados más claros y más oscuros) + más oscuro al pie del camino.
+			var v := 0.10 * sin(p.x * 0.031 + p.z * 0.017) + 0.07 * sin(p.x * 0.11 - p.z * 0.07)
+			var gc := base.lightened(maxf(v, 0.0)).darkened(maxf(-v, 0.0))
+			if k == 0:
+				gc = gc.darkened(0.12)
+			crow.append(gc)
 		grid.append(row)
 		colors.append(crow)
 	for i in rows:
@@ -298,18 +378,12 @@ func _build_ground_mesh() -> void:
 			var b := grid[i][j + 1]
 			var c2 := grid[i + 1][j + 1]
 			var d := grid[i + 1][j]
-			st.set_color(colors[i][j])
-			st.add_vertex(a)
-			st.add_vertex(d)
-			st.add_vertex(b)
-			st.add_vertex(b)
-			st.add_vertex(d)
-			st.add_vertex(c2)
+			_quad_c(st, a, b, c2, d, colors[i][j], colors[i][j + 1], colors[i + 1][j + 1], colors[i + 1][j])
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
 	mi.mesh = st.commit()
-	mi.material_override = _mat(true)
+	mi.material_override = _detail_mat(0.09, 0.62, 0.22, true, 5)
 	add_child(mi)
 
 
@@ -352,50 +426,196 @@ func _build_posts() -> void:
 	_multimesh(mesh, xs, m, cols).name = "Posts"
 
 
+func _leaf_color() -> Color:
+	match track.biome:
+		&"desierto", &"piramide", &"playa":
+			return Color(0.32, 0.5, 0.2)
+		&"nieve", &"navidad":
+			return Color(0.1, 0.3, 0.2)
+		&"halloween", &"noche":
+			return Color(0.08, 0.16, 0.1)
+		&"selva":
+			return Color(0.1, 0.4, 0.12)
+	return Color(0.14, 0.4, 0.16)
+
+
+func _cone(r: float, h: float, seg: int = 8) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.0
+	c.bottom_radius = r
+	c.height = h
+	c.radial_segments = seg
+	c.rings = 1
+	return c
+
+
+func _ball(r: float, seg: int = 8) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = seg
+	s.rings = maxi(seg / 2, 3)
+	return s
+
+
+func _colored_mat(rough: float = 0.85) -> StandardMaterial3D:
+	var m := _mat(false, rough)
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	return m
+
+
+## Árboles (pinos de tres pisos y árboles redondos), arbustos, rocas y flores a los lados del camino.
 func _build_trees() -> void:
 	if track.biome in [&"cavernas", &"cielo"]:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(String(track.id))
-	var crown := CylinderMesh.new()
-	crown.top_radius = 0.0
-	crown.bottom_radius = 1.6
-	crown.height = 4.5
-	crown.radial_segments = 7
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.22
-	trunk.bottom_radius = 0.3
-	trunk.height = 1.6
-	trunk.radial_segments = 5
-	var cx: Array[Transform3D] = []
-	var tx: Array[Transform3D] = []
-	var ccol := PackedColorArray()
-	var leaf := Color(0.16, 0.42, 0.18)
-	match track.biome:
-		&"desierto", &"piramide", &"playa":
-			leaf = Color(0.35, 0.55, 0.22)
-		&"nieve", &"navidad":
-			leaf = Color(0.12, 0.32, 0.22)
-		&"halloween", &"noche":
-			leaf = Color(0.1, 0.18, 0.12)
+	var leaf := _leaf_color()
+	var snow := track.biome in [&"nieve", &"navidad"]
+	var dry := track.biome in [&"desierto", &"piramide", &"playa"]
+	var trunk_x: Array[Transform3D] = []
+	var pine_x: Array = [[], [], []]
+	var pine_c := PackedColorArray()
+	var round_x: Array[Transform3D] = []
+	var round_c := PackedColorArray()
+	var bush_x: Array[Transform3D] = []
+	var bush_c := PackedColorArray()
+	var rock_x: Array[Transform3D] = []
+	var rock_c := PackedColorArray()
+	var flower_x: Array[Transform3D] = []
+	var flower_c := PackedColorArray()
+	var flower_cols := [Color(1, 0.85, 0.2), Color(1, 0.4, 0.5), Color(0.95, 0.95, 1), Color(0.6, 0.5, 1)]
 	var s := 0.0
 	while s < length:
-		s += rng.randf_range(2.0, 7.0)
+		s += rng.randf_range(1.5, 5.0)
+		var sc := minf(s, length)
 		var side := -1.0 if rng.randf() < 0.5 else 1.0
-		var d := (ROAD_HALF + rng.randf_range(4.0, 55.0)) * side
-		var p := world(minf(s, length), d, side_height(minf(s, length)) - 0.6)
-		var sc := rng.randf_range(0.7, 1.5)
-		var b := Basis.IDENTITY.scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.3), sc))
-		tx.append(Transform3D(b, p + Vector3.UP * 0.8 * sc))
-		cx.append(Transform3D(b, p + Vector3.UP * (1.6 + 2.2) * sc))
-		ccol.append(leaf.lightened(rng.randf_range(0.0, 0.18)))
-	var mt := _mat(false)
-	mt.albedo_color = Color(0.38, 0.24, 0.14)
-	_multimesh(trunk, tx, mt).name = "Trunks"
-	var mc := _mat(false)
-	mc.vertex_color_use_as_albedo = true
-	mc.vertex_color_is_srgb = true
-	_multimesh(crown, cx, mc, ccol).name = "Crowns"
+		var d := (ROAD_HALF + rng.randf_range(3.5, 60.0)) * side
+		var p := world(sc, d, side_height(sc) - 0.6)
+		var size := rng.randf_range(0.7, 1.6)
+		var yaw := rng.randf() * TAU
+		var tint := rng.randf_range(-0.08, 0.16)
+		var lc := leaf.lightened(maxf(tint, 0.0)).darkened(maxf(-tint, 0.0))
+		if rng.randf() < (0.75 if snow or dry else 0.55):
+			# Pino: tronco y tres conos que se estrechan hacia arriba.
+			var b := Basis(Vector3.UP, yaw).scaled(Vector3(size, size * rng.randf_range(0.9, 1.3), size))
+			trunk_x.append(Transform3D(b, p + Vector3.UP * 0.8 * size))
+			for k in 3:
+				(pine_x[k] as Array).append(Transform3D(b, p + Vector3.UP * (1.8 + 1.25 * k) * size))
+			pine_c.append(lc)
+		else:
+			# Árbol redondo: tronco y copa.
+			var b := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
+			trunk_x.append(Transform3D(b, p + Vector3.UP * 0.8 * size))
+			round_x.append(Transform3D(b.scaled(Vector3(1.0, 0.85, 1.0)), p + Vector3.UP * 2.6 * size))
+			round_c.append(lc.lightened(0.08))
+		# Arbustos, rocas y flores cerca del camino.
+		if rng.randf() < 0.6:
+			var bp := world(sc, (ROAD_HALF + rng.randf_range(1.0, 9.0)) * side, side_height(sc) - 0.55)
+			var bs := rng.randf_range(0.4, 0.9)
+			bush_x.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(bs * 1.3, bs * 0.8, bs)), bp))
+			bush_c.append(lc.lightened(0.05))
+		if rng.randf() < 0.35:
+			var rp := world(sc, (ROAD_HALF + rng.randf_range(1.2, 25.0)) * -side, side_height(sc) - 0.6)
+			var rs := rng.randf_range(0.3, 1.4)
+			var rb := Basis(Vector3(rng.randf(), 1.0, rng.randf()).normalized(), yaw).scaled(Vector3(rs * 1.4, rs * 0.7, rs))
+			rock_x.append(Transform3D(rb, rp))
+			var gray := rng.randf_range(0.38, 0.6)
+			rock_c.append(Color(gray * 1.25, gray, gray * 0.7) if dry else Color(gray, gray * 0.97, gray * 0.93))
+		if not snow and not dry and rng.randf() < 0.7:
+			for _f in 3:
+				var fp := world(clampf(sc + rng.randf_range(-1.5, 1.5), 0.0, length), (ROAD_HALF + rng.randf_range(0.8, 6.0)) * side, side_height(sc) - 0.6)
+				flower_x.append(Transform3D(Basis.IDENTITY, fp + Vector3.UP * 0.12))
+				flower_c.append(flower_cols[rng.randi() % flower_cols.size()])
+	var bark := _mat(false)
+	bark.albedo_color = Color(0.36, 0.23, 0.13)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.18
+	trunk.bottom_radius = 0.28
+	trunk.height = 1.6
+	trunk.radial_segments = 6
+	_multimesh(trunk, trunk_x, bark).name = "Trunks"
+	var leaves := _colored_mat()
+	for k in 3:
+		var arr: Array[Transform3D] = []
+		arr.assign(pine_x[k])
+		_multimesh(_cone(1.9 - 0.45 * k, 2.4 - 0.3 * k, 8), arr, leaves, pine_c).name = "Pine%d" % k
+	if snow:
+		# Nieve en la punta de los pinos.
+		var caps: Array[Transform3D] = []
+		for x in pine_x[2]:
+			caps.append((x as Transform3D).translated_local(Vector3.UP * 0.55))
+		var snow_m := _mat(false, 0.6)
+		snow_m.albedo_color = Color(0.96, 0.98, 1.0)
+		_multimesh(_cone(0.6, 0.9, 8), caps, snow_m).name = "PineSnow"
+	_multimesh(_ball(1.6, 10), round_x, leaves, round_c).name = "RoundTrees"
+	_multimesh(_ball(1.0, 8), bush_x, leaves, bush_c).name = "Bushes"
+	_multimesh(_ball(1.0, 5), rock_x, _colored_mat(0.95), rock_c).name = "Rocks"
+	if not flower_x.is_empty():
+		var fm := _colored_mat(0.6)
+		_multimesh(_ball(0.12, 6), flower_x, fm, flower_c).name = "Flowers"
+
+
+## Nubes: grupos de bolas blancas aplastadas en el cielo.
+func _build_clouds() -> void:
+	if track.biome == &"cavernas":
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(track.id)) + 99
+	var xs: Array[Transform3D] = []
+	var s := 0.0
+	while s < length:
+		s += rng.randf_range(40.0, 90.0)
+		var sc := minf(s, length)
+		var base := world(sc, rng.randf_range(-260.0, 260.0), side_height(sc) + rng.randf_range(55.0, 95.0))
+		var n := rng.randi_range(3, 6)
+		for k in n:
+			var r := rng.randf_range(7.0, 14.0)
+			xs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(r * 1.6, r * 0.55, r)), base + Vector3(k * 9.0 - n * 4.5, rng.randf_range(-2.0, 3.0), rng.randf_range(-6.0, 6.0))))
+	var m := StandardMaterial3D.new()
+	var night := track.biome in [&"noche", &"halloween"]
+	m.albedo_color = Color(0.55, 0.55, 0.7, 0.85) if night else Color(1, 1, 1, 0.92)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.disable_fog = true
+	var mmi := _multimesh(_ball(1.0, 10), xs, m)
+	mmi.name = "Clouds"
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Banderas de colores a los lados de la salida, los checkpoints y la meta.
+func _build_flags() -> void:
+	var pole_x: Array[Transform3D] = []
+	var flag_x: Array[Transform3D] = []
+	var flag_c := PackedColorArray()
+	var palette := [Color(0.95, 0.2, 0.2), Color(0.2, 0.6, 1), Color(1, 0.8, 0.1), Color(0.3, 0.85, 0.35)]
+	var marks: Array[float] = [track.start_length * SC, finish_s]
+	for c in checkpoint_s:
+		marks.append(c)
+	var n := 0
+	for m in marks:
+		for k in 4:
+			var sp := clampf(m - 12.0 + k * 6.0, 0.0, length)
+			for side in [-1.0, 1.0]:
+				var p := world(sp, (ROAD_HALF + 1.4) * side, height(sp))
+				pole_x.append(Transform3D(Basis.IDENTITY, p + Vector3.UP * 1.5))
+				var b := Basis(Vector3.UP, -heading(sp) + PI / 2.0)
+				flag_x.append(Transform3D(b, p + Vector3.UP * 2.65 + dir_of(heading(sp)) * -0.45))
+				flag_c.append(palette[n % palette.size()])
+				n += 1
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.04
+	pole.bottom_radius = 0.05
+	pole.height = 3.0
+	pole.radial_segments = 5
+	var pm := _mat(false, 0.4)
+	pm.albedo_color = Color(0.85, 0.85, 0.9)
+	pm.metallic = 0.6
+	_multimesh(pole, pole_x, pm).name = "FlagPoles"
+	var flag := BoxMesh.new()
+	flag.size = Vector3(0.9, 0.6, 0.03)
+	_multimesh(flag, flag_x, _colored_mat(0.7), flag_c).name = "Flags"
 
 
 func _build_mountains() -> void:
