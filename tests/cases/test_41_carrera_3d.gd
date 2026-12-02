@@ -62,14 +62,22 @@ func run() -> void:
 	_set_axis(InputConfig.ACCELERATE, true)
 	var t := 0.0
 	var next_log := 20.0
+	var max_air := 0.0
+	var max_at := ""
 	while _finished.is_empty() and t < 400.0:
 		await steps(4)
 		t += 4.0 / Engine.physics_ticks_per_second
+		var air := bike.y - maxf(track.height(bike.s), track.side_height(bike.s))
+		if air > max_air:
+			max_air = air
+			max_at = "s=%.0f y=%.1f suelo=%.1f lado=%.1f v=%.1f vy=%.1f" % [bike.s, bike.y, track.height(bike.s), track.side_height(bike.s), bike.speed, bike.vy]
 		if t >= next_log:
 			next_log += 20.0
 			log_line("t=%3.0fs s=%6.0f v=%4.1f cp=%d caídas=%d letras=%d" % [t, bike.s, bike.speed, race.last_checkpoint, race.crashes, _scene.picked.size()])
 	_set_axis(InputConfig.ACCELERATE, false)
 	check(not _finished.is_empty(), "la moto 3D llega a la meta")
+	log_line("vuelo más alto: " + max_at)
+	check(max_air < 14.0, "la moto no sale disparada al cielo (máx. %.1f m sobre el suelo)" % max_air)
 	check(cps == range(race.checkpoint_total), "checkpoints en orden")
 	check(_scene.collected.all(func(c: bool) -> bool: return c), "recoge todas las letras (%s)" % str(_scene.picked))
 	check(race.coins_collected > 10, "recoge monedas (%d)" % race.coins_collected)
