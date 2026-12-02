@@ -5,6 +5,10 @@ extends Node
 signal race_requested(request: RaceRequest)
 
 ## Solicitud de carrera vigente (la lee la escena de carrera al cargar).
+## Carrera offline: ahora en 3D. La versión 2D sigue disponible con `--race2d` (y la usa el modo online).
+const OFFLINE_RACE_SCENE_3D := "res://scenes/race/OfflineRace3D.tscn"
+const OFFLINE_RACE_SCENE_2D := "res://scenes/race/OfflineRace.tscn"
+
 var current_request: RaceRequest = RaceRequest.new()
 ## Datos de preparación de la carrera online (los envía el servidor).
 var online_info: Dictionary = {}
@@ -46,4 +50,4 @@ func start_online_race(info: Dictionary) -> void:
 func start_offline_race(request: RaceRequest) -> void:
 	current_request = request
 	race_requested.emit(request)
-	SceneManager.goto_scene("res://scenes/race/OfflineRace.tscn")
+	SceneManager.goto_scene(OFFLINE_RACE_SCENE_2D if OS.get_cmdline_user_args().has("--race2d") else OFFLINE_RACE_SCENE_3D)

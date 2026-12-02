@@ -12,6 +12,16 @@ godot --path . -- --race       # (debug) entra directo a una carrera
 Controles PC: W/↑ acelerar · S/↓ frenar/reversa · A/← inclinar atrás · D/→ inclinar adelante · R reiniciar · ESC pausa · F3 depuración.
 Android: 4 botones táctiles (acelerar, frenar, atrás, adelante) en horizontal.
 
+## Versión 3D (carrera offline)
+
+La carrera offline ahora es **3D** (`scenes/race/OfflineRace3D.tscn`, scripts en `scripts/race3d/`):
+
+- `Track3D`: convierte el perfil de cada pista 2D en un camino 3D con curvas (mismos saltos, rampas, cañones, puentes, checkpoints, monedas y nitro).
+- `Bike3D`: moto y piloto en 3D con física propia: en el suelo **A/D giran**; en el aire **A/D inclinan** para dar backflips y frontflips. Aterrizar muy torcido = caída.
+- `Race3D`: mismas reglas de inglés que en 2D (letras en la pista, elogios por piruetas, ordenar la palabra en la meta) y mismas recompensas y guardado.
+- La carrera 2D sigue disponible con `-- --race2d`. El **multijugador online sigue en 2D** (el servidor valida la física 2D).
+- Desarrollo: `-- --track=ID --bike=ID --autodrive --shot=captura.png@10 --quit-after=12`.
+
 ## Pruebas
 
 ```powershell
