@@ -14,6 +14,7 @@ enum State { ACTIVE, CRASHED }
 
 const CRASH_ANGLE := 1.1        ## rad de diferencia con el suelo al aterrizar para caerse.
 const REVERSE_MAX := 4.0
+const MAX_LAUNCH := 13.0        ## m/s: tope de velocidad vertical al despegar de una rampa.
 const WALL_SLOW := 0.985
 
 var track: Track3D
@@ -141,7 +142,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance(delta: float) -> void:
-	var ds := speed * cos(yaw) * delta
+	# En el suelo la velocidad va a lo largo de la cuesta: en subidas empinadas avanza menos en horizontal.
+	var ang := 0.0 if airborne else atan(track.slope(s))
+	var ds := speed * cos(yaw) * cos(ang) * delta
 	var dd := speed * sin(yaw) * delta
 	s = clampf(s + ds, 0.5, track.length - 0.5)
 	d += dd
@@ -154,7 +157,9 @@ func _advance(delta: float) -> void:
 	vy -= gravity * delta
 	y += vy * delta
 	var g := track.height(s)
-	var ground_vy := track.slope(s) * ds / maxf(delta, 0.0001)
+	# Velocidad vertical del suelo: nunca mayor que la propia velocidad (antes un escalón casi vertical la disparaba al cielo).
+	var g_ang := atan(track.slope(s))
+	var ground_vy := clampf(speed * cos(yaw) * sin(g_ang), -MAX_LAUNCH, MAX_LAUNCH)
 	if y <= g + 0.03:
 		if was_air and state == State.ACTIVE:
 			var ground_pitch := atan(track.slope(s) * cos(yaw))
