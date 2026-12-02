@@ -48,6 +48,7 @@ var _tilt: Node3D
 var _wheels: Array[Node3D] = []
 var _rider: Node3D
 var _crash_t: float = 0.0
+var _dust: CPUParticles3D
 
 
 func setup(p_track: Track3D, p_vehicle: VehicleData, stats: VehicleStats) -> void:
@@ -76,7 +77,7 @@ func place(p_s: float) -> void:
 	state = State.ACTIVE
 	_crash_t = 0.0
 	_tilt.rotation = Vector3.ZERO
-	_rider.position = Vector3(0.0, 1.05, 0.15)
+	_rider.position = BikeModel3D.RIDER_POS
 	_rider.rotation = Vector3.ZERO
 	_sync_transform(0.0)
 
@@ -202,6 +203,7 @@ func _sync_transform(_delta: float) -> void:
 	var roll := -steer_visual * 0.4 * clampf(absf(speed) / maxf(max_speed, 1.0), 0.0, 1.0)
 	if state != State.CRASHED:
 		_tilt.rotation = Vector3(pitch, 0.0, roll)
+	_update_dust()
 	var spin := speed * _delta / 0.36
 	for w in _wheels:
 		w.rotate_object_local(Vector3.RIGHT, -spin)
@@ -209,92 +211,78 @@ func _sync_transform(_delta: float) -> void:
 
 # --- Modelo ----------------------------------------------------------------
 
-func _mat(c: Color, metal: float = 0.1, rough: float = 0.5) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.metallic = metal
-	m.roughness = rough
-	return m
-
-
-func _part(mesh: Mesh, mat: Material, pos: Vector3, rot: Vector3 = Vector3.ZERO, parent: Node3D = null) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
-	mi.rotation = rot
-	(parent if parent != null else _tilt).add_child(mi)
-	return mi
-
-
-func _box(x: float, yy: float, z: float) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = Vector3(x, yy, z)
-	return b
-
-
 func _build_model() -> void:
 	model = Node3D.new()
 	model.name = "Model"
 	add_child(model)
-	_tilt = Node3D.new()
-	_tilt.name = "Tilt"
-	model.add_child(_tilt)
-	var body := _mat(vehicle.color_primary, 0.3, 0.35)
-	var dark := _mat(vehicle.color_secondary, 0.4, 0.5)
-	var tire := _mat(Color(0.08, 0.08, 0.09), 0.0, 0.9)
-	var chrome := _mat(Color(0.8, 0.8, 0.85), 0.9, 0.2)
-	# Ruedas (radio 0.36 m) delante (-Z) y detrás (+Z).
-	for z in [-0.72, 0.72]:
-		var w := Node3D.new()
-		w.position = Vector3(0.0, 0.36, z)
-		_tilt.add_child(w)
-		var t := TorusMesh.new()
-		t.inner_radius = 0.24
-		t.outer_radius = 0.37
-		t.rings = 20
-		t.ring_segments = 8
-		_part(t, tire, Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0), w)
-		var hub := CylinderMesh.new()
-		hub.top_radius = 0.24
-		hub.bottom_radius = 0.24
-		hub.height = 0.06
-		_part(hub, chrome, Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0), w)
-		var spoke := _box(0.04, 0.46, 0.04)
-		_part(spoke, dark, Vector3.ZERO, Vector3.ZERO, w)
-		_part(spoke, dark, Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0), w)
-		_wheels.append(w)
-	# Chasis.
-	_part(_box(0.32, 0.3, 0.9), body, Vector3(0.0, 0.72, -0.05), Vector3(0.18, 0.0, 0.0))     # depósito
-	_part(_box(0.28, 0.12, 0.7), dark, Vector3(0.0, 0.86, 0.38), Vector3(-0.08, 0.0, 0.0))    # asiento
-	_part(_box(0.26, 0.28, 0.42), dark, Vector3(0.0, 0.5, 0.05))                              # motor
-	_part(_box(0.3, 0.08, 0.55), body, Vector3(0.0, 0.62, 0.78), Vector3(-0.35, 0.0, 0.0))    # guardabarros trasero
-	_part(_box(0.3, 0.06, 0.45), body, Vector3(0.0, 0.78, -0.82), Vector3(0.2, 0.0, 0.0))     # guardabarros delantero
-	_part(_box(0.06, 0.8, 0.06), chrome, Vector3(0.14, 0.72, -0.62), Vector3(-0.38, 0.0, 0.0)) # horquilla
-	_part(_box(0.06, 0.8, 0.06), chrome, Vector3(-0.14, 0.72, -0.62), Vector3(-0.38, 0.0, 0.0))
-	_part(_box(0.75, 0.05, 0.05), dark, Vector3(0.0, 1.08, -0.5))                             # manillar
-	_part(_box(0.08, 0.08, 0.5), chrome, Vector3(0.16, 0.45, 0.45), Vector3(-0.2, 0.0, 0.0))  # escape
-	# Piloto.
-	_rider = Node3D.new()
-	_rider.name = "Rider"
-	_rider.position = Vector3(0.0, 1.05, 0.15)
-	_tilt.add_child(_rider)
-	var suit := _mat(vehicle.color_rider, 0.0, 0.6)
-	var torso := CapsuleMesh.new()
-	torso.radius = 0.2
-	torso.height = 0.75
-	_part(torso, suit, Vector3(0.0, 0.3, 0.0), Vector3(-0.45, 0.0, 0.0), _rider)
-	var helmet := SphereMesh.new()
-	helmet.radius = 0.2
-	helmet.height = 0.4
-	_part(helmet, body, Vector3(0.0, 0.72, -0.22), Vector3.ZERO, _rider)
-	_part(_box(0.3, 0.1, 0.12), _mat(Color(0.1, 0.1, 0.12), 0.6, 0.1), Vector3(0.0, 0.72, -0.4), Vector3.ZERO, _rider)  # visera
-	for side in [-1.0, 1.0]:
-		var arm := CapsuleMesh.new()
-		arm.radius = 0.07
-		arm.height = 0.6
-		_part(arm, suit, Vector3(0.22 * side, 0.3, -0.38), Vector3(-1.1, 0.0, 0.0), _rider)
-		var leg := CapsuleMesh.new()
-		leg.radius = 0.09
-		leg.height = 0.7
-		_part(leg, dark, Vector3(0.22 * side, -0.25, -0.1), Vector3(0.6, 0.0, 0.0), _rider)
+	var bm := BikeModel3D.new()
+	bm.build(model, vehicle)
+	_tilt = bm.tilt
+	_rider = bm.rider
+	_wheels = bm.wheels
+	_build_dust()
+
+
+## Polvo que levanta la rueda trasera (color del terreno), como en el juego 2D.
+func _build_dust() -> void:
+	_dust = CPUParticles3D.new()
+	_dust.name = "Dust"
+	_dust.amount = 70
+	_dust.lifetime = 0.9
+	_dust.local_coords = false
+	_dust.emitting = false
+	_dust.position = Vector3(0.0, 0.08, 0.95)
+	_dust.direction = Vector3(0, 0.6, 1)
+	_dust.spread = 30.0
+	_dust.initial_velocity_min = 1.0
+	_dust.initial_velocity_max = 3.0
+	_dust.gravity = Vector3(0, 0.6, 0)
+	_dust.damping_min = 1.5
+	_dust.damping_max = 2.5
+	_dust.scale_amount_min = 0.35
+	_dust.scale_amount_max = 0.9
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.4))
+	curve.add_point(Vector2(1, 1.6))
+	_dust.scale_amount_curve = curve
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 0.55))
+	grad.set_color(1, Color(1, 1, 1, 0.0))
+	_dust.color_ramp = grad
+	var q := QuadMesh.new()
+	q.size = Vector2(0.5, 0.5)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _puff_texture()
+	q.material = m
+	_dust.mesh = q
+	model.add_child(_dust)
+
+
+static func _puff_texture() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	return tex
+
+
+func _update_dust() -> void:
+	if _dust == null:
+		return
+	var on := state == State.ACTIVE and not airborne and absf(speed) > 3.0
+	_dust.emitting = on
+	if on:
+		var t := track.terrain_at(s)
+		var c := t.dust_color if t != null else Color(0.85, 0.6, 0.4, 0.6)
+		_dust.color = Color(c.r, c.g, c.b, 1.0)
+		_dust.speed_scale = clampf(absf(speed) / maxf(max_speed, 1.0), 0.3, 1.0)
