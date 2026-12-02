@@ -55,6 +55,8 @@ var _hud_help: Label
 var _cam_pos: Vector3 = Vector3.ZERO
 var last_result: RaceResult
 var last_breakdown: Dictionary = {}
+var _backdrop: Array[MeshInstance3D] = []   ## Anillos con el arte 2D del fondo (siguen a la cámara).
+var _cam_side: float = 0.0   ## Solo desarrollo: cámara de revisión del modelo.
 var _autopilot: bool = false   ## Solo desarrollo: lleva la moto hacia las letras.
 
 
@@ -83,6 +85,7 @@ func _ready() -> void:
 	track.name = "Track3D"
 	add_child(track)
 	track.build(track_data, GameData.terrains())
+	_build_backdrop()
 
 	bike = Bike3D.new()
 	bike.name = "Bike3D"
@@ -93,7 +96,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "ChaseCamera"
 	camera.fov = 68.0
-	camera.far = 900.0
+	camera.far = 1500.0
 	add_child(camera)
 	camera.make_current()
 
@@ -157,6 +160,8 @@ func _dev_tools() -> void:
 				_shot_later(parts[0], float(parts[1]) if parts.size() > 1 else 3.0)
 		elif a.begins_with("--flip-at="):
 			_flip_later(float(a.substr(10)))
+		elif a.begins_with("--cam="):
+			_cam_side = 1.0 if a.substr(6) == "side" else -1.0
 		elif a.begins_with("--quit-after="):
 			get_tree().create_timer(float(a.substr(13))).timeout.connect(get_tree().quit)
 
@@ -237,6 +242,62 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
+
+
+## Fondo ilustrado del juego 2D (cañones, cactus, montañas...) puesto como dos anillos
+## panorámicos alrededor de la cámara: el lejano casi quieto y el cercano con algo de paralaje.
+func _build_backdrop() -> void:
+	var cfg: Dictionary = TexturedBackdrop.BIOMES.get(track_data.biome, TexturedBackdrop.BIOMES[&"valle"])
+	var tint: Color = cfg.get("tint", Color.WHITE)
+	var layers := [["far", 720.0, 4, 0.0], ["near", 380.0, 7, -3.0]]
+	for l in layers:
+		var key: String = l[0]
+		if not cfg.has(key):
+			continue
+		var path := TexturedBackdrop.DIR + str(cfg[key]) + ".png"
+		if not ResourceLoader.exists(path):
+			continue
+		var tex := load(path) as Texture2D
+		var radius: float = l[1]
+		var repeats: int = l[2]
+		var aspect := float(tex.get_width()) / float(tex.get_height())
+		var height := TAU * radius / float(repeats) / aspect
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = radius
+		cyl.bottom_radius = radius
+		cyl.height = height
+		cyl.radial_segments = 96
+		cyl.rings = 1
+		cyl.cap_top = false
+		cyl.cap_bottom = false
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = tex
+		m.albedo_color = tint
+		m.uv1_scale = Vector3(float(repeats), 1.0, 1.0)
+		m.texture_repeat = true
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.4
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_fog = key == "far"
+		var mi := MeshInstance3D.new()
+		mi.name = "Backdrop_" + key
+		mi.mesh = cyl
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_meta("lift", height * 0.5 + float(l[3]))
+		mi.set_meta("par", 0.0 if key == "far" else 0.25)
+		add_child(mi)
+		_backdrop.append(mi)
+
+
+func _update_backdrop() -> void:
+	for mi in _backdrop:
+		var par: float = mi.get_meta("par")
+		var base_y := track.side_height(bike.s) - 6.0
+		var c := camera.global_position
+		mi.global_position = Vector3(c.x, base_y + float(mi.get_meta("lift")), c.z)
+		mi.rotation.y = par * (bike.s / 200.0)
 
 
 func _clear_pickups() -> void:
@@ -607,6 +668,14 @@ func _process(delta: float) -> void:
 	var look := bike.global_position + Track3D.dir_of(track.heading(bike.s) + bike.yaw) * 3.0 + Vector3.UP * 1.0
 	camera.look_at(look, Vector3.UP)
 	camera.fov = lerpf(camera.fov, 66.0 + 14.0 * clampf(absf(bike.speed) / maxf(bike.max_speed, 1.0), 0.0, 1.2), minf(delta * 2.0, 1.0))
+	if _cam_side != 0.0:
+		# Solo desarrollo (--cam=side / --cam=front): vista cercana de la moto para revisar el modelo.
+		var hd := track.heading(bike.s) + bike.yaw
+		var off := Track3D.right_of(hd) * 3.2 if _cam_side > 0.0 else Track3D.dir_of(hd) * 3.6 + Track3D.right_of(hd) * 1.6
+		camera.global_position = bike.global_position + off + Vector3.UP * 1.3
+		camera.look_at(bike.global_position + Vector3.UP * 0.85, Vector3.UP)
+		camera.fov = 50.0
+	_update_backdrop()
 	for p in _pickups:
 		if not p.taken:
 			(p.node as Node3D).rotate_y(delta * 2.2)
