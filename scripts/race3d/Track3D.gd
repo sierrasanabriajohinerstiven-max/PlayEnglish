@@ -15,7 +15,7 @@ const SIDE_WIDTH := 70.0    ## ancho del terreno a cada lado (m).
 const SIDE_STEPS := 6
 
 const GROUND_COLORS := {
-	&"valle": Color(0.3, 0.55, 0.22), &"desierto": Color(0.86, 0.72, 0.45),
+	&"valle": Color(0.72, 0.42, 0.28), &"sabana": Color(0.74, 0.62, 0.32), &"volcan": Color(0.24, 0.17, 0.15), &"sakura": Color(0.5, 0.68, 0.4), &"otono": Color(0.66, 0.48, 0.24), &"desierto": Color(0.86, 0.72, 0.45),
 	&"nieve": Color(0.86, 0.9, 0.97), &"noche": Color(0.16, 0.3, 0.2),
 	&"halloween": Color(0.3, 0.25, 0.2), &"navidad": Color(0.86, 0.9, 0.97),
 	&"playa": Color(0.93, 0.83, 0.58), &"selva": Color(0.18, 0.48, 0.2),
@@ -473,7 +473,7 @@ func _build_trees() -> void:
 	rng.seed = hash(String(track.id))
 	var leaf := _leaf_color()
 	var snow := track.biome in [&"nieve", &"navidad"]
-	var dry := track.biome in [&"desierto", &"piramide", &"playa"]
+	var dry := track.biome in [&"desierto", &"piramide", &"playa", &"valle"]
 	var trunk_x: Array[Transform3D] = []
 	var pine_x: Array = [[], [], []]
 	var pine_c := PackedColorArray()
@@ -484,6 +484,9 @@ func _build_trees() -> void:
 	var rock_x: Array[Transform3D] = []
 	var rock_c := PackedColorArray()
 	var flower_x: Array[Transform3D] = []
+	var cactus_x: Array[Transform3D] = []
+	var cactus_arm_x: Array[Transform3D] = []
+	var cactus_link_x: Array[Transform3D] = []
 	var flower_c := PackedColorArray()
 	var flower_cols := [Color(1, 0.85, 0.2), Color(1, 0.4, 0.5), Color(0.95, 0.95, 1), Color(0.6, 0.5, 1)]
 	var s := 0.0
@@ -497,7 +500,16 @@ func _build_trees() -> void:
 		var yaw := rng.randf() * TAU
 		var tint := rng.randf_range(-0.08, 0.16)
 		var lc := leaf.lightened(maxf(tint, 0.0)).darkened(maxf(-tint, 0.0))
-		if rng.randf() < (0.75 if snow or dry else 0.55):
+		if dry and track.biome != &"playa":
+			# Cactus (como en el fondo 2D): tronco y dos brazos.
+			if rng.randf() < 0.5:
+				var cb := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
+				cactus_x.append(Transform3D(cb, p + Vector3.UP * 1.3 * size))
+				cactus_arm_x.append(Transform3D(cb, p + Vector3.UP * 1.25 * size + cb.x * 0.42 + Vector3.UP * 0.35 * size))
+				cactus_arm_x.append(Transform3D(cb.scaled(Vector3(1, 0.7, 1)), p + Vector3.UP * 1.0 * size - cb.x * 0.42 + Vector3.UP * 0.2 * size))
+				cactus_link_x.append(Transform3D(cb.rotated(cb.z.normalized(), PI / 2.0), p + Vector3.UP * 0.95 * size + cb.x * 0.2))
+				cactus_link_x.append(Transform3D(cb.rotated(cb.z.normalized(), PI / 2.0), p + Vector3.UP * 0.8 * size - cb.x * 0.2))
+		elif rng.randf() < (0.75 if snow or dry else 0.55):
 			# Pino: tronco y tres conos que se estrechan hacia arriba.
 			var b := Basis(Vector3.UP, yaw).scaled(Vector3(size, size * rng.randf_range(0.9, 1.3), size))
 			trunk_x.append(Transform3D(b, p + Vector3.UP * 0.8 * size))
@@ -550,6 +562,24 @@ func _build_trees() -> void:
 		snow_m.albedo_color = Color(0.96, 0.98, 1.0)
 		_multimesh(_cone(0.6, 0.9, 8), caps, snow_m).name = "PineSnow"
 	_multimesh(_ball(1.6, 10), round_x, leaves, round_c).name = "RoundTrees"
+	if not cactus_x.is_empty():
+		var cm := _mat(false, 0.7)
+		cm.albedo_color = Color(0.3, 0.55, 0.25)
+		var body := CapsuleMesh.new()
+		body.radius = 0.28
+		body.height = 2.6
+		body.radial_segments = 10
+		var arm := CapsuleMesh.new()
+		arm.radius = 0.17
+		arm.height = 1.0
+		arm.radial_segments = 8
+		var link := CapsuleMesh.new()
+		link.radius = 0.15
+		link.height = 0.6
+		link.radial_segments = 8
+		_multimesh(body, cactus_x, cm).name = "Cactus"
+		_multimesh(arm, cactus_arm_x, cm).name = "CactusArms"
+		_multimesh(link, cactus_link_x, cm).name = "CactusLinks"
 	_multimesh(_ball(1.0, 8), bush_x, leaves, bush_c).name = "Bushes"
 	_multimesh(_ball(1.0, 5), rock_x, _colored_mat(0.95), rock_c).name = "Rocks"
 	if not flower_x.is_empty():
@@ -638,7 +668,13 @@ func _build_mountains() -> void:
 		var r := rng.randf_range(40.0, 90.0)
 		var hgt := rng.randf_range(35.0, 95.0)
 		xs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(r, hgt, r)), p + Vector3.UP * hgt * 0.5))
-		cols.append(Color(0.95, 0.97, 1.0) if snow else base.lerp(Color(0.45, 0.5, 0.6), rng.randf_range(0.2, 0.6)))
+		var desert := track.biome in [&"valle", &"desierto", &"piramide", &"playa", &"sabana"]
+		if snow:
+			cols.append(Color(0.95, 0.97, 1.0))
+		elif desert:
+			cols.append(Color(0.7, 0.36, 0.24).lerp(Color(0.85, 0.55, 0.38), rng.randf()))   # mesetas rojas como el arte 2D
+		else:
+			cols.append(base.lerp(Color(0.45, 0.5, 0.6), rng.randf_range(0.2, 0.6)))
 	var m := _mat(false)
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
